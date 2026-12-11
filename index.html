@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-11f">
+<meta name="build" content="2026-12-11g">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,7 +90,7 @@ body.admin .tabs button[aria-current=true]{background:#ffffff26}
 input[type=color]{padding:4px;height:44px}
 input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;background:transparent}
 .rcLogoBox{display:flex;gap:12px;align-items:center}.rcLogoPrev{width:110px;height:80px;border:1px dashed #0003;border-radius:10px;display:grid;place-items:center;background:#fff;overflow:hidden;flex:none}.rcLogoPrev img{max-width:100%;max-height:100%;filter:grayscale(1)}.rcLogoBtns{display:flex;flex-direction:column;gap:6px;flex:1}.rcLogoBtns>*{min-height:40px}label.btn{display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;font-weight:600;background:var(--acc);color:#1b1410}
-.qrBox{margin-top:12px;padding:10px 12px;border:1px solid #0000001f;border-radius:12px}.qrBox #qFields[hidden]{display:none}
+.qrBox{margin-top:12px;padding:10px 12px;border:1px solid #0000001f;border-radius:12px}.qrBox #qFields[hidden],.qrBox [hidden]{display:none}
 .rcShow{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.rcShow .chk{font-size:15px;min-height:38px}
 .vdRow{display:grid;grid-template-columns:minmax(0,1fr) 9em auto;gap:8px;margin-bottom:8px}
 .vchips{display:flex;gap:6px;flex-wrap:wrap}.vchips button[aria-pressed=true]{background:var(--red);color:#fff}
@@ -406,9 +406,12 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
    <label for="sFoot">ข้อความท้ายใบเสร็จ</label><textarea id="sFoot" rows="2"></textarea>
    <label>แสดงบนใบเสร็จ</label><div class="rcShow"><label class="chk"><input type="checkbox" data-show="addr"> ที่อยู่ / เบอร์โทร</label><label class="chk"><input type="checkbox" data-show="tax"> เลขผู้เสียภาษี</label><label class="chk"><input type="checkbox" data-show="table"> โต๊ะ / ประเภทออเดอร์</label><label class="chk"><input type="checkbox" data-show="staff"> ชื่อพนักงาน</label><label class="chk"><input type="checkbox" data-show="notes"> โน้ตของรายการ</label><label class="chk"><input type="checkbox" data-show="member"> ข้อมูลสมาชิกและแต้ม</label><label class="chk"><input type="checkbox" data-show="pp"> เลขพร้อมเพย์</label><label class="chk"><input type="checkbox" data-show="logo"> โลโก้ร้าน</label></div>
    <div class="qrBox"><label class="chk" style="font-weight:600"><input type="checkbox" id="qOn"> พิมพ์ QR ท้ายบิล (เช่น ใช้กับตู้ถ่ายรูป)</label>
-    <div id="qFields"><label for="qCap">ข้อความเหนือ QR</label><input id="qCap" placeholder="เช่น สแกนเพื่อถ่ายรูปฟรี 1 ครั้ง">
-    <label for="qText">ลิงก์หรือข้อความใน QR</label><input id="qText" placeholder="เช่น https://booth.example.com/?code={code}" autocomplete="off" spellcheck="false">
-    <p class="mute small" style="margin:4px 0 0">ใส่ <b>{code}</b> = รหัสไม่ซ้ำของบิลนี้ · <b>{no}</b> = เลขคิว · <b>{total}</b> = ยอดบิล · <b>{date}</b> = วันที่ — ตู้ถ่ายรูปจะอ่านค่าจาก QR ได้</p>
+    <div id="qFields"><label for="qMode">ใช้ QR สำหรับ</label><select id="qMode"><option value="booth">ตั๋วตู้ถ่ายรูป Bar Raks (สแกนได้เฉพาะตู้ของร้าน ใช้ได้ครั้งเดียว)</option><option value="link">ลิงก์หรือข้อความที่กำหนดเอง</option></select>
+    <div id="qBooth"><label for="qSecret">รหัสลับร่วมกับตู้ถ่ายรูป</label><div class="row" style="gap:6px"><input id="qSecret" readonly style="flex:1;font-family:ui-monospace,monospace;letter-spacing:.05em"><button type="button" class="gh" id="qCopy">คัดลอก</button><button type="button" class="gh" id="qNew">สร้างใหม่</button></div>
+    <p class="mute small" style="margin:4px 0 0">นำรหัสนี้ไปวางที่ตู้ถ่ายรูป: หน้าแอดมิน → แท็บ "ตั๋วจาก POS" แล้วเปิด "ต้องสแกนตั๋วก่อนถ่ายรูป" — ตู้จะรับเฉพาะ QR จากบิลของร้าน 1 บิลใช้ได้ 1 ครั้ง (ตรวจได้แม้ไม่มีเน็ต) ถ้ากด "สร้างใหม่" ต้องไปวางที่ตู้อีกครั้ง</p></div>
+    <label for="qCap">ข้อความเหนือ QR</label><input id="qCap" placeholder="เช่น สแกนเพื่อถ่ายรูปฟรี 1 ครั้ง">
+    <div id="qLink"><label for="qText">ลิงก์หรือข้อความใน QR</label><input id="qText" placeholder="เช่น https://booth.example.com/?code={code}" autocomplete="off" spellcheck="false">
+    <p class="mute small" style="margin:4px 0 0">ใส่ <b>{code}</b> = รหัสไม่ซ้ำของบิลนี้ · <b>{no}</b> = เลขคิว · <b>{total}</b> = ยอดบิล · <b>{date}</b> = วันที่ — ตู้ถ่ายรูปจะอ่านค่าจาก QR ได้</p></div>
     <div class="two" style="margin-top:0"><div><label for="qMin">พิมพ์เมื่อยอดบิลถึง (บาท)</label><input id="qMin" type="number" min="0" step="1" placeholder="0 = ทุกบิล"></div><div><label for="qSize">ขนาด QR</label><select id="qSize"><option value="20">เล็ก 20 มม.</option><option value="30">กลาง 30 มม.</option><option value="40">ใหญ่ 40 มม.</option></select></div></div>
     <label class="chk"><input type="checkbox" id="qCode" checked> พิมพ์รหัสตัวอักษรใต้ QR ด้วย</label></div></div>
    </div><div><label>ตัวอย่างใบเสร็จ</label><div class="preview"><div class="slipBox" id="rcPrev" style="width:280px"></div></div></div></div>
@@ -961,6 +964,7 @@ async function finishSale(method,recv){
     items:cart.items.map(i=>{const p=S.products.find(x=>x.id===i.pid);return{pid:i.pid,name:i.name,price:i.price,cost:p&&+p.cost||0,qty:i.qty,note:i.note||''}}),
     sub:t.sub,disc:t.disc,redeem:t.redeem,redeemPts:t.pts,svc:t.svc,vat:t.vat,vatMode:S.settings.vatMode,total:t.total,
     pay:{method,received:r2(recv),change:r2(recv-t.total)},member:cart.member?{id:cart.member.id,name:cart.member.name,phone:cart.member.phone}:null,earned:t.earned,void:false};
+  try{const q=S.settings.rcQR||{};if(q.on&&q.mode==='booth'&&q.secret&&!(q.min&&o.total<q.min))o.tk=await boothTicket(q.secret,o.qc,o.time)}catch(e){console.error(e)}
   try{
     if(!S.myBatch){let s=null;try{s=await withTimeout(db.doc(`days/${o.day}/batches/${device}`).get(),8000)}catch(e){}S.myBatch=s&&s.exists?{...s.data()}:S.batches[device]?{...S.batches[device]}:{orders:[]}}
     const orders=[...(S.myBatch.orders||[]),o];S.myBatch={orders,device};
@@ -1010,16 +1014,28 @@ function qrCode(){const a=new Uint32Array(8);crypto.getRandomValues(a);return Ar
 function codeOf(o){if(o.qc)return o.qc;let h=2166136261;for(const c of String(o.id||o.no))h=Math.imul(h^c.charCodeAt(0),16777619);let r='';for(let i=0;i<8;i++){r+=QRA[(h>>>0)%QRA.length];h=Math.imul(h^(i+7),2654435761)}return r}
 function qrFill(t,o){const d=new Date(o.time||Date.now());return String(t||'').replace(/\{code\}/g,codeOf(o)).replace(/\{no\}/g,o.no||'').replace(/\{total\}/g,(+o.total||0).toFixed(2)).replace(/\{date\}/g,`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`)}
 function qrSVG(text,mm){if(!window.qrcode)return`<div style="border:1px dashed #000;padding:2mm;font-size:11px">${esc(text)}</div>`;try{const q=qrcode(0,'M');q.addData(text);q.make();return`<img src="${q.createDataURL(6,4)}" alt="QR" style="display:block;margin:0 auto;width:${mm}mm;height:${mm}mm;image-rendering:pixelated">`}catch(e){return''}}
-function rcQR(o,st){const q=st.rcQR||{};if(!q.on||!q.text||o.void)return'';if(q.min&&(+o.total||0)<+q.min)return'';
+/* ตั๋วตู้ถ่ายรูป Bar Raks: BRK1.<CODE>.<YYYYMMDD>.<SIG>, SIG = HMAC-SHA256(secret,"BRK1.CODE.DATE") 8 ไบต์แรก → QRA[b%32] (ตรงกับ backend/app/services/ticket_service.py ของตู้) */
+function ymd(t){const d=new Date(t||Date.now());return`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`}
+async function boothSign(secret,code,date){const en=new TextEncoder(),k=await crypto.subtle.importKey('raw',en.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);const m=new Uint8Array(await crypto.subtle.sign('HMAC',k,en.encode(`BRK1.${code}.${date}`)));return Array.from(m.slice(0,8),b=>QRA[b%32]).join('')}
+async function boothTicket(secret,code,t){const d=ymd(t);return`BRK1.${code}.${d}.${await boothSign(secret,code,d)}`}
+function newSecret(){const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,x=>QRA[x%32]).join('')}
+function rcQR(o,st){const q=st.rcQR||{};if(!q.on||o.void)return'';if(q.min&&(+o.total||0)<+q.min)return'';
+  if(q.mode==='booth'){const tk=o.tk||(o===SAMPLE?`BRK1.ABCD2345.${ymd()}.EXAMPLE2`:'');if(!tk)return'';const p=tk.split('.'),img=qrSVG(tk,+q.size||30);if(!img)return'';
+    return`<hr><div class="c">${q.cap?`<div style="font-weight:600;margin-bottom:1mm">${esc(q.cap).replace(/\n/g,'<br>')}</div>`:''}${img}${q.showCode!==false?`<div style="margin-top:1mm;letter-spacing:1px">รหัส ${esc(p[1])}-${esc(p[3])}</div>`:''}<div style="font-size:.85em">ใช้ได้ 1 ครั้ง</div></div>`}
+  if(!q.text)return'';
   const img=qrSVG(qrFill(q.text,o),+q.size||30);if(!img)return'';
   return`<hr><div class="c">${q.cap?`<div style="font-weight:600;margin-bottom:1mm">${esc(q.cap).replace(/\n/g,'<br>')}</div>`:''}${img}${q.showCode!==false&&/\{code\}/.test(q.text)?`<div style="margin-top:1mm;letter-spacing:1px">รหัส ${esc(codeOf(o))}</div>`:''}</div>`}
 const SAMPLE={no:12,type:'dine',table:'5',staff:'มิ้น',time:Date.now(),items:[{name:'ลาเต้เย็น',price:60,qty:2,note:'หวานน้อย'},{name:'ครัวซองต์เนยสด',price:45,qty:1}],sub:165,disc:10,redeem:0,redeemPts:0,svc:0,vat:0,total:155,pay:{method:'cash',received:200,change:45},member:{name:'สมใจ'},earned:6};
 function rcDraft(){return{...S.settings,name:$('#sName').value||S.settings.name,addr:$('#sAddr').value,tax:$('#sTax').value,promptpay:$('#sPromptPay').value,foot:$('#sFoot').value,rcTitle:$('#rTitle').value,rcHead:$('#rHead').value,rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),logo:tDraft?tDraft.logo:S.settings.logo,rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm()}}
 let rlDraft='';
 addEventListener('qrready',()=>{try{drawRcPrev()}catch(e){}});
-function qrForm(){return{on:$('#qOn').checked,cap:$('#qCap').value.trim(),text:$('#qText').value.trim(),min:Math.max(0,+$('#qMin').value||0),size:+$('#qSize').value||30,showCode:$('#qCode').checked}}
-function fillQR(q={}){$('#qOn').checked=!!q.on;$('#qCap').value=q.cap||'';$('#qText').value=q.text||'';$('#qMin').value=q.min||'';$('#qSize').value=String(q.size||30);$('#qCode').checked=q.showCode!==false;$('#qFields').hidden=!q.on}
-$('#qOn').addEventListener('change',()=>{$('#qFields').hidden=!$('#qOn').checked;if($('#qOn').checked&&!$('#qText').value)$('#qText').focus();drawRcPrev()});$('#qSize').addEventListener('change',()=>drawRcPrev());$('#qCode').addEventListener('change',()=>drawRcPrev());
+function qrForm(){return{mode:$('#qMode').value,secret:$('#qSecret').value,on:$('#qOn').checked,cap:$('#qCap').value.trim(),text:$('#qText').value.trim(),min:Math.max(0,+$('#qMin').value||0),size:+$('#qSize').value||30,showCode:$('#qCode').checked}}
+function qrModeUI(){const b=$('#qMode').value==='booth';$('#qBooth').hidden=!b;$('#qLink').hidden=b;if(b&&!$('#qSecret').value)$('#qSecret').value=newSecret()}
+function fillQR(q={}){$('#qMode').value=q.mode||'booth';$('#qSecret').value=q.secret||'';qrModeUI();$('#qOn').checked=!!q.on;$('#qCap').value=q.cap||'';$('#qText').value=q.text||'';$('#qMin').value=q.min||'';$('#qSize').value=String(q.size||30);$('#qCode').checked=q.showCode!==false;$('#qFields').hidden=!q.on}
+$('#qOn').addEventListener('change',()=>{$('#qFields').hidden=!$('#qOn').checked;qrModeUI();drawRcPrev()});
+$('#qMode').addEventListener('change',()=>{qrModeUI();drawRcPrev()});
+$('#qCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#qSecret').value);toast('คัดลอกรหัสลับแล้ว')}catch(e){$('#qSecret').select();toast('เลือกข้อความแล้ว กด ⌘C / Ctrl+C')}};
+$('#qNew').onclick=async()=>{if(!(await ask('สร้างรหัสลับใหม่? ตั๋วที่พิมพ์ไปแล้วจะใช้ไม่ได้ และต้องไปวางรหัสใหม่ที่ตู้','สร้างใหม่',true)))return;$('#qSecret').value=newSecret();toast('สร้างแล้ว — กดบันทึก แล้วนำไปวางที่ตู้')};$('#qSize').addEventListener('change',()=>drawRcPrev());$('#qCode').addEventListener('change',()=>drawRcPrev());
 function drawRl(){const src=okImg(rlDraft)?rlDraft:okImg(tDraft&&tDraft.logo)?tDraft.logo:'';$('#rlPrev').innerHTML=src?`<img src="${src}" alt="โลโก้">`:'<span class="mute small">ยังไม่มีโลโก้</span>';$('#rlDel').hidden=!rlDraft;$('#rlApp').hidden=!!rlDraft||!okImg(tDraft&&tDraft.logo)}
 async function toLogo(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const W=Math.min(576,im.naturalWidth),H=Math.round(im.naturalHeight*W/im.naturalWidth),c=document.createElement('canvas');c.width=W;c.height=Math.min(H,576);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,W,H);
   const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const y=Math.round(a[i]*.299+a[i+1]*.587+a[i+2]*.114);a[i]=a[i+1]=a[i+2]=y;a[i+3]=255}g.putImageData(d,0,0);return c.toDataURL('image/png')}finally{URL.revokeObjectURL(url)}}

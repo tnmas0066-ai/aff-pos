@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-11o">
+<meta name="build" content="2026-12-12a">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,7 +69,12 @@ body.admin .tabs button[aria-current=true]{background:#ffffff26}
 .onl ol{padding-left:20px;margin:6px 0}.onl ol li{margin:4px 0}
 /* ---- customer ordering page (QR at table) ---- */
 body.cust>header,body.cust>main,body.cust .drawerBtn,body.cust #upd{display:none!important}
-#cust{display:none}body.cust #cust{display:block;min-height:100dvh;background:var(--bg,#f6f1ea);color:var(--ink,#1b1410);padding-bottom:110px}
+#cust{display:none}body.cust{background:#f6f1ea!important;color:#1b1410!important}body.cust #cust{display:block;min-height:100vh;min-height:100dvh;background:#f6f1ea;color:#1b1410;padding-bottom:110px;--ink:#1b1410;--mute:#6d6158;--line:#0000001a}
+#cust .cuItem,#cust .cuItem .nm,#cust .cuItem .pr,#cust .cuHist .blk,#cust .cuMsg,#cust .cuCats button{color:#1b1410}#cust .cuCats{background:#f6f1ea}#cust .cuCats button{background:#fff;border:1px solid #0002}#cust .cuCats button[aria-pressed=true]{background:#1b1410;color:#fff;border-color:#1b1410}
+#cust .cuGrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}#cust .cuItem .im{aspect-ratio:16/10}
+.cuSheet input{background:#fff!important;color:#1b1410!important;border:1px solid #0003!important}.cuSheet input::placeholder{color:#8a7f76}
+#cust .cuQty button{background:#fff;color:#1b1410}#cust .cuItem .ft{flex-wrap:wrap;gap:6px}#cust .cuItem .ft .cuQty{margin-left:auto}#cust .cuItem .pr{font-size:16px}#cust .mute{color:#6d6158}#cust .gh{color:#1b1410;background:#fff;border:1px solid #0002}
+.cuSheet .in,.cuSheet .in *{color:#1b1410}.cuSheet .cuSend{color:#fff}.cuSheet .in .gh{background:#fff;border:1px solid #0002}
 .cuTop{position:sticky;top:0;z-index:5;background:var(--bar,#2b1d14);color:#fff;padding:12px 14px 10px}
 .cuTop h1{margin:0;font:700 20px var(--fh,inherit)}.cuTop .tb{display:inline-block;margin-top:4px;background:var(--acc,#e7a33e);color:#1b1410;border-radius:999px;padding:2px 12px;font-weight:700}
 .cuTabs{display:flex;gap:6px;margin-top:10px}.cuTabs button{flex:1;min-height:40px;border-radius:10px;border:0;background:#ffffff1f;color:#fff;font-weight:600}.cuTabs button[aria-pressed=true]{background:#fff;color:#1b1410}
@@ -82,7 +87,7 @@ body.cust>header,body.cust>main,body.cust .drawerBtn,body.cust #upd{display:none
 .cuQty{display:inline-flex;align-items:center;gap:8px}.cuQty button{width:36px;height:36px;border-radius:10px;border:1px solid #0002;background:#fff;font-size:20px;font-weight:700}
 .cuBar{position:fixed;left:10px;right:10px;bottom:12px;z-index:9;min-height:58px;border:0;border-radius:16px;background:#1b1410;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:17px;font-weight:700;box-shadow:0 8px 24px #0005}
 .cuBar[hidden]{display:none}
-.cuSheet{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end}.cuSheet[hidden]{display:none}
+.cuSheet{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end}.cuSheet[hidden]{display:none}
 .cuSheet .in{background:#fff;color:#1b1410;width:100%;max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
 .cuLine{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid #0001}.cuLine input{grid-column:1/-1;min-height:40px;border:1px solid #0002;border-radius:10px;padding:0 10px;font-size:15px}
 .cuSend{width:100%;min-height:56px;border:0;border-radius:14px;background:#2f8f4e;color:#fff;font-size:18px;font-weight:700;margin-top:12px}
@@ -247,7 +252,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 .hours div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;position:relative}
 .hl{display:flex;gap:3px;font-size:11px;color:var(--mute)}.hl span{flex:1;text-align:center}
 .kpi em{display:block;font-style:normal;font-size:13px}.up{color:var(--ok)}.dn{color:var(--red)}
-.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;top:0;left:0;inset:0;width:100%;height:100%}
 </style>
 <style>
 .zones{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
@@ -507,7 +512,29 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
   <div class="row"><button class="gh" id="btnBackup">คัดลอกข้อมูลสำรอง (JSON)</button></div>
  </div>
  <div class="card" style="margin-top:12px" data-sec="backup">
-  <h3>สำรองข้อมูลลงคอม / USB</h3>
+  <h3>สำรองอัตโนมัติขึ้น Google Drive (ย้ายเครื่องได้)</h3>
+  <p class="small" id="gsStat"></p>
+  <p class="mute small">ทุกครั้งที่ข้อมูลเปลี่ยน ระบบจะสำรองเมนู (รวมรูป) โต๊ะ สมาชิก การตั้งค่า และบิล 31 วันขึ้น Google Drive ของร้านให้เอง (ทุก ~30 นาที) — ถ้าเครื่องเสียหรือย้ายเครื่อง ดึงกลับมาได้ในไม่กี่วินาที</p>
+  <details><summary><b>วิธีตั้งค่า (ครั้งเดียว ~5 นาที ใช้บัญชี Google ของร้าน)</b></summary><ol class="small">
+   <li>เข้า <b>script.google.com</b> → <b>New project</b> (โปรเจกต์ใหม่)</li>
+   <li>ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดจากปุ่ม <b>"คัดลอกโค้ด"</b> ด้านล่าง → กดไอคอนบันทึก</li>
+   <li><b>Deploy → New deployment</b> → ไอคอนเฟือง เลือก <b>Web app</b> → Execute as: <b>Me</b> · Who has access: <b>Anyone</b> → Deploy → กด Authorize/อนุญาต (ถ้าขึ้นว่าไม่ปลอดภัย กด Advanced → Go to …)</li>
+   <li>คัดลอก <b>Web app URL</b> (ลงท้าย /exec) มาวางด้านล่าง แล้วกด "เชื่อมต่อและสำรองตอนนี้"</li>
+  </ol><button type="button" class="gh" id="gsCode">คัดลอกโค้ด Apps Script</button></details>
+  <label for="gsUrl">Web app URL</label><input id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="pri" id="gsGo">เชื่อมต่อและสำรองตอนนี้</button><label class="chk"><input type="checkbox" id="gsAuto" checked> สำรองอัตโนมัติ</label><span class="sp"></span><button type="button" class="gh" id="gsOff" hidden>เลิกเชื่อม</button></div>
+  <div id="gsMove" hidden style="margin-top:10px"><label>รหัสย้ายเครื่อง (คัดลอกไปวางที่เครื่องใหม่)</label><div class="row" style="gap:6px"><input id="gsCodeOut" readonly style="flex:1;font-family:ui-monospace,monospace;font-size:12px"><button type="button" class="gh" id="gsCopyMove">คัดลอก</button></div></div>
+  <h3 style="margin-top:14px">ย้ายเครื่อง / เครื่องมีปัญหา: ดึงข้อมูลจาก Google</h3>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><input id="gsPull" placeholder="วางรหัสย้ายเครื่อง หรือ Web app URL" style="flex:1;min-width:220px" autocomplete="off" spellcheck="false"><button type="button" class="gh" id="gsList">ดูไฟล์สำรอง</button></div>
+  <div id="gsFiles"></div>
+  <p class="small" id="gsMsg"></p>
+  <h3 style="margin-top:18px">สำรองอัตโนมัติลงโฟลเดอร์ในคอม (PC / Mac)</h3>
+  <p class="small" id="fdStat"></p>
+  <p class="mute small">เลือกโฟลเดอร์ปลายทางได้เอง เช่น ไดรฟ์ D:\POS-สำรอง หรือแฟลชไดรฟ์ — ระบบจะบันทึกไฟล์สำรองวันละไฟล์ (เก็บ 60 วันล่าสุด) ใช้ได้กับ Chrome / Edge บนคอม</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="pri" id="fdPick">เลือกโฟลเดอร์สำรอง</button><button type="button" class="gh" id="fdNow" hidden>สำรองตอนนี้</button><button type="button" class="gh" id="fdOff" hidden>เลิกใช้โฟลเดอร์นี้</button></div>
+  <div id="lanBk" hidden style="margin-top:12px"><h3>สำรองบนเซิร์ฟเวอร์ร้าน (LAN)</h3><p class="small" id="lbStat"></p>
+   <label for="lbDir">โฟลเดอร์ปลายทางบนคอมที่เปิดเซิร์ฟเวอร์ (เช่น D:\POS-backup หรือ /Users/ชื่อ/Documents/POS-backup)</label><div class="row" style="gap:6px"><input id="lbDir" style="flex:1" spellcheck="false"><button type="button" class="gh" id="lbSave">บันทึก</button><button type="button" class="gh" id="lbNow">สำรองตอนนี้</button></div></div>
+  <h3 style="margin-top:18px">สำรองข้อมูลลงคอม / USB (ด้วยตัวเอง)</h3>
   <p class="mute small">บันทึกเมนู (รวมรูป) สมาชิก โต๊ะ การตั้งค่า บิลที่พักไว้ และบิลขายย้อนหลังเป็นไฟล์เดียว ตอนบันทึกให้เลือกโฟลเดอร์ในคอมหรือไดรฟ์ USB ได้</p>
   <div class="row"><select id="bkDays" style="width:auto" aria-label="บิลย้อนหลัง"><option value="7">บิล 7 วันล่าสุด</option><option value="31" selected>บิล 31 วันล่าสุด</option><option value="92">บิล 3 เดือนล่าสุด</option><option value="366">บิล 1 ปีล่าสุด</option></select><button class="pri" id="btnBkSave">สำรองข้อมูลเป็นไฟล์</button></div>
   <p class="mute small" id="bkMsg"></p>
@@ -518,7 +545,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 </div></main>
 
 <style>
-.ov{position:fixed;inset:0;background:#0008;z-index:60;display:none;align-items:center;justify-content:center;padding:12px}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;background:#0008;z-index:60;display:none;align-items:center;justify-content:center;padding:12px}
 .ov.on{display:flex}
 .dlg.wide{width:min(760px,100%)}
 .kb{margin-top:10px;background:#0000000f;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:5px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -550,7 +577,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 @media print{html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;background:#fff!important;zoom:1!important}body>*:not(#slip){display:none!important}#slip{display:block;position:absolute;left:0;top:0}@page{margin:0}}
 </style>
 <style>
-.done{position:fixed;inset:0;z-index:55;background:var(--bar);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.5vh,24px);padding:24px;text-align:center;overflow:auto}
+.done{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:55;background:var(--bar);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.5vh,24px);padding:24px;text-align:center;overflow:auto}
 .done.on{display:flex}
 .done .ok{width:64px;height:64px;border-radius:50%;background:var(--ok);display:grid;place-items:center;font:700 34px var(--fh)}
 .done .lbl{font-size:18px;color:#d9cfc4}
@@ -707,6 +734,7 @@ function queue(fn){wq=wq.then(fn).catch(fail);return wq}
   setSync();subscribe();flush();
   try{fbStat()}catch(e){}
   try{lanImportListen()}catch(e){}
+  try{gsStat();fdStat();lbStat()}catch(e){}
   if(!lanOn&&!fbOn&&standalone&&location.hostname!=='localhost'){try{const r=await withTimeout(fetch('http://localhost:8088/api/info',{cache:'no-store'}),2500);const j=await r.json();
     if(j&&j.app==='pos-lan'){const b=$('#upd');b.querySelector('span').textContent='พบเซิร์ฟเวอร์ร้าน (LAN) บนเครื่องนี้ — ใช้โหมดนี้เพื่อให้ QR สั่งอาหารและทุกเครื่องซิงก์กัน';const u=$('#updBtn');u.textContent='ย้ายข้อมูลและสลับไปโหมด LAN';u.onclick=lanMigrate;b.hidden=false}}catch(e){}}
 })();
@@ -1768,12 +1796,14 @@ $('#setForm').addEventListener('submit',async e=>{e.preventDefault();if(!S.loade
   await queue(()=>db.doc('config/settings').set(body));$('#setMsg').textContent='บันทึกแล้ว '+hm(Date.now());document.activeElement.blur();applySettings()});
 $('#devInfo').textContent=`รหัสเครื่องนี้: ${device}`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function buildBackup(n,prog){const days={};
+  for(let i=0;i<n;i++){const d=addDays(today(),-i);prog&&prog(`กำลังรวบรวมบิล ${i+1}/${n} วัน…`);const sn=await rawDB.collection('days/'+d+'/batches').get();if(sn.size){days[d]={};sn.docs.forEach(x=>days[d][x.id]=x.data())}}
+  const strip=a=>a.map(({id,...r})=>({id,...r}));
+  return{app:'aff-pos',version:1,exported:new Date().toISOString(),shop:S.settings.name,device,settings:S.settings,cats:strip(S.cats),products:strip(S.products),members:strip(S.members),tables:strip(S.tables),open:strip(S.open),days}}
 $('#btnBkSave').onclick=async()=>{
-  if(!S.loaded.p)return toast('รอโหลดข้อมูลก่อน');const n=+$('#bkDays').value,msg=$('#bkMsg'),days={};
+  if(!S.loaded.p)return toast('รอโหลดข้อมูลก่อน');const n=+$('#bkDays').value,msg=$('#bkMsg');
   $('#btnBkSave').disabled=true;
-  try{for(let i=0;i<n;i++){const d=addDays(today(),-i);msg.textContent=`กำลังรวบรวมบิล ${i+1}/${n} วัน…`;const sn=await rawDB.collection('days/'+d+'/batches').get();if(sn.size){days[d]={};sn.docs.forEach(x=>days[d][x.id]=x.data())}}
-    const strip=a=>a.map(({id,...r})=>({id,...r}));
-    const data={app:'aff-pos',version:1,exported:new Date().toISOString(),shop:S.settings.name,settings:S.settings,cats:strip(S.cats),products:strip(S.products),members:strip(S.members),tables:strip(S.tables),open:strip(S.open),days};
+  try{const data=await buildBackup(n,t=>msg.textContent=t),days=data.days;
     const bills=Object.values(days).flatMap(o=>Object.values(o)).reduce((s,b)=>s+(b.orders||[]).length,0);
     if(!canSave()){await navigator.clipboard.writeText(JSON.stringify(data));msg.textContent='เครื่องนี้บันทึกไฟล์ไม่ได้ คัดลอกข้อมูลไว้ในคลิปบอร์ดแล้ว';return}
     await saveFile({filename:`${S.settings.name}-สำรอง-${today()}.json`,data:new Blob([JSON.stringify(data)],{type:'application/json'})});
@@ -1781,6 +1811,11 @@ $('#btnBkSave').onclick=async()=>{
   }catch(e){console.error(e);msg.textContent='สำรองข้อมูลไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง'}finally{$('#btnBkSave').disabled=false}};
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
   try{d=JSON.parse(await f.text())}catch(err){return toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของโปรแกรม')}
+  restoreData(d)};
+async function restoreData(d){
+  if(d&&d.app==='pos-lan'&&d.docs){const keys=Object.keys(d.docs).filter(k=>/^[A-Za-z0-9_\-]+(\/[A-Za-z0-9_\-]+)*$/.test(k)&&!/^(qt|pub)\//.test(k));
+    if(!(await ask(`กู้คืนข้อมูลจากเซิร์ฟเวอร์ร้าน ${keys.length} รายการ (วันที่ ${String(d.saved||'').slice(0,10)})?`,'กู้คืน')))return;
+    const msg=$('#bkMsg');let n=0;for(const k of keys){msg.textContent=`กำลังกู้คืน ${++n}/${keys.length}…`;try{await db.doc(k).set(d.docs[k])}catch(err){console.error(k,err)}}msg.textContent=`กู้คืนเสร็จแล้ว ${n} รายการ`;toast('กู้คืนข้อมูลเสร็จแล้ว');return}
   if(!d||d.app!=='aff-pos')return toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของโปรแกรม');
   const nb=Object.values(d.days||{}).flatMap(o=>Object.values(o)).reduce((s,b)=>s+(b.orders||[]).length,0);
   if(!(await ask(`กู้คืนจากไฟล์วันที่ ${String(d.exported||'').slice(0,10)}: เมนู ${(d.products||[]).length}, สมาชิก ${(d.members||[]).length}, โต๊ะ ${(d.tables||[]).length}, บิล ${nb}?`,'กู้คืน')))return;
@@ -1791,6 +1826,84 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const msg=$('#bkMsg');let done=0;
   for(const [p,b] of jobs){msg.textContent=`กำลังกู้คืน ${++done}/${jobs.length}…`;try{await db.doc(p).set(b)}catch(err){console.error(p,err)}await sleep(80)}
   msg.textContent=`กู้คืนเสร็จแล้ว ${jobs.length} รายการ`;toast('กู้คืนข้อมูลเสร็จแล้ว')};
+/* ======== Google Drive (Apps Script) + โฟลเดอร์ในคอม + เซิร์ฟเวอร์ LAN ======== */
+const GS_CODE=`// POS — สำรองข้อมูลลง Google Drive (วางทั้งไฟล์นี้ใน script.google.com แล้ว Deploy เป็น Web app)
+const FOLDER = 'POS Backup';
+function folder_() { const it = DriveApp.getFoldersByName(FOLDER); return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER); }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function key_(k, set) { const p = PropertiesService.getScriptProperties(), cur = p.getProperty('KEY');
+  if (!cur) { if (set && k) { p.setProperty('KEY', k); return true; } return false; } return cur === k; }
+function doPost(e) {
+  try { const b = JSON.parse(e.postData.contents);
+    if (!key_(b.key, true)) return out_({ ok: false, error: 'key' });
+    const f = folder_(), name = String(b.name).replace(/[\\\\/:*?"<>|]/g, '_');
+    const ex = f.getFilesByName(name); while (ex.hasNext()) ex.next().setTrashed(true);
+    const file = f.createFile(name, b.data, 'application/json');
+    const all = []; const it = f.getFiles(); while (it.hasNext()) all.push(it.next());
+    all.sort((a, b) => b.getLastUpdated() - a.getLastUpdated()); all.slice(90).forEach(x => x.setTrashed(true));
+    return out_({ ok: true, id: file.getId(), name });
+  } catch (err) { return out_({ ok: false, error: String(err) }); } }
+function doGet(e) {
+  if (!key_(e.parameter.key, false)) return out_({ ok: false, error: 'key' });
+  const f = folder_();
+  if (e.parameter.id) { const file = DriveApp.getFileById(e.parameter.id); const ps = file.getParents();
+    if (!ps.hasNext() || ps.next().getId() !== f.getId()) return out_({ ok: false, error: 'not found' });
+    return ContentService.createTextOutput(file.getBlob().getDataAsString()).setMimeType(ContentService.MimeType.JSON); }
+  const list = []; const it = f.getFiles();
+  while (it.hasNext()) { const x = it.next(); list.push({ id: x.getId(), name: x.getName(), size: x.getSize(), time: x.getLastUpdated().getTime() }); }
+  list.sort((a, b) => b.time - a.time); return out_({ ok: true, list: list.slice(0, 60) });
+}`;
+const gsGet=()=>lsGet('pos.gs',null);
+const gsMoveCode=g=>g?btoa(unescape(encodeURIComponent(JSON.stringify({u:g.url,k:g.key})))).replace(/=+$/,''):'';
+function gsParse(t){t=String(t||'').trim();if(/^https:\/\/script\.google(usercontent)?\.com\//.test(t))return{url:t.split('#')[0],key:t.split('#')[1]||''};try{const j=JSON.parse(decodeURIComponent(escape(atob(t))));if(j.u)return{url:j.u,key:j.k}}catch(e){}return null}
+const bkName=()=>`${(S.settings.name||'POS').replace(/[\\/:*?"<>|]/g,'_')}-สำรอง-${today()}${mode==='local'?'-'+String(device).slice(-4):''}.json`;
+async function gsPost(g,name,data){const r=await fetch(g.url,{method:'POST',body:JSON.stringify({key:g.key,name,data})});const j=await r.json();if(!j.ok)throw new Error(j.error==='key'?'รหัสไม่ตรงกับสคริปต์ (สคริปต์นี้เคยผูกกับร้านอื่น — สร้างสคริปต์ใหม่)':j.error||'ผิดพลาด');return j}
+async function gsList(g){const r=await fetch(`${g.url}?key=${encodeURIComponent(g.key)}`);const j=await r.json();if(!j.ok)throw new Error(j.error==='key'?'รหัสไม่ถูกต้อง':j.error||'ผิดพลาด');return j.list||[]}
+function gsStat(){const g=gsGet(),t=lsGet('pos.gs.last',0);$('#gsStat').innerHTML=g?`<b style="color:#2f8f4e">● เชื่อม Google Drive แล้ว</b>${t?` · สำรองล่าสุด ${new Date(t).toLocaleString('th-TH')}`:''}${lsGet('pos.gs.err','')?` · <span style="color:var(--red)">ครั้งล่าสุดไม่สำเร็จ: ${esc(lsGet('pos.gs.err',''))}</span>`:''}`:'<b>● ยังไม่ได้เชื่อม Google Drive</b>';
+  if(g&&!$('#gsUrl').value)$('#gsUrl').value=g.url;$('#gsAuto').checked=!g||g.auto!==false;$('#gsOff').hidden=!g;$('#gsMove').hidden=!g;$('#gsCodeOut').value=gsMoveCode(g)}
+let bkSig='';
+function dataSig(){try{return JSON.stringify([S.products.length,S.products.map(p=>[p.id,p.name,p.price,p.cat,p.on,(p.img||'').length]),S.cats,S.members.length,S.members.map(m=>[m.id,m.points]),S.tables,S.settings,todayOrders().length])}catch(e){return String(Date.now())}}
+async function autoBackup(force){if(!S.loaded.p||!S.loaded.s)return;const sig=dataSig();const g=gsGet(),fd=await fdHandle(true);
+  const need=force||sig!==bkSig||Date.now()-lsGet('pos.bk.last',0)>6*3600e3;if(!need)return;
+  if(!(g&&g.auto!==false)&&!fd)return;
+  const data=JSON.stringify(await buildBackup(31));const name=bkName();let ok=false;
+  if(g&&g.auto!==false){try{await gsPost(g,name,data);lsSet('pos.gs.last',Date.now());lsSet('pos.gs.err','');ok=true}catch(e){lsSet('pos.gs.err',String(e.message||e).slice(0,80))}}
+  if(fd){try{await fdWrite(fd,name,data);lsSet('pos.fd.last',Date.now());ok=true}catch(e){console.error(e)}}
+  if(ok){bkSig=sig;lsSet('pos.bk.last',Date.now())}try{gsStat();fdStat()}catch(e){}}
+setInterval(()=>autoBackup(false),30*60*1000);setTimeout(()=>autoBackup(false),45000);
+$('#gsCode').onclick=async()=>{try{await navigator.clipboard.writeText(GS_CODE);toast('คัดลอกโค้ดแล้ว — ไปวางใน script.google.com')}catch(e){openDlg(`<h3>โค้ด Apps Script</h3><textarea rows="14" style="width:100%;font-family:ui-monospace,monospace;font-size:12px" readonly>${esc(GS_CODE)}</textarea><div class="foot"><button class="pri" id="gcX">ปิด</button></div>`);$('#gcX').onclick=closeDlg}};
+$('#gsGo').onclick=async()=>{const url=$('#gsUrl').value.trim(),m=$('#gsMsg');if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(url))return m.textContent='วาง Web app URL ที่ลงท้ายด้วย /exec';
+  const old=gsGet();const g={url,key:old&&old.url===url?old.key:(S.settings.gsKey||newSecret()),auto:$('#gsAuto').checked};m.textContent='กำลังเชื่อมต่อและสำรอง…';
+  try{const data=JSON.stringify(await buildBackup(31,t=>m.textContent=t));const j=await gsPost(g,bkName(),data);lsSet('pos.gs',g);lsSet('pos.gs.last',Date.now());lsSet('pos.gs.err','');
+    if(S.settings.gsKey!==g.key||S.settings.gsUrl!==g.url)queue(()=>db.doc('config/settings').update({gsUrl:g.url,gsKey:g.key})).catch(()=>{});
+    m.textContent=`สำรองขึ้น Google Drive แล้ว (${j.name}) ในโฟลเดอร์ "POS Backup"`;gsStat()}catch(e){console.error(e);m.textContent='เชื่อมต่อไม่สำเร็จ: '+(e.message||e)+' — ตรวจว่า Deploy เป็น Web app และตั้ง Who has access = Anyone'}};
+$('#gsAuto').onchange=e=>{const g=gsGet();if(g){g.auto=e.target.checked;lsSet('pos.gs',g)}};
+$('#gsOff').onclick=async()=>{if(!(await ask('เลิกเชื่อม Google Drive บนเครื่องนี้? (ไฟล์ที่สำรองไว้ยังอยู่ใน Drive)','เลิกเชื่อม',true)))return;try{localStorage.removeItem('pos.gs')}catch(e){}$('#gsUrl').value='';gsStat()};
+$('#gsCopyMove').onclick=async()=>{try{await navigator.clipboard.writeText($('#gsCodeOut').value);toast('คัดลอกรหัสย้ายเครื่องแล้ว')}catch(e){$('#gsCodeOut').select()}};
+$('#gsList').onclick=async()=>{const g=gsParse($('#gsPull').value)||gsGet()||(S.settings.gsUrl&&{url:S.settings.gsUrl,key:S.settings.gsKey});const m=$('#gsMsg');if(!g||!g.key)return m.textContent='วางรหัสย้ายเครื่อง (คัดลอกจากเครื่องเดิม: ตั้งค่าร้าน → สำรองข้อมูล)';
+  m.textContent='กำลังโหลดรายการ…';try{const list=await gsList(g);m.textContent=list.length?'เลือกไฟล์ที่ต้องการกู้คืน (ล่าสุดอยู่บนสุด)':'ยังไม่มีไฟล์สำรองใน Google Drive';
+    $('#gsFiles').innerHTML=list.slice(0,20).map(f=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>${esc(f.name)}</b><div class="small mute">${new Date(f.time).toLocaleString('th-TH')} · ${(f.size/1024).toFixed(0)} KB</div></div><button type="button" class="gh" data-gsid="${esc(f.id)}">กู้คืน</button></div>`).join('');
+    $('#gsFiles').querySelectorAll('[data-gsid]').forEach(b=>b.onclick=async()=>{m.textContent='กำลังดาวน์โหลด…';try{const d=await (await fetch(`${g.url}?key=${encodeURIComponent(g.key)}&id=${encodeURIComponent(b.dataset.gsid)}`)).json();
+      if(!gsGet())lsSet('pos.gs',{...g,auto:true});await restoreData(d);gsStat()}catch(e){m.textContent='ดาวน์โหลดไม่สำเร็จ: '+(e.message||e)}})}catch(e){m.textContent='ดึงรายการไม่สำเร็จ: '+(e.message||e)}};
+/* ---- โฟลเดอร์ในคอม (File System Access API — Chrome/Edge) ---- */
+const idb=(op,val)=>new Promise(res=>{try{const r=indexedDB.open('pos-fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>{const t=r.result.transaction('h',op==='get'?'readonly':'readwrite').objectStore('h');const q=op==='get'?t.get('dir'):op==='del'?t.delete('dir'):t.put(val,'dir');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)};r.onerror=()=>res(null)}catch(e){res(null)}});
+async function fdHandle(quiet){const h=await idb('get');if(!h)return null;try{const p=await h.queryPermission({mode:'readwrite'});if(p==='granted')return h}catch(e){}return quiet?null:h}
+async function fdWrite(h,name,data){const f=await h.getFileHandle(name,{create:true});const w=await f.createWritable();await w.write(data);await w.close();
+  const files=[];for await(const [n,x] of h.entries())if(x.kind==='file'&&/-สำรอง-\d{4}-\d{2}-\d{2}.*\.json$/.test(n))files.push(n);files.sort().reverse();for(const n of files.slice(60)){try{await h.removeEntry(n)}catch(e){}}}
+async function fdStat(){const h=await idb('get');const ok=h&&await fdHandle(true);const t=lsGet('pos.fd.last',0);
+  if(!('showDirectoryPicker' in window)){$('#fdStat').innerHTML='<span class="mute">เบราว์เซอร์นี้เลือกโฟลเดอร์ไม่ได้ (ใช้ Chrome หรือ Edge บนคอม) — ใช้ปุ่ม "บันทึกไฟล์สำรอง" ด้านล่างแทน</span>';$('#fdPick').hidden=true;return}
+  $('#fdStat').innerHTML=!h?'<b>● ยังไม่ได้เลือกโฟลเดอร์</b>':ok?`<b style="color:#2f8f4e">● สำรองลงโฟลเดอร์ "${esc(h.name)}"</b>${t?` · ล่าสุด ${new Date(t).toLocaleString('th-TH')}`:''}`:`<b style="color:#c26a00">● ต้องกดอนุญาตโฟลเดอร์ "${esc(h.name)}" อีกครั้ง</b> (Chrome ขอทุกครั้งที่เปิดใหม่) <button type="button" class="gh" id="fdGrant">อนุญาต</button>`;
+  $('#fdNow').hidden=!h;$('#fdOff').hidden=!h;$('#fdPick').textContent=h?'เปลี่ยนโฟลเดอร์':'เลือกโฟลเดอร์สำรอง';
+  if($('#fdGrant'))$('#fdGrant').onclick=async()=>{try{await h.requestPermission({mode:'readwrite'})}catch(e){}fdStat();autoBackup(true)}}
+$('#fdPick').onclick=async()=>{try{const h=await window.showDirectoryPicker({mode:'readwrite',id:'pos-backup'});await idb('put',h);await fdStat();toast('เลือกโฟลเดอร์แล้ว กำลังสำรอง…');await autoBackup(true);toast('สำรองลงโฟลเดอร์แล้ว')}catch(e){if(e&&e.name!=='AbortError')toast('เลือกโฟลเดอร์นี้ไม่ได้: '+(e.message||e))}};
+$('#fdNow').onclick=async()=>{const h=await fdHandle(false);if(!h)return;try{if((await h.queryPermission({mode:'readwrite'}))!=='granted')await h.requestPermission({mode:'readwrite'});await fdWrite(h,bkName(),JSON.stringify(await buildBackup(31)));lsSet('pos.fd.last',Date.now());toast('สำรองลงโฟลเดอร์แล้ว')}catch(e){toast('สำรองไม่สำเร็จ: '+(e.message||e))}fdStat()};
+$('#fdOff').onclick=async()=>{await idb('del');fdStat()};
+/* ---- เซิร์ฟเวอร์ LAN: สำรองฝั่งเซิร์ฟเวอร์ ---- */
+async function lbStat(){if(!lanOn){$('#lanBk').hidden=true;return}$('#lanBk').hidden=false;try{const j=await (await fetch('/api/backup',{headers:{'X-Key':lsGet('pos.lankey','')},cache:'no-store'})).json();$('#lbStat').innerHTML=`<b style="color:#2f8f4e">● เซิร์ฟเวอร์สำรองให้อัตโนมัติทุกวัน</b> ที่ <b>${esc(j.dir)}</b>${j.last?` · ล่าสุด ${esc(j.last)}`:''}`;if(!$('#lbDir').value)$('#lbDir').value=j.dir}catch(e){$('#lbStat').textContent='อ่านสถานะไม่ได้ (เซิร์ฟเวอร์รุ่นเก่า — ปิดแล้วเปิดใหม่)'}}
+const lbPost=async b=>{const r=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json','X-Key':lsGet('pos.lankey','')},body:JSON.stringify(b)});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'ผิดพลาด');return j};
+$('#lbSave').onclick=async()=>{try{const j=await lbPost({dir:$('#lbDir').value.trim()});toast('ตั้งโฟลเดอร์แล้ว: '+j.dir);lbStat()}catch(e){toast('ตั้งไม่ได้: '+(e.message||e))}};
+$('#lbNow').onclick=async()=>{try{const j=await lbPost({now:true});toast('สำรองแล้ว: '+j.file);lbStat()}catch(e){toast('สำรองไม่สำเร็จ: '+(e.message||e))}};
+try{gsStat();fdStat()}catch(e){}
 $('#btnBackup').onclick=async()=>{const data={exported:new Date().toISOString(),settings:S.settings,products:S.products,members:S.members,today:todayOrders()};try{await navigator.clipboard.writeText(JSON.stringify(data,null,1));toast('คัดลอกข้อมูลสำรองแล้ว')}catch(e){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้')}};
 
 const rname=r=>{const k=(PR.route||{})[r],d=(PR.devs||[]).find(x=>x.key===k);return d?d.name:'หน้าต่างพิมพ์'};

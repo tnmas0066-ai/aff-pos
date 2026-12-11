@@ -265,6 +265,7 @@ input[type=color]{padding:4px;height:44px}
  .rt .rs.on{color:var(--ok)}.rt .rs.off{color:var(--red)}
  @media(max-width:600px){.rt{grid-template-columns:1fr auto}.rt .rl{grid-column:1/-1}.rt .rs{grid-column:1/-1}}
  </style>
+ <div class="card hubOnly" id="prFrameNote" hidden style="margin-top:12px;border:2px solid var(--red)"><b>หน้านี้เปิดผ่าน Claude — ระบบไม่ให้เปิดหน้าต่างพิมพ์โดยตรง</b><p class="small" style="margin:6px 0 0">เมื่อกดพิมพ์ โปรแกรมจะดาวน์โหลด<b>ไฟล์พิมพ์</b>ให้ เปิดไฟล์นั้นแล้วหน้าต่างพิมพ์จะขึ้นเอง ถ้าต้องการกดแล้วพิมพ์ทันที ให้เปิดเว็บ <a href="https://tnmas0066-ai.github.io/aff-pos/" target="_blank" rel="noopener">tnmas0066-ai.github.io/aff-pos</a> ด้วย Chrome หรือ Safari</p></div>
  <div class="card routes" id="routes" data-sec="routes">
   <h3>กำหนดเครื่องพิมพ์</h3>
   <p class="mute small" style="margin:4px 0 6px">เลือกว่าแต่ละงานจะพิมพ์ออกเครื่องไหน เครื่องที่ค้นหาเจอจะพิมพ์ออกทันที ถ้าเลือก "หน้าต่างพิมพ์" ให้ใส่ชื่อเครื่องไว้ โปรแกรมจะเตือนให้เลือกเครื่องนั้นทุกครั้ง</p>
@@ -281,6 +282,7 @@ input[type=color]{padding:4px;height:44px}
   <div class="card" data-sec="thisdev"><h3>เครื่องนี้</h3>
    <label for="prName">ชื่อเครื่อง</label><input id="prName" placeholder="เช่น แคชเชียร์หน้าร้าน">
    <label>วิธีส่งงานพิมพ์</label>
+   <label class="chk"><input type="radio" name="prMethod" value="auto"> อัตโนมัติ (แนะนำ) — เปิดหน้าต่างพิมพ์ ถ้าเปิดไม่ได้จะบันทึกเป็นไฟล์พิมพ์ให้แทน</label>
    <label class="chk"><input type="radio" name="prMethod" value="print"> เปิดหน้าต่างพิมพ์ของเครื่อง (เลือก Xprinter ในหน้าต่างนั้น)</label>
    <label class="chk"><input type="radio" name="prMethod" value="file"> บันทึกเป็นไฟล์ แล้วเปิดไฟล์เพื่อพิมพ์</label>
   </div>
@@ -303,7 +305,7 @@ input[type=color]{padding:4px;height:44px}
    <label class="chk"><input type="checkbox" id="stOn"> เปิดพิมพ์อัตโนมัติได้ (ปุ่ม "สติ๊กเกอร์" ในหน้าขายกดพิมพ์ได้เสมอ · 1 ดวงต่อ 1 แก้ว)</label>
    <div class="two" style="margin-top:0">
     <div><label for="stAuto">พิมพ์อัตโนมัติ</label><select id="stAuto"><option value="off">ไม่พิมพ์อัตโนมัติ</option><option value="kitchen">ตอนกดส่งครัว</option><option value="pay">ตอนรับเงิน</option></select></div>
-    <div><label for="stSize">ขนาดสติ๊กเกอร์</label><select id="stSize"><option value="40x30">40 × 30 มม.</option><option value="50x30">50 × 30 มม.</option><option value="50x40">50 × 40 มม.</option><option value="60x40">60 × 40 มม.</option></select></div>
+    <div><label for="stSize">ขนาดสติ๊กเกอร์</label><select id="stSize"><option value="30x20">30 × 20 มม.</option><option value="40x30">40 × 30 มม.</option><option value="50x30">50 × 30 มม.</option><option value="50x40">50 × 40 มม.</option><option value="60x40">60 × 40 มม.</option></select></div>
     <div><label for="stFont">ขนาดตัวอักษร</label><select id="stFont"><option value="n">ปกติ</option><option value="l">ใหญ่</option></select></div>
    </div>
    <label class="chk"><input type="checkbox" id="stShop"> แสดงชื่อร้านบนสติ๊กเกอร์</label>
@@ -892,16 +894,17 @@ async function doVoid(o,by,why){
     Object.assign(o,mark);renderBills();return true}catch(err){fail(err);return false}}
 
 /* ---------- printer settings (per device) ---------- */
-const PRDEF={name:'',method:'print',rcOn:true,rcAuto:false,rcPaper:'80',rcCopies:1,rcFont:'n',kOn:true,kAuto:false,kPaper:'80',kFont:'l',devs:[],route:{},hint:{},stOn:true,stAuto:'off',stSize:'40x30',stFont:'n',stShop:true,stCats:[]};
-let PR={...PRDEF,...lsGet('pos.printer',{})},prLoaded=false;
+const PRDEF={name:'',method:'auto',rcOn:true,rcAuto:false,rcPaper:'80',rcCopies:1,rcFont:'n',kOn:true,kAuto:false,kPaper:'80',kFont:'l',devs:[],route:{},hint:{},stOn:true,stAuto:'off',stSize:'30x20',stFont:'n',stShop:true,stCats:[]};
+let PR={...PRDEF,...lsGet('pos.printer',{})},prLoaded=false;if(PR.method==='print'&&!PR.methodSet)PR.method='auto';
+const migSt=p=>{if(!p.stSizeSet&&p.stSize==='40x30')p.stSize='30x20';return p};PR=migSt(PR);
 function fillPr(){if($('#prForm').contains(document.activeElement))return;$('#prName').value=PR.name;$$('[name=prMethod]').forEach(r=>r.checked=r.value===PR.method);
   for(const k of['rcOn','rcAuto','kOn','kAuto','stOn','stShop'])$('#'+k).checked=!!PR[k];for(const k of['rcPaper','rcCopies','rcFont','kPaper','kFont','stAuto','stSize','stFont'])$('#'+k).value=String(PR[k]);renderStCats()}
 function renderStCats(){const cs=[...new Set(S.products.map(p=>p.cat||'อื่น ๆ'))].sort((a,b)=>a.localeCompare(b,'th'));const sel=PR.stCats||[];$('#stCats').innerHTML=cs.length?cs.map(c=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" name="stCat" value="${esc(c)}" ${sel.includes(c)?'checked':''}> ${esc(c)}</label>`).join(''):'<span class="mute small">ยังไม่มีหมวดเมนู</span>'}
 fillPr();
-function watchPrinter(){db.doc('devices/'+device).onSnapshot(s=>{if(s.exists){PR={...PRDEF,...s.data()};lsSet('pos.printer',PR);fillPr();renderDevs()}prLoaded=!s.metadata.fromCache||prLoaded},()=>{})}
+function watchPrinter(){db.doc('devices/'+device).onSnapshot(s=>{if(s.exists){PR=migSt({...PRDEF,...s.data()});lsSet('pos.printer',PR);fillPr();renderDevs()}prLoaded=!s.metadata.fromCache||prLoaded},()=>{})}
 let prT;
 $('#prForm').addEventListener('change',()=>{
-  PR={...PR,name:$('#prName').value.trim(),method:($$('[name=prMethod]').find(r=>r.checked)||{}).value||'print',rcOn:$('#rcOn').checked,rcAuto:$('#rcAuto').checked,rcPaper:$('#rcPaper').value,rcCopies:+$('#rcCopies').value||1,rcFont:$('#rcFont').value,kOn:$('#kOn').checked,kAuto:$('#kAuto').checked,kPaper:$('#kPaper').value,kFont:$('#kFont').value,stOn:$('#stOn').checked,stAuto:$('#stAuto').value,stSize:$('#stSize').value,stFont:$('#stFont').value,stShop:$('#stShop').checked,stCats:$$('[name=stCat]').filter(x=>x.checked).map(x=>x.value)};
+  PR={...PR,name:$('#prName').value.trim(),method:($$('[name=prMethod]').find(r=>r.checked)||{}).value||'auto',methodSet:true,rcOn:$('#rcOn').checked,rcAuto:$('#rcAuto').checked,rcPaper:$('#rcPaper').value,rcCopies:+$('#rcCopies').value||1,rcFont:$('#rcFont').value,kOn:$('#kOn').checked,kAuto:$('#kAuto').checked,kPaper:$('#kPaper').value,kFont:$('#kFont').value,stOn:$('#stOn').checked,stAuto:$('#stAuto').value,stSize:$('#stSize').value,stSizeSet:PR.stSizeSet||$('#stSize').value!==PR.stSize,stFont:$('#stFont').value,stShop:$('#stShop').checked,stCats:$$('[name=stCat]').filter(x=>x.checked).map(x=>x.value)};
   lsSet('pos.printer',PR);clearTimeout(prT);prT=setTimeout(()=>{if(db)queue(()=>db.doc('devices/'+device).set({...PR,updated:Date.now()})).then(()=>$('#prMsg').textContent='บันทึกแล้ว '+hm(Date.now()))},400)});
 $('#prForm').addEventListener('submit',e=>e.preventDefault());
 $('#prName').addEventListener('input',()=>$('#prForm').dispatchEvent(new Event('change')));
@@ -921,11 +924,15 @@ async function printPages(name,css,body,kind){
   const hn=kind&&(PR.hint||{})[kind];if(hn&&!(PR.route||{})[kind]){toast(`เลือกเครื่องพิมพ์: ${hn}`);await new Promise(r=>setTimeout(r,700))}
   const toFile=async()=>{if(!canSave()){toast('เครื่องนี้บันทึกไฟล์ไม่ได้ ลองเปลี่ยนวิธีพิมพ์');return}
     const doc=`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>${esc(name)}</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Prompt:wght@600;700&display=swap" rel="stylesheet"><style>body{margin:0;color:#000}${css}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>print(),400)<\/script></body></html>`;
-    try{await saveFile({filename:name+'.html',data:new Blob([doc],{type:'text/html'})})}catch(e){toast('ไม่ได้บันทึกไฟล์')}};
+    try{await saveFile({filename:name+'.html',data:new Blob([doc],{type:'text/html'})});toast('บันทึกไฟล์พิมพ์แล้ว — เปิดไฟล์นั้น หน้าต่างพิมพ์จะขึ้นเอง',)}catch(e){toast('ไม่ได้บันทึกไฟล์พิมพ์')}};
   if(PR.method==='file')return toFile();
   $('#slip').innerHTML=`<style>${css}</style>${body}`;
-  try{window.print()}catch(e){if(canSave())return toFile();toast('เปิดหน้าต่างพิมพ์ไม่ได้ ลองเปลี่ยนวิธีพิมพ์ที่เมนูเครื่องพิมพ์')}
+  let opened=false;const bp=()=>{opened=true};addEventListener('beforeprint',bp);
+  try{window.print()}catch(e){}
+  await new Promise(r=>setTimeout(r,400));removeEventListener('beforeprint',bp);
+  if(!opened){if(PR.method==='auto'&&canSave())return toFile();showPrintHelp()}
 }
+function showPrintHelp(){openDlg(`<h3>หน้าต่างพิมพ์ไม่เปิด</h3><p>หน้านี้ไม่อนุญาตให้เปิดหน้าต่างพิมพ์${standalone?'':' (เปิดผ่าน Claude)'}</p><ul><li>ไปที่ <b>เครื่องพิมพ์ → เครื่องนี้</b> แล้วเลือก "อัตโนมัติ" หรือ "บันทึกเป็นไฟล์"</li><li>หรือเปิดเว็บ <b>tnmas0066-ai.github.io/aff-pos</b> ด้วย Chrome หรือ Safari เพื่อพิมพ์ทันที</li></ul><div class="foot"><button class="pri" id="phOk">ตกลง</button></div>`);$('#phOk').onclick=closeDlg}
 /* ---------- direct printing: find USB / Bluetooth printers ---------- */
 const DIR={},hasUSB=!!navigator.usb,hasBT=!!navigator.bluetooth;
 const BT_SVCS=['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb'];
@@ -1004,15 +1011,16 @@ $('#devList').addEventListener('click',async e=>{const b=e.target.closest('butto
   else if(b.dataset.a==='test'){const r=Object.keys(ROLES).find(r=>(PR.route||{})[r]===k)||(d.lang==='tspl'?'st':'rc');$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[r]).click()}});
 $('#devList').addEventListener('change',e=>{const s=e.target.closest('select[data-a=lang]');if(!s)return;const d=PR.devs.find(x=>x.key===s.closest('.dev').dataset.k);if(d){d.lang=s.value;savePR()}});
 restoreUSB();
+if(standalone)$('#prFrameNote').remove();else $('#prFrameNote').hidden=false;
 
 const catOf=i=>{const p=i.pid&&S.products.find(x=>x.id===i.pid);return p?p.cat||'อื่น ๆ':i.cat||''};
 function stickerItems(items){const sel=PR.stCats||[];return items.filter(i=>!sel.length||!i.pid&&!i.cat||sel.includes(catOf(i)))}
 async function printStickers(o,items,force){
   if(!PR.stOn&&!force){toast('ปิดการพิมพ์สติ๊กเกอร์ไว้ (ดูที่เมนูเครื่องพิมพ์)');return}
   const list=stickerItems(items).flatMap(i=>Array.from({length:i.qty},()=>i));if(!list.length){if(force)toast('ไม่มีเมนูในหมวดที่เลือกพิมพ์สติ๊กเกอร์');return}
-  const [w,h]=String(PR.stSize||'40x30').split('x').map(Number),fs=(PR.stFont==='l'?12:10)*(w>=50?1.1:1);
-  const css=`@page{size:${w}mm ${h}mm;margin:0}.stk{width:${w}mm;height:${h}mm;box-sizing:border-box;padding:1.5mm 2mm;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;font:${fs}px/1.2 "IBM Plex Sans Thai",sans-serif;color:#000;background:#fff;break-after:page;page-break-after:always}.stk:last-child{break-after:auto;page-break-after:auto}.stk .t,.stk .b{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.stk .no{font-weight:700;font-size:${fs*1.15}px}.stk .n{font:700 ${fs*1.45}px/1.1 Prompt,sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.stk .nt{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.stk .b{font-size:${fs*.85}px;border-top:1px solid #000;padding-top:.6mm}`;
-  const body=list.map((i,k)=>`<div class="stk"><div class="t"><span class="no">คิว ${esc(o.no||'-')}</span><span>${k+1}/${list.length}</span></div><div><div class="n">${esc(i.name)}</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}</div><div class="b"><span>${PR.stShop?esc(S.settings.name)+' · ':''}${esc(o.table||TYPES[o.type]||'')}</span><span>${hm(o.time||Date.now())}</span></div></div>`).join('');
+  const [w,h]=String(PR.stSize||'30x20').split('x').map(Number),small=w<40,fs=(PR.stFont==='l'?12:10)*(w>=50?1.1:small?0.82:1),pad=small?'0.8mm 1.2mm':'1.5mm 2mm',ncl=small?1:2;
+  const css=`@page{size:${w}mm ${h}mm;margin:0}.stk{width:${w}mm;height:${h}mm;box-sizing:border-box;padding:${pad};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;font:${fs}px/1.15 "IBM Plex Sans Thai",sans-serif;color:#000;background:#fff;break-after:page;page-break-after:always}.stk:last-child{break-after:auto;page-break-after:auto}.stk .t,.stk .b{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.stk .no{font-weight:700;font-size:${fs*1.15}px}.stk .n{font:700 ${fs*1.45}px/1.1 Prompt,sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.stk .nt{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:${ncl};-webkit-box-orient:vertical}.stk .b{font-size:${fs*.85}px;border-top:1px solid #000;padding-top:.6mm}`;
+  const body=list.map((i,k)=>`<div class="stk"><div class="t"><span class="no">คิว ${esc(o.no||'-')}</span><span>${k+1}/${list.length}</span></div><div><div class="n">${esc(i.name)}</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}</div><div class="b"><span>${PR.stShop&&!small?esc(S.settings.name)+' · ':''}${esc(o.table||TYPES[o.type]||'')}</span><span>${hm(o.time||Date.now())}</span></div></div>`).join('');
   await printPages('sticker-'+(o.no||''),css,body,'st');
 }
 async function printSlip(html,name,kind='rc',force){
@@ -1225,7 +1233,7 @@ makeHub('printer',[
   {key:'rc',title:'ใบเสร็จ',icon:'receipt',sub:()=>`${PR.rcOn?'เปิด':'ปิด'} · ${PR.rcPaper} มม. · ${PR.rcCopies} สำเนา${PR.rcAuto?' · พิมพ์อัตโนมัติ':''}`},
   {key:'k',title:'ใบสั่งครัว',icon:'kitchen',sub:()=>`${PR.kOn?'เปิด':'ปิด'} · ${PR.kPaper} มม.${PR.kAuto?' · พิมพ์อัตโนมัติ':''}`},
   {key:'st',title:'สติ๊กเกอร์ติดแก้ว',icon:'label',sub:()=>`${String(PR.stSize).replace('x',' × ')} มม. · ${{off:'กดพิมพ์เอง',kitchen:'อัตโนมัติตอนส่งครัว',pay:'อัตโนมัติตอนรับเงิน'}[PR.stAuto]||''}`},
-  {key:'thisdev',title:'เครื่องนี้',icon:'device',sub:()=>`${PR.name||'ยังไม่ตั้งชื่อ'} · ${PR.method==='file'?'บันทึกเป็นไฟล์':'หน้าต่างพิมพ์'}`},
+  {key:'thisdev',title:'เครื่องนี้',icon:'device',sub:()=>`${PR.name||'ยังไม่ตั้งชื่อ'} · ${PR.method==='auto'?'อัตโนมัติ':PR.method==='file'?'บันทึกเป็นไฟล์':'หน้าต่างพิมพ์'}`},
   {key:'guide',title:'คู่มือตั้งค่า Xprinter',icon:'book',sub:()=>'ขั้นตอนต่อเครื่องพิมพ์ครั้งแรก'},
 ]);
 makeHub('settings',[

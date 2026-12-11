@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-11m">
+<meta name="build" content="2026-12-11n">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -706,6 +706,8 @@ function queue(fn){wq=wq.then(fn).catch(fail);return wq}
   if(got){db=wrapDB(got);mode='db'}else{db=wrapDB(localDB());mode='local'}
   setSync();subscribe();flush();
   try{fbStat()}catch(e){}
+  if(!lanOn&&!fbOn&&standalone&&location.hostname!=='localhost'){try{const r=await withTimeout(fetch('http://localhost:8088/api/info',{cache:'no-store'}),2500);const j=await r.json();
+    if(j&&j.app==='pos-lan'){const b=$('#upd');b.querySelector('span').textContent='พบเซิร์ฟเวอร์ร้าน (LAN) บนเครื่องนี้ — ใช้โหมดนี้เพื่อให้ QR สั่งอาหารและทุกเครื่องซิงก์กัน';const u=$('#updBtn');u.textContent='สลับไปโหมด LAN';u.onclick=()=>{location.href='http://localhost:8088/'};b.hidden=false}}catch(e){}}
 })();
 
 /* ---------- toasts & dialogs ---------- */
@@ -982,7 +984,13 @@ function qtToken(){const a=new Uint8Array(12);crypto.getRandomValues(a);return A
 function qtImg(tok,px){try{const q=qrcode(0,'M');q.addData(qtUrl(tok));q.make();return q.createDataURL(px||6,4)}catch(e){return''}}
 function qtClose(tok,why){queue(()=>db.doc('qt/'+tok).update({active:false,closed:Date.now(),why:why||''})).catch(()=>{})}
 function qtMove(tok,openId,table){queue(()=>db.doc('qt/'+tok).update({openId,table})).catch(()=>{})}
+function qrNeedSetup(){openDlg(`<h3>ยังสร้าง QR สั่งอาหารไม่ได้</h3><p>ตอนนี้โปรแกรมเปิดแบบ <b>"เก็บในเครื่องนี้"</b> มือถือลูกค้าจึงมองไม่เห็นโต๊ะและเมนูของร้าน (สแกนแล้วจะขึ้น "ไม่พบโต๊ะนี้")</p>
+   <p><b>วิธีแก้ (แบบวง LAN ในร้าน):</b></p><ol class="small"><li>บน Mac เปิดโฟลเดอร์ <b>Documents → aff-pos</b> แล้วดับเบิลคลิก <b>"เปิดเซิร์ฟเวอร์ร้าน LAN.command"</b> (ถ้า macOS ถามเรื่องการเชื่อมต่อ ให้กด <b>อนุญาต</b>)</li><li>ใช้โปรแกรมจากหน้า <b>http://localhost:8088</b> ที่เปิดขึ้นมา (ไม่ใช่หน้า github.io)</li><li>กด QR ที่โต๊ะอีกครั้ง แล้วพิมพ์ QR ใหม่ — ลูกค้าต้องต่อ Wi-Fi ร้าน</li></ol>
+   <p class="small mute">หรือใช้แบบออนไลน์ (Firebase) ได้ที่ ตั้งค่าร้าน → วง LAN / ออนไลน์</p>
+   <div class="foot"><button class="gh" id="nsX">ปิด</button><button class="pri" id="nsLan">เปิดโหมด LAN (localhost:8088)</button></div>`);
+  $('#nsX').onclick=closeDlg;$('#nsLan').onclick=()=>{location.href='http://localhost:8088/'}}
 async function tableQR(t,renew){
+  if(!fbOn&&!lanOn)return qrNeedSetup();
   if(!window.qrcode){toast('กำลังโหลดตัวสร้าง QR — ต่ออินเทอร์เน็ตแล้วลองใหม่');return}
   let o=openFor(t.name);
   if(!o){const id=uid(),body={...blank(),table:t.name,type:'dine',no:nextNo(),day:today(),created:Date.now(),updated:Date.now()};delete body.openId;
@@ -1041,7 +1049,7 @@ async function custBoot(lanI){
   try{const sp=new URLSearchParams(location.search),pj=sp.get('p'),k=sp.get('k');
     if(pj&&k){FB=await fbInit({apiKey:k,authDomain:pj+'.firebaseapp.com',projectId:pj});if(!FB.auth.currentUser)await FB.auth.signInAnonymously();cdb=FB.fs}
     else if(lanI)cdb=lanCust(QT);
-    else cdb=localDB()}catch(e){console.error(e);root.innerHTML='<div class="cuMsg">เชื่อมต่อร้านไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วสแกนใหม่</div>';return}
+    else{root.innerHTML='<div class="cuMsg">QR นี้พิมพ์จากเครื่องที่ยังไม่ได้เปิดระบบสั่งผ่านมือถือ<br><span style="font-size:15px">รบกวนแจ้งพนักงานให้เปิดโปรแกรมผ่าน "เซิร์ฟเวอร์ร้าน (LAN)" แล้วพิมพ์ QR ใหม่</span></div>';return}}catch(e){console.error(e);root.innerHTML='<div class="cuMsg">เชื่อมต่อร้านไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วสแกนใหม่</div>';return}
   const C={menu:null,qt:null,orders:[],cart:[],tab:'menu',cat:'ทั้งหมด',sending:false,zone:'?',zmsg:''};
   const zoneOf=()=>(C.menu&&C.menu.zone)||{};
   const checkZone=()=>new Promise(res=>{const z=zoneOf();if(z.mode!=='gps'||!(z.lat&&z.lng)){C.zone='ok';return res(true)}if(lanI){C.zone='ok';return res(true)}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-11h">
+<meta name="build" content="2026-12-11i">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -949,10 +949,12 @@ async function tableQR(t,renew){
   openDlg(`<h3>QR สั่งอาหาร · โต๊ะ ${esc(t.name)}</h3>${fbOn?'':'<p class="small" style="color:var(--red)">⚠ ยังไม่ได้เชื่อม "ระบบออนไลน์" — มือถือลูกค้าจะยังส่งออเดอร์เข้าร้านไม่ได้ (ตั้งค่าร้าน → ระบบออนไลน์ / QR สั่งอาหาร)</p>'}
     <div class="qrBig"><img src="${img}" alt="QR โต๊ะ ${esc(t.name)}"></div>
     <p class="mute small">ลูกค้าสแกนแล้วเห็นเมนู สั่งเองได้ และดูรายการที่สั่งแล้ว · ออเดอร์จะเข้าบิลโต๊ะนี้และขึ้นจอครัวทันที · QR นี้ใช้ไม่ได้อีกเมื่อชำระเงิน</p>
+    <label for="tqDev">พิมพ์ที่เครื่อง</label><select id="tqDev">${qrDevOpts(PR.devs||[],(PR.route||{}).qr===undefined?'@rc':PR.route.qr)}</select>
     <div class="foot"><button class="gh" id="tqNew" style="margin-right:auto">สร้าง QR ใหม่</button><button class="gh" id="tqOpen">เปิดดูหน้าลูกค้า</button><button class="gh" id="tqX">ปิด</button><button class="pri" id="tqP">พิมพ์ QR</button></div>`);
   $('#tqX').onclick=closeDlg;$('#tqNew').onclick=()=>tableQR(t,true);
   $('#tqOpen').onclick=()=>{try{window.open(qtUrl(tok),'_blank')}catch(e){}};
-  $('#tqP').onclick=()=>printSlip(`<div class="c k">${esc(S.settings.name||'POS')}</div><div class="c" style="font-size:1.6em;font-weight:800;margin:1mm 0">โต๊ะ ${esc(t.name)}</div><div class="c"><img src="${qtImg(tok,6)}" alt="" style="width:46mm;height:46mm;image-rendering:pixelated"></div><div class="c k">สแกนเพื่อดูเมนูและสั่งอาหาร</div><div class="c">ดูรายการที่สั่งแล้วได้ในหน้าเดียวกัน</div><div class="c" style="font-size:.85em">${hm(Date.now())} · ใช้ได้จนกว่าจะชำระเงิน</div><hr>`,'table-qr-'+t.name,'rc')}
+  $('#tqDev').onchange=e=>{PR.route={...(PR.route||{}),qr:e.target.value};savePR();renderDevs();toast('ตั้งเครื่องพิมพ์ QR แล้ว')};
+  $('#tqP').onclick=()=>printQR(qrSlipHTML(S.settings.name||'POS',t.name,qtImg(tok,6),hm(Date.now())),'table-qr-'+t.name)}
 const billSummary=o=>{const it=(o.items||[]).map(i=>({name:i.name,qty:i.qty,note:i.note||'',price:i.price}));return{items:it,total:calc({...blank(),...o}).total,updated:Date.now()}};
 /* owner device: pull customer orders into the bill, keep the customer's bill view fresh */
 const qtSubs={},qtSent={};let qtUnsub=null;
@@ -1299,7 +1301,7 @@ function pairPrompt(kind){return new Promise(res=>{
 /* ---------- direct printing: find USB / Bluetooth printers ---------- */
 const DIR={},hasUSB=!!navigator.usb,hasBT=!!navigator.bluetooth;
 const BT_SVCS=['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb'];
-const ROLES={rc:'ใบเสร็จ',k:'ใบสั่งครัว',st:'สติ๊กเกอร์'};
+const ROLES={rc:'ใบเสร็จ',k:'ใบสั่งครัว',st:'สติ๊กเกอร์',qr:'QR โต๊ะ'};
 const usbKey=d=>`usb:${d.vendorId}:${d.productId}:${d.serialNumber||''}`;
 const guessLang=n=>/365|420|label|tsc|tspl|ฉลาก|barcode/i.test(n)?'tspl':'escpos';
 function savePR(){lsSet('pos.printer',PR);if(db)queue(()=>db.doc('devices/'+device).set({...PR,updated:Date.now()}))}
@@ -1381,16 +1383,26 @@ function failDialog(kind){return new Promise(res=>{const e=lastErr||{};
   openDlg(`<h3>พิมพ์ตรงไม่สำเร็จ</h3><p>${tip}</p>${e.info?`<details><summary class="small mute">ข้อมูลอุปกรณ์ (ส่งให้ช่างดูได้)</summary><p class="small" style="word-break:break-all">${esc(e.info)}</p></details>`:''}${e.msg&&e.why==='other'?`<p class="small mute">${esc(e.msg)}</p>`:''}<p class="small mute">ระบบยังไม่ส่งงานไปเครื่องพิมพ์อื่น เพื่อไม่ให้พิมพ์ผิดเครื่องหรือเสียกระดาษ</p><div class="foot"><button class="gh" id="fdD" style="margin-right:auto">ใช้หน้าต่างพิมพ์ครั้งนี้</button><button class="gh" id="fdX">ปิด</button><button class="gh" id="fdR">เชื่อมต่อใหม่</button><button class="pri" id="fdA">ลองอีกครั้ง</button></div>`);
   $('#fdX').onclick=()=>{closeDlg();res('cancel')};$('#fdD').onclick=()=>{closeDlg();res('dialog')};$('#fdA').onclick=()=>{closeDlg();res('retry')};
   $('#fdR').onclick=async()=>{const before={...(PR.route||{})};const k=e.kind==='bt'?await findBT():await findUSB();if(!k)return;PR.route={...before,[kind]:k};savePR();renderDevs();closeDlg();res('retry')}})}
+function qrDevOpts(devs,cur){return`<option value="@rc" ${cur==='@rc'?'selected':''}>เครื่องเดียวกับใบเสร็จ</option><option value="" ${cur===''?'selected':''}>หน้าต่างพิมพ์ของเครื่อง (เลือกเครื่องเอง)</option>${devs.filter(x=>x.lang!=='tspl').map(x=>`<option value="${esc(x.key)}" ${x.key===cur?'selected':''}>${esc(x.name)} · ${x.kind==='bt'?'บลูทูธ':'USB'}</option>`).join('')}`}
+function qrRouteRow(devs,route){const cur=route.qr===undefined?'@rc':route.qr,k=qrDevKey(),d=devs.find(x=>x.key===k),on=d&&DIR[k]&&(DIR[k].usb||DIR[k].bt);
+  return`<div class="rt" data-r="qr"><span class="rl">QR โต๊ะ</span><select data-a="route" aria-label="เครื่องพิมพ์ QR โต๊ะ">${qrDevOpts(devs,cur)}</select><button class="gh" data-a="test">ทดสอบ</button>
+   <span class="rs ${d?(on?'on':'off'):''}">${d?(on?`● พิมพ์ตรงที่ ${esc(d.name)}`:`○ ${esc(d.name)} ยังไม่เชื่อมต่อ`):'พิมพ์ผ่านหน้าต่างพิมพ์ — เลือกเครื่องเองตอนพิมพ์'} · ใช้ขนาดกระดาษ/ความเข้มเดียวกับใบเสร็จ</span></div>`}
+function qrDevKey(){const r=PR.route||{},q=r.qr===undefined?'@rc':r.qr;return q==='@rc'?(r.rc||''):q}
+async function printQR(html,name){const keep={route:PR.route,noPair:PR.noPair,copies:PR.rcCopies},dev=qrDevKey();
+  PR.route={...(PR.route||{}),rc:dev};PR.rcCopies=1;if(!dev)PR.noPair=true;
+  let changed=false;const sv=savePR;try{await printSlip(html,name,'rc',true)}finally{changed=PR.route.rc!==dev;PR.route={...keep.route};PR.noPair=keep.noPair;PR.rcCopies=keep.copies;if(changed)savePR()}}
+const qrSlipHTML=(name,table,img,when)=>`<div class="c k">${esc(name)}</div><div class="c" style="font-size:1.6em;font-weight:800;margin:1mm 0">โต๊ะ ${esc(table)}</div><div class="c"><img src="${img}" alt="" style="width:46mm;height:46mm;image-rendering:pixelated"></div><div class="c k">สแกนเพื่อดูเมนูและสั่งอาหาร</div><div class="c">ดูรายการที่สั่งแล้วได้ในหน้าเดียวกัน</div><div class="c" style="font-size:.85em">${when} · ใช้ได้จนกว่าจะชำระเงิน</div><hr>`;
 function renderRoutes(){
   const devs=PR.devs||[],route=PR.route||{},hint=PR.hint||{};
-  $('#rtList').innerHTML=Object.entries(ROLES).map(([r,l])=>{const k=route[r]||'',d=devs.find(x=>x.key===k),on=d&&DIR[k]&&(DIR[k].usb||DIR[k].bt);
+  $('#rtList').innerHTML=Object.entries(ROLES).map(([r,l])=>{if(r==='qr')return qrRouteRow(devs,route);const k=route[r]||'',d=devs.find(x=>x.key===k),on=d&&DIR[k]&&(DIR[k].usb||DIR[k].bt);
     return`<div class="rt" data-r="${r}"><span class="rl">${l}</span><select data-a="route" aria-label="เครื่องพิมพ์${l}"><option value="">หน้าต่างพิมพ์ของเครื่อง (เลือกเครื่องเอง)</option>${devs.map(x=>`<option value="${esc(x.key)}" ${x.key===k?'selected':''}>${esc(x.name)} · ${x.kind==='bt'?'บลูทูธ':'USB'}</option>`).join('')}</select><button class="gh" data-a="test">ทดสอบ</button>
      ${d?`<span class="rs ${on?'on':'off'}">${on?'● พร้อมพิมพ์ตรง':'○ เครื่องยังไม่เชื่อมต่อ จะใช้หน้าต่างพิมพ์แทนจนกว่าจะเชื่อมต่อ'}</span>`:`<input class="rs" data-a="hint" value="${esc(hint[r]||'')}" placeholder="ชื่อเครื่องที่ต้องเลือกในหน้าต่างพิมพ์ เช่น Xprinter XP-80C">`}</div>`}).join('');
 }
 $('#rtList').addEventListener('change',e=>{const t=e.target,r=t.closest('.rt').dataset.r;
   if(t.dataset.a==='route'){PR.route={...(PR.route||{}),[r]:t.value};savePR();renderDevs();renderRoutes()}
   if(t.dataset.a==='hint'){PR.hint={...(PR.hint||{}),[r]:t.value.trim()};savePR()}});
-$('#rtList').addEventListener('click',e=>{const b=e.target.closest('button[data-a=test]');if(b)$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[b.closest('.rt').dataset.r]).click()});
+$('#rtList').addEventListener('click',e=>{const b=e.target.closest('button[data-a=test]');if(!b)return;const r=b.closest('.rt').dataset.r;if(r==='qr')return qrTestPrint();$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[r]).click()});
+function qrTestPrint(){if(!window.qrcode)return toast('กำลังโหลดตัวสร้าง QR — ต่ออินเทอร์เน็ตแล้วลองใหม่');let img='';try{const q=qrcode(0,'M');q.addData(GH_URL+'?t=TEST');q.make();img=q.createDataURL(6,4)}catch(e){}printQR(qrSlipHTML(S.settings.name||'POS','ทดสอบ',img,'ทดสอบพิมพ์'),'test-table-qr')}
 function renderChip(){const c=$('#prChip');if(!c)return;const r=PR.route||{},ks=[...new Set(['rc','st'].map(k=>r[k]).filter(Boolean))];
   if(!hasUSB&&!hasBT){c.hidden=true;return}c.hidden=false;const off=ks.filter(k=>!(DIR[k]&&(DIR[k].usb||DIR[k].bt)));
   c.className='prChip '+(!ks.length?'':off.length?'bad':'ok');c.querySelector('span').textContent=!ks.length?'ตั้งค่าเครื่องพิมพ์':off.length?'เครื่องพิมพ์ไม่ได้ต่อ':'เครื่องพิมพ์พร้อม';
@@ -1402,7 +1414,7 @@ function renderDevs(){renderChip();
   const devs=PR.devs||[],route=PR.route||{};
   $('#devList').innerHTML=devs.map(d=>{const on=!!(DIR[d.key]&&(DIR[d.key].usb||DIR[d.key].bt));return`<div class="dev" data-k="${esc(d.key)}"><div><div class="nm">${esc(d.name)} <span class="mute small">${d.kind==='bt'?'บลูทูธ':'USB'}</span></div><div class="st ${on?'on':'off'}">${on?'● เชื่อมต่อแล้ว':'○ ยังไม่เชื่อมต่อ'}</div></div>
    <div class="row">${on?'':`<button class="gh" data-a="re">เชื่อมต่อ</button>`}<select data-a="lang" aria-label="ชนิดเครื่องพิมพ์" style="width:auto"><option value="escpos" ${d.lang==='escpos'?'selected':''}>เครื่องพิมพ์ใบเสร็จ</option><option value="tspl" ${d.lang==='tspl'?'selected':''}>เครื่องพิมพ์ฉลาก</option></select><button class="gh" data-a="del" aria-label="ลบเครื่องพิมพ์">ลบ</button></div>
-   <div class="roles"><span class="mute small" style="align-self:center">ใช้พิมพ์:</span>${Object.entries(ROLES).map(([r,l])=>`<button data-a="role" data-r="${r}" aria-pressed="${route[r]===d.key}">${l}</button>`).join('')}<button class="gh" data-a="test">ทดสอบพิมพ์</button><button class="gh" data-a="probe">พิมพ์ไม่ออก? ตรวจหาวิธีพิมพ์</button></div></div>`}).join('');
+   <div class="roles"><span class="mute small" style="align-self:center">ใช้พิมพ์:</span>${Object.entries(ROLES).filter(([r])=>r!=='qr'||d.lang!=='tspl').map(([r,l])=>`<button data-a="role" data-r="${r}" aria-pressed="${r==='qr'?qrDevKey()===d.key:route[r]===d.key}">${l}</button>`).join('')}<button class="gh" data-a="test">ทดสอบพิมพ์</button><button class="gh" data-a="probe">พิมพ์ไม่ออก? ตรวจหาวิธีพิมพ์</button></div></div>`}).join('');
   const noDirect=!hasUSB&&!hasBT;
   $('#fGuide').innerHTML=(noDirect?`<p><b>เบราว์เซอร์นี้ (Safari / iPad) ค้นหาเครื่องพิมพ์เองไม่ได้</b> ใช้ขั้นตอนนี้แทน หรือเปิดโปรแกรมด้วย Google Chrome บนคอมเพื่อให้ค้นหาและพิมพ์ตรงได้</p>`:devs.length?'':`<p class="mute small">ยังไม่มีเครื่องพิมพ์ที่เชื่อมต่อ ถ้าไม่เชื่อมต่อ โปรแกรมจะใช้หน้าต่างพิมพ์ของเครื่องตามปกติ</p>`)
    +(noDirect?`<ol><li>เปิด <b>การตั้งค่าระบบ → เครื่องพิมพ์และสแกนเนอร์</b> แล้วกด + เพิ่ม Xprinter</li><li>ตั้ง <b>เครื่องพิมพ์ค่าเริ่มต้น</b> เป็น Xprinter ใบเสร็จ</li><li>กดปุ่มทดสอบด้านล่าง เลือกเครื่องในหน้าต่างพิมพ์ ตั้งขอบเป็น "ไม่มี" แล้วพิมพ์</li></ol><div class="row"><button class="gh" data-t="rc">ทดสอบใบเสร็จ</button><button class="gh" data-t="k">ทดสอบใบสั่งครัว</button><button class="gh" data-t="st">ทดสอบสติ๊กเกอร์</button></div>`:'');
@@ -1410,11 +1422,11 @@ function renderDevs(){renderChip();
 $('#fUSB').onclick=()=>findUSB();$('#fUSBall').onclick=()=>findUSB(true);$('#fBT').onclick=()=>findBT();
 $('#fGuide').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[b.dataset.t]).click()});
 $('#devList').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=b.closest('.dev').dataset.k,d=(PR.devs||[]).find(x=>x.key===k);if(!d)return;
-  if(b.dataset.a==='role'){PR.route=PR.route||{};PR.route[b.dataset.r]=PR.route[b.dataset.r]===k?'':k;savePR();renderDevs()}
+  if(b.dataset.a==='role'){PR.route=PR.route||{};const r=b.dataset.r;if(r==='qr')PR.route.qr=qrDevKey()===k?'@rc':k;else PR.route[r]=PR.route[r]===k?'':k;savePR();renderDevs()}
   else if(b.dataset.a==='del'){if(!(await ask(`ลบ ${d.name} ออกจากรายการ?`,'ลบ',true)))return;PR.devs=PR.devs.filter(x=>x.key!==k);for(const r in PR.route)if(PR.route[r]===k)PR.route[r]='';savePR();renderDevs()}
   else if(b.dataset.a==='re'){if(d.kind==='bt')findBT();else findUSB()}
   else if(b.dataset.a==='probe')probe(k);
-  else if(b.dataset.a==='test'){const r=Object.keys(ROLES).find(r=>(PR.route||{})[r]===k)||(d.lang==='tspl'?'st':'rc');$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[r]).click()}});
+  else if(b.dataset.a==='test'){const r=Object.keys(ROLES).find(r=>r!=='qr'&&(PR.route||{})[r]===k)||(d.lang==='tspl'?'st':'rc');$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[r]).click()}});
 $('#devList').addEventListener('change',e=>{const s=e.target.closest('select[data-a=lang]');if(!s)return;const d=PR.devs.find(x=>x.key===s.closest('.dev').dataset.k);if(d){d.lang=s.value;savePR()}});
 restoreUSB();
 try{const kTab=!!QT||/[?&]kitchen\b|#kitchen/.test(location.search+location.hash);const bc=new BroadcastChannel('aff-pos-tabs');const me=uid();let warned=kTab;bc.onmessage=e=>{if(e.data==='hello'&&!kTab)bc.postMessage('here');if((e.data==='here'||e.data==='hello')&&!warned){warned=true;openDlg('<h3>เปิดโปรแกรมไว้มากกว่า 1 แท็บ</h3><p>ถ้าแท็บอื่นเชื่อมต่อเครื่องพิมพ์ USB อยู่ แท็บนี้จะพิมพ์ไม่ได้ (เครื่องถูกจองไว้) — ปิดแท็บโปรแกรมอื่นให้เหลือแท็บเดียว</p><div class="foot"><button class="pri" id="dtOk">เข้าใจแล้ว</button></div>');$('#dtOk').onclick=closeDlg}};if(!kTab)bc.postMessage('hello')}catch(e){}

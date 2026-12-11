@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-11i">
+<meta name="build" content="2026-12-11l">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,6 +108,8 @@ body.cust>header,body.cust>main,body.cust .drawerBtn,body.cust #upd{display:none
 .kItems li.d .nm,.kItems li.d .n{text-decoration:line-through;opacity:.45}.kItems li.d .nt{opacity:.45}
 .kMeta{padding:0 12px 6px;font-size:13px;color:#6d6158}
 .kFoot{display:flex;gap:8px;padding:10px 12px 12px;margin-top:auto}.kFoot button{flex:1;min-height:52px;font-size:18px}.kFoot .kClr{background:#2f8f4e;color:#fff;border:0;border-radius:12px;font-weight:700}
+.kMsgs{padding:0 12px 4px;display:flex;flex-direction:column;gap:4px}.kMsg{font-size:14px;border-radius:10px;padding:6px 10px;line-height:1.3}.kMsg span{font-size:11px;opacity:.6}.kMsg.kit{background:#fde7c2;color:#5a3600}.kMsg.fr{background:#dbeafe;color:#163a6b}
+.kFoot .kCmt{flex:0 0 auto;min-width:64px;border-radius:12px;border:1px solid #0002;background:#fff;color:#1b1410;font-size:17px}
 .kAgain{background:#f0a020;color:#1b1410;font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px}
 
 [hidden]{display:none!important}
@@ -138,7 +140,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
     <button data-v="report" data-app="admin"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>สรุปยอดขาย</span></button>
     <button data-v="kitchen" data-app="both"><svg class="ic" aria-hidden="true"><use href="#i-kitchen"/></svg><span>ห้องครัว</span><b class="kBadge" id="kBadge" hidden>0</b></button>
     <button data-v="tables" data-app="both"><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg><span>โต๊ะ</span></button>
-    <button data-v="bills" data-app="both"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg><span>บิลวันนี้</span></button>
+    <button data-v="bills" data-app="admin"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg><span>บิลวันนี้</span></button>
     <button data-v="menu" data-app="admin"><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg><span>เมนูสินค้า</span></button>
     <button data-v="members" data-app="both"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>สมาชิก</span></button>
     <button data-v="printer" data-app="both"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg><span>เครื่องพิมพ์</span></button>
@@ -468,7 +470,21 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
   <div class="row" style="margin-top:14px"><span class="mute small" id="setMsg"></span><span class="sp"></span><button class="pri" type="submit">บันทึก</button></div>
  </form>
  <div class="card onl" style="margin-top:12px" data-sec="online">
-  <h3>ระบบออนไลน์ (Firebase)</h3>
+  <h3>แบบที่ 1: วง LAN ในร้าน (ไม่ต้องมีเน็ต)</h3>
+  <p id="lanStat" class="small"></p>
+  <details><summary><b>วิธีเปิดใช้</b></summary><ol class="small">
+   <li>บนคอมหลักของร้าน (Mac) ดับเบิลคลิกไฟล์ <b>"เปิดเซิร์ฟเวอร์ร้าน LAN.command"</b> ในโฟลเดอร์ Documents/aff-pos — จะมีหน้าต่างบอกที่อยู่และรหัสร้าน (เปิดค้างไว้ตลอดเวลาขาย)</li>
+   <li>คอมเครื่องนั้นเปิดโปรแกรมที่ <b>http://localhost:8088</b> (พิมพ์ตรง USB ได้)</li>
+   <li>แท็บเล็ต/จอครัว/เครื่องอื่นในร้าน เปิด <b>http://&lt;IP คอมหลัก&gt;:8088</b> แล้วใส่รหัสร้านครั้งเดียว</li>
+   <li>QR โต๊ะจะชี้มาที่คอมหลักเอง ลูกค้าต้องต่อ Wi-Fi ร้านก่อนสแกน</li>
+   <li>ย้ายข้อมูลเดิม: ที่เครื่องเดิมไปที่ "สำรอง / กู้คืนข้อมูล" → บันทึกไฟล์ แล้วมากู้คืนบนหน้า localhost:8088</li>
+  </ol></details>
+  <h3 style="margin-top:18px">บริเวณที่ลูกค้าสแกนสั่งได้</h3>
+  <p class="mute small">วง LAN: สั่งได้เฉพาะคนที่ต่อ Wi-Fi ร้านอยู่แล้ว · ระบบออนไลน์ (Firebase): กำหนดรัศมีจาก GPS ได้ด้านล่าง</p>
+  <div class="two" style="margin-top:0"><div><label for="zMode">จำกัดบริเวณ</label><select id="zMode"><option value="">ไม่จำกัด</option><option value="gps">เฉพาะในรัศมีจากร้าน (GPS)</option></select></div><div><label for="zR">รัศมี (เมตร)</label><input id="zR" type="number" min="20" max="2000" step="10" value="100"></div></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><input id="zLat" placeholder="ละติจูด" style="flex:1;min-width:120px" inputmode="decimal"><input id="zLng" placeholder="ลองจิจูด" style="flex:1;min-width:120px" inputmode="decimal"><button type="button" class="gh" id="zHere">ใช้ตำแหน่งปัจจุบัน (ยืนอยู่ที่ร้าน)</button><button type="button" class="pri" id="zSave">บันทึกบริเวณ</button></div>
+  <p class="small mute" id="zMsg"></p>
+  <h3 style="margin-top:18px">แบบที่ 2: ระบบออนไลน์ (Firebase)</h3>
   <p id="fbStat" class="small"></p>
   <p class="mute small">เชื่อมฐานข้อมูลออนไลน์ฟรีของ Google เพื่อให้ <b>ทุกเครื่องเห็นข้อมูลเดียวกัน</b> (เครื่องขาย · จอครัว · แท็บเล็ต) และให้ <b>ลูกค้าสแกน QR ที่โต๊ะเพื่อสั่งอาหาร</b> จากมือถือได้ ถ้าเน็ตหลุดยังขายต่อได้ ข้อมูลจะส่งขึ้นเมื่อเน็ตกลับมา</p>
   <details><summary><b>วิธีตั้งค่า (ทำครั้งเดียว ~10 นาที)</b></summary><ol class="small">
@@ -583,7 +599,34 @@ function localDB(){
   try{addEventListener('storage',e=>{if(e.key===K){all=lsGet(K,{});subs.forEach(s=>s())}})}catch(e){}
   return{collection:col,doc};
 }
-let db=null,mode='wait',fbOn=false,FB=null;
+let db=null,mode='wait',fbOn=false,FB=null,lanOn=false,LAN=null;
+/* วง LAN ของร้าน: เซิร์ฟเวอร์ pos-lan-server.py บนคอมในร้าน (ไม่ต้องมีเน็ต/Firebase) */
+async function lanProbe(){if(!/^https?:/.test(location.protocol))return null;try{const r=await withTimeout(fetch('/api/info',{cache:'no-store'}),2500);if(!r.ok)return null;const j=await r.json();return j&&j.app==='pos-lan'?j:null}catch(e){return null}}
+function snapLib(getAll){const subs=[];
+  const snapDoc=p=>{const a=getAll();return{id:p.split('/').pop(),exists:p in a,data:()=>a[p],metadata:{fromCache:false}}};
+  const qsnap=(c,f)=>{const a=getAll();let docs=Object.keys(a).filter(p=>p.startsWith(c+'/')&&p.split('/').length===c.split('/').length+1).map(snapDoc);for(const [k,o,v] of f)docs=docs.filter(d=>{const x=d.data()[k];return o==='=='?x===v:o==='>='?x>=v:o==='<='?x<=v:true});return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}};
+  const sub=fn=>{subs.push(fn);setTimeout(fn);return()=>{const i=subs.indexOf(fn);if(i>=0)subs.splice(i,1)}};
+  const watchQ=(c,f,n)=>{let last;return sub(()=>{const v=qsnap(c,f),j=JSON.stringify(v.docs.map(d=>[d.id,d.data()]));if(j===last)return;last=j;n(v)})};
+  const watchD=(p,n)=>{let last;return sub(()=>{const v=snapDoc(p),j=JSON.stringify([v.exists,v.data()]);if(j===last)return;last=j;n(v)})};
+  return{snapDoc,qsnap,watchQ,watchD,notify:()=>subs.slice().forEach(f=>f())}}
+function lanDB(key){const H={'Content-Type':'application/json','X-Key':key||''};let all={},seq=0,stop=false;const L=snapLib(()=>all);
+  const op=async(p,o,x)=>{const prev=all[p];if(o==='delete')delete all[p];else if(o==='update')all[p]={...(all[p]||{}),...x};else all[p]=JSON.parse(JSON.stringify(x));L.notify();
+    let r;try{r=await fetch('/api/op',{method:'POST',headers:H,body:JSON.stringify({p,op:o,x})})}catch(e){throw{code:'unavailable'}}
+    if(r.status===401){throw{code:'permission-denied'}}if(!r.ok)throw{code:'unavailable'}};
+  const pull=async()=>{const r=await fetch('/api/all',{headers:H,cache:'no-store'});if(r.status===401)throw{code:'permission-denied'};const j=await r.json();all=j.docs||{};seq=j.seq||0;L.notify()};
+  const loop=async()=>{while(!stop){try{const r=await fetch('/api/changes?since='+seq,{headers:H,cache:'no-store'});const j=await r.json();
+        if(j.reset){await pull();continue}for(const [p,v] of j.ch||[]){if(v==null)delete all[p];else all[p]=v}seq=j.seq;if((j.ch||[]).length)L.notify();if(netDown){netDown=false;setSync();flush()}}
+      catch(e){netDown=true;setSync();await new Promise(r=>setTimeout(r,3000))}}};
+  const col=(c,f=[])=>({path:c,where:(k,o,v)=>col(c,[...f,[k,o,v]]),doc:id=>doc(c+'/'+(id||uid())),get:async()=>L.qsnap(c,f),onSnapshot:n=>L.watchQ(c,f,n)});
+  const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>L.snapDoc(p),set:x=>op(p,'set',x),update:x=>op(p,'update',x),delete:()=>op(p,'delete'),onSnapshot:n=>L.watchD(p,n)});
+  return{collection:col,doc,ready:pull().then(()=>{loop();return true})}}
+function lanCust(tok){let all={};const L=snapLib(()=>all);
+  const tick=async()=>{try{const j=await (await fetch('/api/c/'+tok,{cache:'no-store'})).json();const a={};if(j.qt)a['qt/'+tok]=j.qt;if(j.menu)a['pub/menu']=j.menu;for(const o of j.orders||[])a[`qt/${tok}/orders/${o.id}`]=o;all=a;L.notify()}catch(e){}};
+  tick();setInterval(tick,2500);
+  const col=(c,f=[])=>({path:c,where:(k,o,v)=>col(c,[...f,[k,o,v]]),onSnapshot:n=>L.watchQ(c,f,n)});
+  const doc=p=>({id:p.split('/').pop(),path:p,onSnapshot:n=>L.watchD(p,n),
+    set:async x=>{const r=await fetch('/api/c/'+tok+'/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:x.items})});if(!r.ok)throw new Error('order '+r.status);await tick()}});
+  return{collection:col,doc}}
 const QT=(()=>{try{return new URLSearchParams(location.search).get('t')||''}catch(e){return''}})();
 const FBV='10.12.2';
 function loadJS(u){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error('โหลดไม่ได้: '+u));document.head.appendChild(sc)})}
@@ -600,7 +643,7 @@ const S={cats:[],tables:[],products:[],members:[],open:[],settings:{...DEF},batc
 let outbox=lsGet('pos.outbox',[]),flushing=false,netDown=false;
 function setSync(){const el=$('#sync'),n=outbox.length,off=!navigator.onLine||netDown;
   el.className='sync '+(off||n?'local':mode==='db'?'on':mode==='local'?'local':'');
-  el.querySelector('span').textContent=off?`ออฟไลน์${n?` · รอส่ง ${n}`:''}`:n?`กำลังส่งข้อมูล ${n}…`:mode==='db'?'ออนไลน์ · ซิงก์ทุกเครื่อง':mode==='local'?'เก็บในเครื่องนี้':'กำลังเชื่อมต่อ…'}
+  el.querySelector('span').textContent=off?`ออฟไลน์${n?` · รอส่ง ${n}`:''}`:n?`กำลังส่งข้อมูล ${n}…`:mode==='db'?(lanOn?'วง LAN ร้าน · ซิงก์ทุกเครื่อง':'ออนไลน์ · ซิงก์ทุกเครื่อง'):mode==='local'?'เก็บในเครื่องนี้':'กำลังเชื่อมต่อ…'}
 const transient=e=>!e||!e.code||e.code==='unavailable'||e.code==='timeout'||e.code==='resource_exhausted';
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
 let rawDB=null;
@@ -633,7 +676,7 @@ function subscribe(){
   db.collection('cats').onSnapshot(s=>{S.cats=s.docs.map(d=>({id:d.id,...d.data()}));renderCats();renderProds();publishMenu()},fail);
   db.collection('kds').onSnapshot(s=>{S.kds=s.docs.map(d=>({id:d.id,...d.data()}));renderKDS()},fail);
   db.collection('tables').onSnapshot(s=>{S.tables=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded.t=1;renderTables()},fail);
-  db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};if(S.settings.name==='แอฟร้าน')S.settings.name='POS';S.loaded.s=1;applySettings();publishMenu()},fail);
+  db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};if(S.settings.name==='แอฟร้าน')S.settings.name='POS';S.loaded.s=1;applySettings();publishMenu();try{if(!$('#v-settings').contains(document.activeElement))zFill()}catch(e){}},fail);
   subDay();watchPrinter();setTimeout(qtWatch);
 }
 let dayUnsub=null,subbedDay='';
@@ -654,11 +697,15 @@ function queue(fn){wq=wq.then(fn).catch(fail);return wq}
   let got=null;
   try{if(window.claude&&window.claude.use){got=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(()=>r('slow'),15000))])}}catch(e){got=null}
   if(got==='slow'){got=null}
-  if(QT){return setTimeout(custBoot)}
+  const lanI=got?null:await lanProbe();
+  if(QT){return setTimeout(()=>custBoot(lanI))}
+  if(lanI){LAN=lanI;const k=lanI.key||lsGet('pos.lankey','');if(lanI.key)lsSet('pos.lankey',lanI.key);
+    try{const L=lanDB(k);await L.ready;got=L;lanOn=true}catch(e){console.error(e);setTimeout(()=>lanKeyPrompt(e&&e.code==='permission-denied'),600)}}
   const fbc=lsGet('pos.fb',null);
   if(!got&&fbc&&fbc.cfg){try{FB=await fbInit(fbc.cfg);const u=await fbUser(FB.auth);if(u&&!u.isAnonymous){got=FB.fs;fbOn=true}else toast('ระบบออนไลน์: ยังไม่ได้ล็อกอิน — ไปที่ ตั้งค่าร้าน → ระบบออนไลน์')}catch(e){console.error(e);toast('เชื่อมระบบออนไลน์ไม่ได้ ใช้ข้อมูลในเครื่องชั่วคราว')}}
   if(got){db=wrapDB(got);mode='db'}else{db=wrapDB(localDB());mode='local'}
   setSync();subscribe();flush();
+  try{fbStat()}catch(e){}
 })();
 
 /* ---------- toasts & dialogs ---------- */
@@ -695,7 +742,7 @@ function ask(msg,okLabel='ยืนยัน',danger=false){return new Promise(r
 /* ---------- two apps: POS (หน้าขาย) and Admin (หลังร้าน) ---------- */
 let app='pos',idleT,wantAdmin=location.hash==='#admin';
 const staffMode=()=>app!=='admin';
-const MGR_VIEWS=['report','menu','settings'];
+const MGR_VIEWS=['report','menu','settings','bills'];
 function applyMode(){
   const ad=app==='admin';document.body.classList.toggle('admin',ad);
   $('#modeTag').textContent=ad?'หลังร้าน':'หน้าขาย';$('#btnSwitch').textContent=ad?'ไปหน้าขาย':'หลังร้าน (Admin)';
@@ -928,7 +975,8 @@ $('#tgrid').addEventListener('click',async e=>{const b=e.target.closest('button'
 });
 /* ---------- QR สั่งอาหารที่โต๊ะ ---------- */
 const GH_URL='https://tnmas0066-ai.github.io/aff-pos/';
-function qtUrl(tok){const base=standalone&&/^https:/.test(location.protocol)?location.origin+location.pathname:GH_URL;const c=(lsGet('pos.fb',null)||{}).cfg;
+function qtUrl(tok){if(lanOn&&LAN){const ip=(LAN.ips||[])[0]||location.hostname;return`http://${ip}:${LAN.port||location.port||8088}/?t=${tok}`}
+  const base=standalone&&/^https:/.test(location.protocol)?location.origin+location.pathname:GH_URL;const c=(lsGet('pos.fb',null)||{}).cfg;
   return`${base}?t=${tok}${fbOn&&c?`&p=${encodeURIComponent(c.projectId)}&k=${encodeURIComponent(c.apiKey)}`:''}`}
 function qtToken(){const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,x=>QRA[x%32]).join('')}
 function qtImg(tok,px){try{const q=qrcode(0,'M');q.addData(qtUrl(tok));q.make();return q.createDataURL(px||6,4)}catch(e){return''}}
@@ -946,7 +994,7 @@ async function tableQR(t,renew){
     await queue(()=>db.doc('open/'+o.id).set(body));if(cart.openId===o.id){cart.qt=tok}}
   publishMenu(true);renderTables();
   const img=qtImg(tok,8);
-  openDlg(`<h3>QR สั่งอาหาร · โต๊ะ ${esc(t.name)}</h3>${fbOn?'':'<p class="small" style="color:var(--red)">⚠ ยังไม่ได้เชื่อม "ระบบออนไลน์" — มือถือลูกค้าจะยังส่งออเดอร์เข้าร้านไม่ได้ (ตั้งค่าร้าน → ระบบออนไลน์ / QR สั่งอาหาร)</p>'}
+  openDlg(`<h3>QR สั่งอาหาร · โต๊ะ ${esc(t.name)}</h3>${fbOn||lanOn?(lanOn?'<p class="small mute">โหมดวง LAN: ลูกค้าต้องต่อ Wi-Fi ของร้านก่อนสแกน</p>':''):'<p class="small" style="color:var(--red)">⚠ ยังไม่ได้เชื่อม "ระบบออนไลน์" — มือถือลูกค้าจะยังส่งออเดอร์เข้าร้านไม่ได้ (ตั้งค่าร้าน → ระบบออนไลน์ / QR สั่งอาหาร)</p>'}
     <div class="qrBig"><img src="${img}" alt="QR โต๊ะ ${esc(t.name)}"></div>
     <p class="mute small">ลูกค้าสแกนแล้วเห็นเมนู สั่งเองได้ และดูรายการที่สั่งแล้ว · ออเดอร์จะเข้าบิลโต๊ะนี้และขึ้นจอครัวทันที · QR นี้ใช้ไม่ได้อีกเมื่อชำระเงิน</p>
     <label for="tqDev">พิมพ์ที่เครื่อง</label><select id="tqDev">${qrDevOpts(PR.devs||[],(PR.route||{}).qr===undefined?'@rc':PR.route.qr)}</select>
@@ -978,21 +1026,27 @@ async function takeOrder(tok,oid,od){const q=(S.qt||[]).find(x=>x.id===tok);if(!
   kdsPush({no:o.no,type:'dine',table:o.table,staff:'QR โต๊ะ'},items.map(i=>({...i,qty:i.qty})));
   toast(`โต๊ะ ${o.table} สั่งผ่าน QR ${items.reduce((a,i)=>a+i.qty,0)} รายการ`);try{kBeep()}catch(e){}}
 function syncBills(){for(const q of S.qt||[]){if(q.owner!==device)continue;const o=S.open.find(x=>x.id===q.openId);if(!o)continue;const src=cart.openId===o.id?cartAsOpen():o;const b=billSummary(src),sig=JSON.stringify(b.items)+b.total;if(qtSent[q.id]===sig)continue;qtSent[q.id]=sig;queue(()=>db.doc('qt/'+q.id).update({bill:b})).catch(()=>{})}}
+const distM=(a,b,c,d)=>{const R=6371000,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b),h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 let pubT=0,pubSig='';
 function publishMenu(now){clearTimeout(pubT);pubT=setTimeout(()=>{if(!db||!S.loaded.p)return;
   let items=S.products.filter(p=>p.on!==false).map(p=>({id:p.id,name:p.name,price:+p.price,cat:p.cat||'อื่น ๆ',color:p.color||'',img:okImg(p.img)?p.img:''}));
   if(JSON.stringify(items).length>800000)items=items.map(i=>({...i,img:''}));
-  const body={name:S.settings.name||'POS',logo:okImg(S.settings.logo)&&S.settings.logo.length<120000?S.settings.logo:'',cats:catList(),items,theme:{bar:S.settings.bar||'',acc:S.settings.acc||''}};
+  const body={name:S.settings.name||'POS',logo:okImg(S.settings.logo)&&S.settings.logo.length<120000?S.settings.logo:'',cats:catList(),items,theme:{bar:S.settings.bar||'',acc:S.settings.acc||''},zone:S.settings.orderZone||{}};
   const sig=JSON.stringify(body);if(sig===pubSig)return;pubSig=sig;queue(()=>db.doc('pub/menu').set({...body,updated:Date.now()})).catch(()=>{})},now?50:2500)}
 
 /* ---------- customer page (opened from the table QR) ---------- */
-async function custBoot(){
+async function custBoot(lanI){
   document.body.classList.add('cust');const root=$('#cust');root.innerHTML='<div class="cuMsg">กำลังเปิดเมนู…</div>';
   let cdb;
   try{const sp=new URLSearchParams(location.search),pj=sp.get('p'),k=sp.get('k');
     if(pj&&k){FB=await fbInit({apiKey:k,authDomain:pj+'.firebaseapp.com',projectId:pj});if(!FB.auth.currentUser)await FB.auth.signInAnonymously();cdb=FB.fs}
+    else if(lanI)cdb=lanCust(QT);
     else cdb=localDB()}catch(e){console.error(e);root.innerHTML='<div class="cuMsg">เชื่อมต่อร้านไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วสแกนใหม่</div>';return}
-  const C={menu:null,qt:null,orders:[],cart:[],tab:'menu',cat:'ทั้งหมด',sending:false};
+  const C={menu:null,qt:null,orders:[],cart:[],tab:'menu',cat:'ทั้งหมด',sending:false,zone:'?',zmsg:''};
+  const zoneOf=()=>(C.menu&&C.menu.zone)||{};
+  const checkZone=()=>new Promise(res=>{const z=zoneOf();if(z.mode!=='gps'||!(z.lat&&z.lng)){C.zone='ok';return res(true)}if(lanI){C.zone='ok';return res(true)}
+    if(!navigator.geolocation||!window.isSecureContext){C.zone='no';C.zmsg='เครื่องนี้ตรวจตำแหน่งไม่ได้';return res(false)}
+    navigator.geolocation.getCurrentPosition(pos=>{const d=distM(pos.coords.latitude,pos.coords.longitude,z.lat,z.lng),ok=d<=(+z.r||100)+Math.min(150,pos.coords.accuracy||0);C.zone=ok?'ok':'no';C.zmsg=ok?'':`คุณอยู่ห่างร้านประมาณ ${Math.round(d)} ม. — สั่งได้เฉพาะในบริเวณร้าน`;res(ok)},err=>{C.zone='no';C.zmsg='ต้องอนุญาตให้เข้าถึงตำแหน่งก่อน จึงจะสั่งอาหารได้ (สั่งได้เฉพาะในบริเวณร้าน)';res(false)},{enableHighAccuracy:true,timeout:12000,maximumAge:0})});
   const LS='pos.cu.'+QT;try{C.cart=JSON.parse(sessionStorage.getItem(LS)||'[]')}catch(e){}
   const keep=()=>{try{sessionStorage.setItem(LS,JSON.stringify(C.cart))}catch(e){}};
   const dead=m=>{root.innerHTML=`<div class="cuMsg">${m}</div>`};
@@ -1004,6 +1058,7 @@ async function custBoot(){
     if(C.tab==='menu'){const list=items.filter(i=>C.cat==='ทั้งหมด'||i.cat===C.cat);
       root.innerHTML=top+`<div class="cuCats">${cats.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===C.cat}">${esc(c)}</button>`).join('')}</div>`
        +(m?`<div class="cuGrid">${list.map(i=>{const inC=C.cart.filter(x=>x.pid===i.id).reduce((a,x)=>a+x.qty,0);return`<div class="cuItem"><div class="im" style="${i.img?`background-image:url('${i.img}')`:`background:${esc(i.color||'#e7a33e')}`}"></div><div class="bd"><div class="nm">${esc(i.name)}</div><div class="ft"><span class="pr">฿${money(i.price)}</span>${inC?`<span class="cuQty"><button data-dec="${esc(i.id)}">−</button><b>${inC}</b><button data-inc="${esc(i.id)}">+</button></span>`:`<button class="cuAdd" data-inc="${esc(i.id)}" aria-label="เพิ่ม ${esc(i.name)}">+</button>`}</div></div></div>`}).join('')||'<p class="cuMsg">ไม่มีเมนูในหมวดนี้</p>'}</div>`:'<div class="cuMsg">กำลังโหลดเมนู…</div>')
+       +(C.zone==='no'?`<div class="cuMsg" style="padding:16px;font-size:15px;color:#9b2a1d">📍 ${esc(C.zmsg)}<br><button class="gh" data-rezone style="margin-top:8px">ตรวจตำแหน่งอีกครั้ง</button></div>`:'')
        +`<button class="cuBar" id="cuBar" ${n?'':'hidden'}><span>ตะกร้า ${n} รายการ</span><span>฿${money(tot)} ›</span></button>`}
     else{const b=q.bill||{items:[]};
       root.innerHTML=top+`<div class="cuHist">${C.orders.filter(o=>o.status!=='accepted').sort((a,b)=>b.time-a.time).map(o=>`<div class="blk"><div style="display:flex;justify-content:space-between;align-items:center"><b>สั่งเมื่อ ${hm(o.time)}</b><span class="st ${o.status==='new'?'new':'no'}">${o.status==='new'?'รอร้านรับออเดอร์':'ร้านรับไม่ได้'+(o.why?' · '+esc(o.why):'')}</span></div>${o.items.map(i=>`<div>${i.qty}× ${esc(i.name)}${i.note?` <span class="mute small">(${esc(i.note)})</span>`:''}</div>`).join('')}</div>`).join('')}
@@ -1017,18 +1072,18 @@ async function custBoot(){
     el.addEventListener('input',e=>{const t=e.target.closest('[data-note]');if(t){C.cart[+t.dataset.note].note=t.value;keep()}});
     el.addEventListener('click',async e=>{if(e.target===el||e.target.closest('[data-x]')){el.remove();draw();return}
       const a=e.target.closest('[data-cinc],[data-cdec]');if(a){const ix=+(a.dataset.cinc??a.dataset.cdec),it=C.cart[ix];it.qty+=a.dataset.cinc!=null?1:-1;if(it.qty<=0)C.cart.splice(ix,1);keep();el.remove();if(C.cart.length)sheet();else draw();return}
-      if(e.target.closest('[data-send]')&&!C.sending&&C.cart.length){C.sending=true;e.target.closest('[data-send]').disabled=true;
+      if(e.target.closest('[data-send]')&&!C.sending&&C.cart.length){if(!(await checkZone())){el.remove();draw();toast(C.zmsg);return}C.sending=true;e.target.closest('[data-send]').disabled=true;
         try{const items=C.cart.map(i=>({pid:i.pid,name:i.name,price:i.price,qty:i.qty,note:(i.note||'').trim()}));
           await cdb.doc(`qt/${QT}/orders/${uid()}`).set({items,time:Date.now(),status:'new',total:items.reduce((a,i)=>a+i.qty*i.price,0)});
           C.cart=[];keep();el.remove();C.tab='hist';draw();toast('ส่งออเดอร์แล้ว รอร้านรับสักครู่')}catch(err){console.error(err);toast('ส่งไม่สำเร็จ ลองอีกครั้ง')}finally{C.sending=false}}})};
-  root.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){C.tab=t.dataset.tab;draw();scrollTo({top:0});return}
+  root.addEventListener('click',async e=>{if(e.target.closest('[data-rezone]')){await checkZone();draw();return}const t=e.target.closest('[data-tab]');if(t){C.tab=t.dataset.tab;draw();scrollTo({top:0});return}
     const c=e.target.closest('[data-cat]');if(c){C.cat=c.dataset.cat;draw();return}
     const inc=e.target.closest('[data-inc]'),dec=e.target.closest('[data-dec]');
     if(inc||dec){const id=(inc||dec).dataset.inc||(inc||dec).dataset.dec,it=(C.menu.items||[]).find(x=>x.id===id);if(!it)return;
       const ex=C.cart.find(x=>x.pid===id&&!x.note);if(inc){if(ex)ex.qty++;else C.cart.push({pid:id,name:it.name,price:+it.price,qty:1,note:''})}else{const l=[...C.cart].reverse().find(x=>x.pid===id);if(l){l.qty--;if(l.qty<=0)C.cart.splice(C.cart.indexOf(l),1)}}keep();draw();return}
     if(e.target.closest('#cuBar'))sheet()});
   cdb.doc('qt/'+QT).onSnapshot(s=>{if(!s.exists)return dead('ไม่พบโต๊ะนี้ หรือ QR หมดอายุแล้ว — กรุณาติดต่อพนักงาน');C.qt=s.data();draw()},()=>dead('QR นี้ใช้ไม่ได้แล้ว (ชำระเงินแล้วหรือหมดอายุ) — กรุณาติดต่อพนักงาน'));
-  cdb.doc('pub/menu').onSnapshot(s=>{C.menu=s.exists?s.data():{items:[],cats:[]};draw()},()=>{});
+  let zChecked=false;cdb.doc('pub/menu').onSnapshot(async s=>{C.menu=s.exists?s.data():{items:[],cats:[]};draw();if(!zChecked&&zoneOf().mode==='gps'){zChecked=true;await checkZone();draw()}},()=>{});
   cdb.collection(`qt/${QT}/orders`).onSnapshot(s=>{C.orders=s.docs.map(d=>({id:d.id,...d.data()}));draw()},()=>{});
 }
 function goSell(){if(app!=='pos')enter('pos');show('sell');openDrawer()}
@@ -1090,7 +1145,7 @@ function kdsPush(o,items,paid){if(!items||!items.length)return;const id=uid();
 let kSeen=null,kTimer=null;
 function kAge(t){const m=Math.floor((Date.now()-t)/60000);return m<1?'เพิ่งเข้า':m<60?m+' นาที':Math.floor(m/60)+' ชม. '+(m%60)+' นาที'}
 function kBeep(){try{const C=window.AudioContext||window.webkitAudioContext;const c=kBeep.c||(kBeep.c=new C());[0,.22].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.4,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.18);o.start(c.currentTime+t);o.stop(c.currentTime+t+.2)})}catch(e){}}
-function renderKDS(){const all=S.kds||[],live=all.filter(k=>k.status!=='done'&&Date.now()-k.time<18*3600e3).sort((a,b)=>a.time-b.time);
+function renderKDS(){try{kMsgNotify()}catch(e){}const all=S.kds||[],live=all.filter(k=>k.status!=='done'&&Date.now()-k.time<18*3600e3).sort((a,b)=>a.time-b.time);
   const bd=$('#kBadge');if(bd){bd.hidden=!live.length;bd.textContent=live.length}
   if(!$('#kGrid'))return;$('#kCount').textContent=`${live.length} บิลรอทำ`;
   const ids=new Set(live.map(k=>k.id)),fresh=kSeen?live.filter(k=>!kSeen.has(k.id)):[];kSeen=ids;
@@ -1099,12 +1154,28 @@ function renderKDS(){const all=S.kds||[],live=all.filter(k=>k.status!=='done'&&D
     return`<article class="kCard ${cl} ${fresh.some(f=>f.id===k.id)?'new':''}" data-id="${esc(k.id)}"><div class="kHead"><span class="q">คิว ${esc(k.no)}</span><span class="ty">${esc(TYPES[k.type]||'')}${k.table?' · '+esc(k.table):''}</span><span class="tm">${hm(k.time)}<b>${kAge(k.time)}</b></span></div>
      ${k.paid||k.staff?`<div class="kMeta">${k.paid?'ชำระแล้ว':''}${k.paid&&k.staff?' · ':''}${k.staff?esc(k.staff):''}</div>`:''}
      <ul class="kItems">${k.items.map((i,ix)=>`<li data-ix="${ix}" class="${dn.has(ix)?'d':''}"><span class="n">${i.qty}×</span><span class="nm">${esc(i.name)}${i.note?`<span class="nt">» ${esc(i.note)}</span>`:''}</span></li>`).join('')}</ul>
-     <div class="kFoot"><button class="kClr" data-a="clr">เคลียร์บิล ✓</button></div></article>`}).join('')
+     ${(k.msgs||[]).length?`<div class="kMsgs">${k.msgs.slice(-4).map(m=>`<div class="kMsg ${m.from==='ครัว'?'kit':'fr'}"><b>${esc(m.from)}</b> ${esc(m.text)} <span>${hm(m.t)}</span></div>`).join('')}</div>`:''}
+     <div class="kFoot"><button class="kCmt" data-a="cmt" aria-label="คอมเมนต์บิลนี้">💬${(k.msgs||[]).length?` ${k.msgs.length}`:''}</button><button class="kClr" data-a="clr">เคลียร์บิล ✓</button></div></article>`}).join('')
    :'<div class="empty">ไม่มีบิลค้าง 🎉<br><span style="font-size:15px">บิลใหม่จากการกด "ส่งครัว" หรือชำระเงินที่หน้าขาย จะมาแสดงที่นี่</span></div>';
   clearInterval(kTimer);if(live.length)kTimer=setInterval(()=>{if($('#v-kitchen').classList.contains('on'))renderKDS()},30000)}
+const KQ_KIT=['ของหมด','รอสักครู่ กำลังทำ','ทำเสร็จแล้ว มารับได้','ขอเปลี่ยนเมนู','ไม่ชัดเจน ช่วยเช็กกับลูกค้า'],KQ_FR=['ทำไมยังไม่ได้ทำ?','เร่งด่วน ลูกค้ารอนาน','ลูกค้าถามว่าอีกนานไหม','ยกเลิกรายการนี้','ลูกค้าขอเพิ่มหมายเหตุ'];
+const kFrom=()=>$('#v-kitchen').classList.contains('on')||/[?&]kitchen\b/.test(location.search)?'ครัว':'หน้าร้าน';
+function kComment(k){const from=kFrom(),qs=from==='ครัว'?KQ_KIT:KQ_FR;dlg.classList.add('wide');
+  openDlg(`<h3>คอมเมนต์ · คิว ${esc(k.no)}${k.table?' · '+esc(k.table):''}</h3><p class="small mute">ส่งในนาม <b>${from}</b> · อีกฝั่งจะเห็นบนการ์ดบิลและมีเสียงเตือน</p>
+   ${(k.msgs||[]).length?`<div class="kMsgs" style="max-height:30vh;overflow:auto;margin-bottom:8px">${k.msgs.map(m=>`<div class="kMsg ${m.from==='ครัว'?'kit':'fr'}"><b>${esc(m.from)}</b> ${esc(m.text)} <span>${hm(m.t)}</span></div>`).join('')}</div>`:''}
+   <input id="kcIn" placeholder="พิมพ์ข้อความ…" maxlength="140" autocomplete="off"><div class="nChips">${qs.map(q=>`<button class="gh" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><div id="kcKb"></div>
+   <div class="foot"><button class="gh" id="kcX">ปิด</button><button class="pri" id="kcOk">ส่ง</button></div>`);
+  const n=$('#kcIn'),send=()=>{const text=n.value.trim();if(!text)return;const cur=(S.kds||[]).find(x=>x.id===k.id)||k;kUpd(k.id,{msgs:[...(cur.msgs||[]),{t:Date.now(),from,text,dev:device}].slice(-30)});closeDlg();toast('ส่งคอมเมนต์แล้ว')};
+  dlg.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{n.value=b.dataset.q;send()});
+  kbd($('#kcKb'),n,send);n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});$('#kcX').onclick=closeDlg;$('#kcOk').onclick=send}
+let kMsgSeen=null;
+function kMsgNotify(){const all=(S.kds||[]).flatMap(k=>(k.msgs||[]).map(m=>({...m,k})));const ids=new Set(all.map(m=>m.k.id+':'+m.t));
+  if(kMsgSeen){const fresh=all.filter(m=>!kMsgSeen.has(m.k.id+':'+m.t)&&m.dev!==device);for(const m of fresh.slice(-2)){toast(`💬 ${m.from} · คิว ${m.k.no}${m.k.table?' '+m.k.table:''}: ${m.text}`);try{kBeep()}catch(e){}}}
+  kMsgSeen=ids}
 function kUpd(id,patch){S.kds=(S.kds||[]).map(k=>k.id===id?{...k,...patch}:k);renderKDS();queue(()=>db.doc('kds/'+id).update(patch)).catch(()=>{})}
 $('#kGrid').addEventListener('click',e=>{const c=e.target.closest('.kCard');if(!c)return;const k=(S.kds||[]).find(x=>x.id===c.dataset.id);if(!k)return;
   const li=e.target.closest('li[data-ix]');if(li){const ix=+li.dataset.ix,d=new Set(k.done||[]);d.has(ix)?d.delete(ix):d.add(ix);kUpd(k.id,{done:[...d]});return}
+  if(e.target.closest('[data-a=cmt]'))return kComment(k);
   if(e.target.closest('[data-a=clr]')){kUpd(k.id,{status:'done',doneAt:Date.now()});toast(`เคลียร์บิล คิว ${k.no} แล้ว`)}});
 $('#kHist').onclick=()=>{const dn=(S.kds||[]).filter(k=>k.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,20);
   openDlg(`<h3>บิลที่เคลียร์แล้ว</h3>${dn.length?`<div class="list">${dn.map(k=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>คิว ${esc(k.no)}</b> ${esc(TYPES[k.type]||'')}${k.table?' · '+esc(k.table):''}<div class="small mute">${k.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')} · เคลียร์ ${hm(k.doneAt||k.time)}</div></div><button class="gh" data-kback="${esc(k.id)}">นำกลับ</button></div>`).join('')}</div>`:'<p class="mute">ยังไม่มี</p>'}<div class="foot"><button class="gh" id="khClean" style="margin-right:auto">ลบประวัติทั้งหมด</button><button class="pri" id="khX">ปิด</button></div>`);
@@ -1666,7 +1737,7 @@ makeHub('settings',[
   {key:'voiders',title:'สิทธิ์ยกเลิกใบเสร็จ',icon:'shield',sub:()=>{const n=(S.settings.voiders||[]).length;return n?`${n} คนมีสิทธิ์ยกเลิก`:(S.settings.pin?'ใช้ PIN หลังร้าน':'ยังไม่ได้ตั้ง — ยกเลิกไม่ได้')}},
   {key:'pin',title:'รหัส PIN หลังร้าน',icon:'lock',sub:()=>S.settings.pin?'ตั้งแล้ว':'ยังไม่ตั้ง — ใครก็เข้าหลังร้านได้'},
   {key:'backup',title:'สำรอง / กู้คืนข้อมูล',icon:'backup',sub:()=>'บันทึกลงคอมหรือ USB'},
-  {key:'online',title:'ระบบออนไลน์ / QR สั่งอาหาร',icon:'route',sub:()=>fbOn?'เชื่อมต่อแล้ว · ทุกเครื่องซิงก์กัน':'ยังไม่เชื่อม — ใช้ได้เฉพาะเครื่องนี้'},
+  {key:'online',title:'วง LAN / ออนไลน์ / QR สั่งอาหาร',icon:'route',sub:()=>lanOn?'วง LAN ร้าน · ทุกเครื่องซิงก์กัน':fbOn?'ออนไลน์ · ทุกเครื่องซิงก์กัน':'ยังไม่เชื่อม — ใช้ได้เฉพาะเครื่องนี้'},
   {key:'device',title:'ข้อมูลเครื่อง',icon:'info',sub:()=>'รหัสเครื่องและข้อมูลสำรองแบบคัดลอก'},
 ]);
 
@@ -1691,7 +1762,17 @@ service cloud.firestore {
 }`;
 $('#fbRules').textContent=FB_RULES;
 $('#fbRulesCopy').onclick=async()=>{try{await navigator.clipboard.writeText(FB_RULES);toast('คัดลอกกฎแล้ว')}catch(e){toast('คัดลอกไม่ได้ — ลากเลือกข้อความเองได้')}};
-function fbStat(){const c=(lsGet('pos.fb',null)||{}).cfg,u=FB&&FB.auth&&FB.auth.currentUser;
+function lanKeyPrompt(bad){openDlg(`<h3>ใส่รหัสร้าน (วง LAN)</h3><p class="small">${bad?'รหัสไม่ถูกต้อง — ':''}ดูรหัสได้ที่หน้าต่างเซิร์ฟเวอร์บนคอมหลัก หรือ ตั้งค่าร้าน → ระบบออนไลน์ บนคอมหลัก</p><input id="lkIn" autocomplete="off" style="font-size:22px;text-align:center;letter-spacing:.2em;text-transform:uppercase"><div class="foot"><button class="gh" id="lkX">ใช้แบบเก็บในเครื่องนี้</button><button class="pri" id="lkOk">เชื่อมต่อ</button></div>`);
+  $('#lkX').onclick=closeDlg;$('#lkOk').onclick=()=>{lsSet('pos.lankey',$('#lkIn').value.trim().toUpperCase());location.reload()}}
+function zFill(){const z=S.settings.orderZone||{};$('#zMode').value=z.mode||'';$('#zR').value=z.r||100;$('#zLat').value=z.lat||'';$('#zLng').value=z.lng||'';$('#zMsg').textContent=z.mode==='gps'&&z.lat?`ตั้งไว้: รัศมี ${z.r||100} ม. รอบ ${(+z.lat).toFixed(5)}, ${(+z.lng).toFixed(5)}`:'ตอนนี้: ไม่จำกัดบริเวณ'}
+$('#zHere').onclick=()=>{if(!navigator.geolocation||!window.isSecureContext)return $('#zMsg').textContent='เครื่องนี้หาตำแหน่งไม่ได้ (ต้องเปิดผ่าน https หรือ localhost) — ใส่พิกัดจาก Google Maps เองได้';$('#zMsg').textContent='กำลังหาตำแหน่ง…';
+  navigator.geolocation.getCurrentPosition(p=>{$('#zLat').value=p.coords.latitude.toFixed(6);$('#zLng').value=p.coords.longitude.toFixed(6);$('#zMode').value='gps';$('#zMsg').textContent=`ได้ตำแหน่งแล้ว (คลาดเคลื่อน ~${Math.round(p.coords.accuracy)} ม.) กด "บันทึกบริเวณ"`},e=>{$('#zMsg').textContent='หาตำแหน่งไม่ได้: '+(e.code===1?'ไม่ได้อนุญาตตำแหน่ง':e.message)},{enableHighAccuracy:true,timeout:15000})};
+$('#zSave').onclick=async()=>{const mode=$('#zMode').value,lat=parseFloat($('#zLat').value),lng=parseFloat($('#zLng').value),r=Math.max(20,Math.min(2000,+$('#zR').value||100));
+  if(mode==='gps'&&!(isFinite(lat)&&isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180))return $('#zMsg').textContent='ใส่พิกัดร้านให้ถูกต้อง หรือกด "ใช้ตำแหน่งปัจจุบัน"';
+  const orderZone=mode==='gps'?{mode,lat,lng,r}:{};await queue(()=>db.doc('config/settings').update({orderZone}));S.settings.orderZone=orderZone;zFill();publishMenu(true);toast('บันทึกบริเวณสั่งอาหารแล้ว')};
+function fbStat(){try{zFill()}catch(e){}$('#lanStat').innerHTML=lanOn?`<b style="color:#2f8f4e">● ใช้งานวง LAN อยู่</b> · ที่อยู่สำหรับเครื่องอื่น: ${(LAN.ips||[]).map(ip=>`<b>http://${esc(ip)}:${LAN.port}</b>`).join(' / ')||'-'}${LAN.key?` · รหัสร้าน <b style="letter-spacing:.15em">${esc(LAN.key)}</b>`:''}`:LAN?'<b style="color:#c26a00">● พบเซิร์ฟเวอร์ LAN แต่ยังไม่ได้ใส่รหัสร้าน</b> <button type="button" class="gh" id="lanKeyBtn">ใส่รหัส</button>':'<b>● ไม่ได้เปิดผ่านเซิร์ฟเวอร์ LAN</b> — ดูวิธีเปิดใช้ด้านล่าง';
+  if($('#lanKeyBtn'))$('#lanKeyBtn').onclick=()=>lanKeyPrompt(false);
+  const c=(lsGet('pos.fb',null)||{}).cfg,u=FB&&FB.auth&&FB.auth.currentUser;
   $('#fbStat').innerHTML=fbOn?`<b style="color:#2f8f4e">● เชื่อมต่อแล้ว</b> โปรเจกต์ ${esc(c&&c.projectId)} · ล็อกอิน ${esc(u&&u.email||'')}`:c?`<b style="color:#c26a00">● ตั้งค่าไว้แล้วแต่ยังไม่ได้ล็อกอิน</b> (${esc(c.projectId)})`:'<b>● ยังไม่เชื่อม</b> — ข้อมูลเก็บในเครื่องนี้เท่านั้น';
   if(c&&!$('#fbCfg').value)$('#fbCfg').value=JSON.stringify(c,null,1);$('#fbUp').hidden=!fbOn;$('#fbOff').hidden=!c}
 fbStat();

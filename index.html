@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-11l">
+<meta name="build" content="2026-12-11m">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -297,7 +297,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 </div></main>
 
 <main class="view" id="v-menu"><div class="wrap">
- <div class="row"><h2>จัดการเมนู</h2><span class="sp"></span><button class="pri" id="btnAddProd">+ เพิ่มเมนู</button></div>
+ <div class="row"><h2>จัดการเมนู</h2><span class="sp"></span><button class="gh" id="btnImport">นำเข้าจากไฟล์ / POS เก่า</button><button class="pri" id="btnAddProd">+ เพิ่มเมนู</button></div>
  <p class="mute small">ปิด "มีขาย" เพื่อซ่อนเมนูที่หมดชั่วคราวจากหน้าขาย</p>
  <div class="card scroll"><table class="stack"><thead><tr><th>เมนู</th><th>หมวด</th><th class="r">ราคา</th><th>มีขาย</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
 </div></main>
@@ -1587,6 +1587,60 @@ async function runReport(){
 }
 function repCSV(){const rows=[['วันที่','เวลา','คิว','ประเภท','โต๊ะ','พนักงาน','รายการ','ชำระ','ยอดก่อนลด','ส่วนลด','VAT','สุทธิ','สมาชิก']].concat(lastRep.map(o=>[o.day,hm(o.time),o.no,TYPES[o.type],o.table,o.staff||'',o.items.map(i=>i.name+' x'+i.qty).join('; '),PAYS[o.pay.method],o.sub,r2(o.disc+o.redeem),o.vat,o.total,o.member?o.member.name:'']));
   return rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n')}
+/* ---------- นำเข้าเมนูจากไฟล์ (Excel / CSV / วางจากตาราง) ---------- */
+const IMP_F={name:'ชื่อเมนู',price:'ราคา',cat:'หมวด',cost:'ต้นทุน'};
+const IMP_RX={name:/^(name|item ?name|product ?name|menu|ชื่อ|ชื่อเมนู|ชื่อสินค้า|สินค้า|รายการ|เมนู)/i,price:/(^|\s|\[)price|ราคา(ขาย)?/i,cat:/categor|หมวด|ประเภท|กลุ่ม/i,cost:/cost|ต้นทุน/i,handle:/^handle$/i,opt:/^option ?\d+ ?value/i,avail:/available for sale|มีขาย|พร้อมขาย/i};
+function impGuess(head){const m={},used=new Set();const pick=(f,rx,not)=>{const i=head.findIndex((h,ix)=>!used.has(ix)&&rx.test(String(h||'').trim())&&!(not&&not.test(h)));if(i>=0){m[f]=i;used.add(i)}};
+  pick('name',IMP_RX.name);pick('cost',IMP_RX.cost);pick('price',IMP_RX.price,/cost|ต้นทุน|compare|เปรียบเทียบ/i);pick('cat',IMP_RX.cat);
+  m.handle=head.findIndex(h=>IMP_RX.handle.test(String(h||'').trim()));m.opts=head.map((h,i)=>IMP_RX.opt.test(String(h||''))?i:-1).filter(i=>i>=0);m.avail=head.findIndex(h=>IMP_RX.avail.test(String(h||'')));return m}
+const impNum=v=>{if(typeof v==='number')return v;const t=String(v??'').replace(/[฿,\s]|บาท/g,'');return t===''?NaN:+t};
+async function impRead(file){const buf=await file.arrayBuffer(),nm=file.name.toLowerCase();
+  if(/\.(xlsx|xls|ods)$/.test(nm)){const X=await loadXLSX(),wb=X.read(buf,{type:'array'});return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
+  let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD')){try{t=new TextDecoder('windows-874').decode(buf)}catch(e){}}
+  if(/\.json$/.test(nm)){const j=JSON.parse(t),arr=Array.isArray(j)?j:Object.entries(j.docs||j).filter(([k])=>/^products\//.test(k)).map(([,v])=>v);return[['name','price','category','cost'],...arr.map(o=>[o.name,o.price,o.cat||o.category||'',o.cost||''])]}
+  return impParseText(t)}
+function impParseText(t){t=t.replace(/^\uFEFF/,'');const lines=t.split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return[];
+  const sep=lines[0].includes('\t')?'\t':(lines[0].split(';').length>lines[0].split(',').length?';':',');
+  return lines.map(l=>{if(sep==='\t')return l.split('\t');const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const c=l[i];if(q){if(c==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===sep){out.push(cur);cur=''}else cur+=c}out.push(cur);return out})}
+function impRows(rows,m,hasHead){const data=hasHead?rows.slice(1):rows,out=[];let lastH='',lastN='';
+  for(const r of data){if(!r||!r.some(x=>String(x).trim()))continue;let name=String(r[m.name]??'').trim();const h=m.handle>=0?String(r[m.handle]??'').trim():'';
+    if(!name&&h&&h===lastH)name=lastN;if(name){lastN=name;lastH=h}
+    const opt=(m.opts||[]).map(i=>String(r[i]??'').trim()).filter(Boolean).join(' ');const full=(opt&&name?name+' '+opt:name).slice(0,80);
+    const price=m.price>=0?impNum(r[m.price]):NaN,cost=m.cost>=0?impNum(r[m.cost]):0,cat=(m.cat>=0?String(r[m.cat]??'').trim():'')||'อื่น ๆ';
+    const avail=m.avail>=0?!/^(n|no|false|0|ไม่)/i.test(String(r[m.avail]??'Y').trim()):true;
+    if(!full)continue;out.push({name:full,price:isFinite(price)?r2(Math.max(0,price)):0,noPrice:!isFinite(price),cost:isFinite(cost)?r2(Math.max(0,cost)):0,cat:cat.slice(0,40),on:avail})}
+  return out}
+function importDlg(){dlg.classList.add('wide');let rows=[],head=[],m={},hasHead=true;
+  openDlg(`<h3>นำเข้าเมนูจากไฟล์</h3><p class="small mute">รองรับไฟล์ Excel (.xlsx), CSV จาก POS เก่า (เช่น Loyverse: Items → Export) หรือคัดลอกตารางจาก Excel / Google Sheets มาวางได้เลย — ระบบจับคอลัมน์ ชื่อ / ราคา / หมวด / ต้นทุน ให้อัตโนมัติ</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn pri" for="imFile" style="padding:0 16px;min-height:44px">เลือกไฟล์…</label><input type="file" id="imFile" accept=".xlsx,.xls,.ods,.csv,.txt,.tsv,.json" hidden><span class="small mute" id="imFn"></span></div>
+   <label for="imPaste" style="margin-top:8px">หรือวางข้อมูลตรงนี้ (คัดลอกจาก Excel ทั้งตาราง รวมหัวคอลัมน์)</label><textarea id="imPaste" rows="3" placeholder="ชื่อเมนู&#9;ราคา&#9;หมวด&#10;ลาเต้เย็น&#9;55&#9;กาแฟ"></textarea>
+   <div id="imMap" style="margin-top:8px"></div><div id="imPrev"></div><p class="small" id="imMsg"></p>
+   <div class="foot"><button class="gh" id="imX">ยกเลิก</button><button class="pri" id="imGo" disabled>นำเข้า</button></div>`);
+  const draw=()=>{const cols=(head.length?head:(rows[0]||[])).map((h,i)=>hasHead?String(h||`คอลัมน์ ${i+1}`):`คอลัมน์ ${i+1} (${String(h).slice(0,12)})`);
+    if(!rows.length){$('#imMap').innerHTML='';$('#imPrev').innerHTML='';$('#imGo').disabled=true;return}
+    $('#imMap').innerHTML=`<div class="two" style="margin-top:0">${Object.entries(IMP_F).map(([f,l])=>`<div><label>${l}</label><select data-f="${f}"><option value="-1">— ไม่ใช้ —</option>${cols.map((c,i)=>`<option value="${i}" ${m[f]===i?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`).join('')}</div>
+      <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:6px"><label class="chk"><input type="checkbox" id="imHead" ${hasHead?'checked':''}> แถวแรกเป็นหัวคอลัมน์</label><label class="small">ชื่อซ้ำกับเมนูที่มีอยู่: <select id="imDup" style="width:auto"><option value="skip">ข้าม</option><option value="update">อัปเดตราคา/หมวด</option><option value="add">เพิ่มซ้ำ</option></select></label></div>`;
+    const list=impRows(rows,m,hasHead),dupN=list.filter(x=>S.products.some(p=>p.name===x.name)).length,np=list.filter(x=>x.noPrice).length,newCats=[...new Set(list.map(x=>x.cat))].filter(c=>!catList().includes(c));
+    $('#imPrev').innerHTML=list.length?`<div class="card scroll" style="max-height:34vh;margin-top:8px"><table class="stack"><thead><tr><th>เมนู</th><th>หมวด</th><th class="r">ราคา</th><th class="r">ต้นทุน</th></tr></thead><tbody>${list.slice(0,200).map(x=>`<tr${S.products.some(p=>p.name===x.name)?' style="opacity:.55"':''}><td>${esc(x.name)}${x.on?'':' <span class="mute small">(ปิดขาย)</span>'}</td><td>${esc(x.cat)}</td><td class="r" ${x.noPrice?'style="color:var(--red)"':''}>${x.noPrice?'ไม่มีราคา':money(x.price)}</td><td class="r">${x.cost?money(x.cost):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small" style="color:var(--red)">ไม่พบรายการ — เลือกคอลัมน์ "ชื่อเมนู" ให้ถูก</p>';
+    $('#imMsg').innerHTML=list.length?`พบ <b>${list.length}</b> เมนู${dupN?` · ชื่อซ้ำ ${dupN} (สีจาง)`:''}${np?` · <span style="color:var(--red)">ไม่มีราคา ${np} รายการ (จะใส่ 0 ไว้ก่อน)</span>`:''}${newCats.length?` · หมวดใหม่: ${newCats.slice(0,6).map(esc).join(', ')}${newCats.length>6?'…':''}`:''}`:'';
+    $('#imGo').disabled=!list.length;$('#imGo').textContent=list.length?`นำเข้า ${list.length} เมนู`:'นำเข้า';
+    $('#imMap').querySelectorAll('select[data-f]').forEach(sel=>sel.onchange=()=>{m[sel.dataset.f]=+sel.value;draw()});
+    $('#imHead').onchange=e=>{hasHead=e.target.checked;head=hasHead?rows[0]:[];m=hasHead?impGuess(head):{name:0,price:1,cat:2,cost:-1,handle:-1,opts:[],avail:-1};draw()}};
+  const load=r=>{rows=(r||[]).filter(x=>Array.isArray(x));const g=impGuess(rows[0]||[]);hasHead=g.name>=0||g.price>=0;head=hasHead?rows[0]:[];m=hasHead?g:{name:0,price:1,cat:2,cost:-1,handle:-1,opts:[],avail:-1};if(m.name===undefined||m.name<0)m.name=0;if(m.price===undefined)m.price=-1;if(m.cat===undefined)m.cat=-1;if(m.cost===undefined)m.cost=-1;draw()};
+  $('#imFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#imFn').textContent=f.name;$('#imMsg').textContent='กำลังอ่านไฟล์…';try{load(await impRead(f))}catch(err){console.error(err);$('#imMsg').textContent='อ่านไฟล์นี้ไม่ได้ — ลองบันทึกเป็น .xlsx หรือ .csv'}};
+  let pt;$('#imPaste').oninput=e=>{clearTimeout(pt);pt=setTimeout(()=>{$('#imFn').textContent='';load(impParseText(e.target.value))},250)};
+  $('#imX').onclick=closeDlg;
+  $('#imGo').onclick=async()=>{const list=impRows(rows,m,hasHead),dup=$('#imDup').value;if(!list.length)return;$('#imGo').disabled=true;
+    const cats=catList(),newCats=[...new Set(list.map(x=>x.cat))].filter(c=>!cats.includes(c));let order=cats.length;
+    for(const c of newCats)await queue(()=>db.doc('cats/'+uid()).set({name:c,order:++order}));
+    const all=[...cats,...newCats];let add=0,upd=0,skip=0,n=0;
+    for(const x of list){n++;if(n%10===0)$('#imMsg').textContent=`กำลังนำเข้า ${n}/${list.length}…`;
+      const ex=S.products.find(p=>p.name===x.name);
+      if(ex&&dup==='skip'){skip++;continue}
+      if(ex&&dup==='update'){const b={...ex,price:x.noPrice?ex.price:x.price,cost:x.cost||ex.cost||0,cat:x.cat,on:x.on};delete b.id;await queue(()=>db.doc('products/'+ex.id).set(b));upd++;continue}
+      await queue(()=>db.doc('products/'+uid()).set({name:x.name,price:x.price,cost:x.cost,cat:x.cat,color:COLORS[Math.max(0,all.indexOf(x.cat))%COLORS.length],img:'',on:x.on}));add++}
+    dlg.classList.remove('wide');closeDlg();toast(`นำเข้าเสร็จ: เพิ่ม ${add}${upd?` · อัปเดต ${upd}`:''}${skip?` · ข้าม ${skip}`:''} เมนู`)}}
+$('#btnImport').onclick=importDlg;
 let xlsxP=null;
 const loadXLSX=()=>xlsxP||(xlsxP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>res(window.XLSX);sc.onerror=()=>{xlsxP=null;rej(new Error('load'))};document.head.appendChild(sc)}));
 $('#btnXlsx').onclick=async()=>{

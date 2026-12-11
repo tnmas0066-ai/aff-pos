@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-12a">
+<meta name="build" content="2026-12-12c">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -110,6 +110,8 @@ body.cust>header,body.cust>main,body.cust .drawerBtn,body.cust #upd{display:none
 .kItems li{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;user-select:none}
 .kItems li:active{background:#0000000d}
 .kItems .n{font-size:22px;font-weight:800;min-width:2.2em}.kItems .nm{font-size:19px;font-weight:600;line-height:1.25}.kItems .nt{display:block;font-size:15px;font-weight:600;color:#b4321f;margin-top:2px}
+.kItems .nm{flex:1}.kRc{flex:none;align-self:center;min-height:40px;min-width:40px;padding:0 10px;border-radius:10px;border:1px solid #0002;background:#fff;color:#1b1410;font:600 14px var(--fb);cursor:pointer}.kRc:active{background:#f0e6d8}
+.rcBox{font-size:18px;line-height:1.6;white-space:pre-wrap;background:#fffaf3;color:#1b1410;border-radius:12px;padding:14px 16px;max-height:55vh;overflow:auto}.rcBox ol{margin:0;padding-left:1.3em}.rcImg{max-width:100%;max-height:34vh;border-radius:12px;display:block;margin:0 auto 10px}
 .kItems li.d .nm,.kItems li.d .n{text-decoration:line-through;opacity:.45}.kItems li.d .nt{opacity:.45}
 .kMeta{padding:0 12px 6px;font-size:13px;color:#6d6158}
 .kFoot{display:flex;gap:8px;padding:10px 12px 12px;margin-top:auto}.kFoot button{flex:1;min-height:52px;font-size:18px}.kFoot .kClr{background:#2f8f4e;color:#fff;border:0;border-radius:12px;font-weight:700}
@@ -270,7 +272,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 .editing .tbl:not(.add){border-style:dashed;border-color:var(--red)}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--mute);align-items:center}.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
 </style>
-<main class="view" id="v-kitchen"><div class="kdsTop"><h2>ห้องครัว</h2><span class="kCount" id="kCount">0 บิลรอทำ</span><span class="sp"></span><label class="chk kSnd"><input type="checkbox" id="kSound"> เสียงเตือนบิลใหม่</label><button class="gh" id="kHist">บิลที่เคลียร์แล้ว</button><button class="gh" id="kFull" title="เต็มจอ">เต็มจอ</button></div>
+<main class="view" id="v-kitchen"><div class="kdsTop"><h2>ห้องครัว</h2><span class="kCount" id="kCount">0 บิลรอทำ</span><span class="sp"></span><label class="chk kSnd"><input type="checkbox" id="kSound"> เสียงเตือนบิลใหม่</label><button class="gh" id="kRecipes">📖 ดูสูตร</button><button class="gh" id="kHist">บิลที่เคลียร์แล้ว</button><button class="gh" id="kFull" title="เต็มจอ">เต็มจอ</button></div>
  <div class="kGrid" id="kGrid"><div class="empty">ยังไม่มีบิล — กด "ส่งครัว" หรือชำระเงินที่หน้าขาย บิลจะมาแสดงที่นี่</div></div>
 </main>
 <main class="view" id="v-tables"><div class="wrap">
@@ -697,7 +699,7 @@ function fail(e){console.error(e);if(e&&e.code==='quota_exceeded')toast('พื�
 
 function subscribe(){
   const t=setTimeout(()=>{if(!S.loaded.p)toast('ยังเชื่อมต่อข้อมูลไม่ได้ ตรวจสอบอินเทอร์เน็ต')},10000);
-  db.collection('products').onSnapshot(s=>{clearTimeout(t);S.products=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded.p=1;publishMenu();renderCats();renderGrid();renderProds();if(!$('#prForm').contains(document.activeElement))renderStCats()},fail);
+  db.collection('products').onSnapshot(s=>{clearTimeout(t);S.products=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded.p=1;publishMenu();renderCats();renderGrid();renderProds();try{renderKDS()}catch(e){}if(!$('#prForm').contains(document.activeElement))renderStCats()},fail);
   db.collection('members').onSnapshot(s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded.m=1;renderMembers();renderMemBox()},fail);
   db.collection('open').onSnapshot(s=>{S.open=s.docs.map(d=>({id:d.id,...d.data()}));$('#openCount').textContent=S.open.length;renderTables();syncBills()},fail);
   db.collection('cats').onSnapshot(s=>{S.cats=s.docs.map(d=>({id:d.id,...d.data()}));renderCats();renderProds();publishMenu()},fail);
@@ -1189,7 +1191,7 @@ $('#btnKitchen').onclick=async()=>{
 /* ---------- kitchen display screen ---------- */
 function kdsPush(o,items,paid){if(!items||!items.length)return;const id=uid();
   const d={no:String(o.no||''),type:o.type||'dine',table:o.table||'',staff:o.staff||($('#cashier')&&$('#cashier').value)||'',time:Date.now(),paid:!!paid,device,status:'new',done:[],
-    items:items.map(i=>({name:i.name,qty:i.qty,note:i.note||''}))};
+    items:items.map(i=>({name:i.name,qty:i.qty,note:i.note||'',pid:i.id||i.pid||''}))};
   S.kds=[...(S.kds||[]).filter(x=>x.id!==id),{id,...d}];renderKDS();
   queue(()=>db.doc('kds/'+id).set(d)).catch(()=>{})}
 let kSeen=null,kTimer=null;
@@ -1203,7 +1205,7 @@ function renderKDS(){try{kMsgNotify()}catch(e){}const all=S.kds||[],live=all.fil
   $('#kGrid').innerHTML=live.length?live.map(k=>{const m=(Date.now()-k.time)/60000,cl=m>=15?'late':m>=8?'warn':'',dn=new Set(k.done||[]);
     return`<article class="kCard ${cl} ${fresh.some(f=>f.id===k.id)?'new':''}" data-id="${esc(k.id)}"><div class="kHead"><span class="q">คิว ${esc(k.no)}</span><span class="ty">${esc(TYPES[k.type]||'')}${k.table?' · '+esc(k.table):''}</span><span class="tm">${hm(k.time)}<b>${kAge(k.time)}</b></span></div>
      ${k.paid||k.staff?`<div class="kMeta">${k.paid?'ชำระแล้ว':''}${k.paid&&k.staff?' · ':''}${k.staff?esc(k.staff):''}</div>`:''}
-     <ul class="kItems">${k.items.map((i,ix)=>`<li data-ix="${ix}" class="${dn.has(ix)?'d':''}"><span class="n">${i.qty}×</span><span class="nm">${esc(i.name)}${i.note?`<span class="nt">» ${esc(i.note)}</span>`:''}</span></li>`).join('')}</ul>
+     <ul class="kItems">${k.items.map((i,ix)=>`<li data-ix="${ix}" class="${dn.has(ix)?'d':''}"><span class="n">${i.qty}×</span><span class="nm">${esc(i.name)}${i.note?`<span class="nt">» ${esc(i.note)}</span>`:''}</span>${rcFind(i)?`<button type="button" class="kRc" data-rc="${ix}" aria-label="ดูสูตร ${esc(i.name)}">📖 สูตร</button>`:''}</li>`).join('')}</ul>
      ${(k.msgs||[]).length?`<div class="kMsgs">${k.msgs.slice(-4).map(m=>`<div class="kMsg ${m.from==='ครัว'?'kit':'fr'}"><b>${esc(m.from)}</b> ${esc(m.text)} <span>${hm(m.t)}</span></div>`).join('')}</div>`:''}
      <div class="kFoot"><button class="kCmt" data-a="cmt" aria-label="คอมเมนต์บิลนี้">💬${(k.msgs||[]).length?` ${k.msgs.length}`:''}</button><button class="kClr" data-a="clr">เคลียร์บิล ✓</button></div></article>`}).join('')
    :'<div class="empty">ไม่มีบิลค้าง 🎉<br><span style="font-size:15px">บิลใหม่จากการกด "ส่งครัว" หรือชำระเงินที่หน้าขาย จะมาแสดงที่นี่</span></div>';
@@ -1224,9 +1226,20 @@ function kMsgNotify(){const all=(S.kds||[]).flatMap(k=>(k.msgs||[]).map(m=>({...
   kMsgSeen=ids}
 function kUpd(id,patch){S.kds=(S.kds||[]).map(k=>k.id===id?{...k,...patch}:k);renderKDS();queue(()=>db.doc('kds/'+id).update(patch)).catch(()=>{})}
 $('#kGrid').addEventListener('click',e=>{const c=e.target.closest('.kCard');if(!c)return;const k=(S.kds||[]).find(x=>x.id===c.dataset.id);if(!k)return;
+  const rb=e.target.closest('[data-rc]');if(rb){const it=k.items[+rb.dataset.rc];return rcShow(rcFind(it),it)}
   const li=e.target.closest('li[data-ix]');if(li){const ix=+li.dataset.ix,d=new Set(k.done||[]);d.has(ix)?d.delete(ix):d.add(ix);kUpd(k.id,{done:[...d]});return}
   if(e.target.closest('[data-a=cmt]'))return kComment(k);
   if(e.target.closest('[data-a=clr]')){kUpd(k.id,{status:'done',doneAt:Date.now()});toast(`เคลียร์บิล คิว ${k.no} แล้ว`)}});
+const rcBase=n=>String(n||'').toLowerCase().replace(/\s+/g,' ').trim();
+function rcFind(i){if(!i)return null;const ps=S.products||[];const p=(i.pid&&ps.find(x=>x.id===i.pid))||ps.find(x=>rcBase(x.name)===rcBase(i.name));return p&&(String(p.recipe||'').trim()||okImg(p.rcImg))?p:null}
+function rcShow(p,it){if(!p)return toast('เมนูนี้ยังไม่ได้ใส่สูตร');
+  openDlg(`<h3>📖 ${esc(p.name)}</h3>${it&&it.note?`<p style="color:#b4321f;font-weight:700;margin:0 0 8px">ลูกค้าขอ: ${esc(it.note)}</p>`:''}${okImg(p.rcImg)?`<img class="rcImg" src="${p.rcImg}" alt="">`:''}${String(p.recipe||'').trim()?`<div class="rcBox">${esc(p.recipe)}</div>`:''}<div class="foot"><button class="pri" id="rcX" style="min-height:52px;min-width:120px">ปิด</button></div>`);
+  $('#rcX').onclick=closeDlg;setTimeout(()=>$('#rcX')&&$('#rcX').focus(),40)}
+$('#kRecipes').onclick=()=>{const list=()=>{const q=rcBase($('#rcpQ').value);const ps=(S.products||[]).filter(p=>rcFind({pid:p.id})&&(!q||rcBase(p.name).includes(q))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'th'));
+    $('#rcpL').innerHTML=ps.length?ps.map(p=>`<button type="button" class="gh" data-rcp="${esc(p.id)}" style="display:block;width:100%;text-align:left;min-height:52px;margin:6px 0;font-size:17px">📖 ${esc(p.name)} <span class="small mute">${esc(p.cat||'')}</span></button>`).join(''):`<p class="mute">${(S.products||[]).some(p=>rcFind({pid:p.id}))?'ไม่พบเมนูที่ค้นหา':'ยังไม่มีเมนูที่ใส่สูตร — ใส่ได้ที่หลังร้าน → เมนู → แก้ไข → "สูตร / ส่วนผสม"'}</p>`;
+    $('#rcpL').querySelectorAll('[data-rcp]').forEach(b=>b.onclick=()=>rcShow(S.products.find(x=>x.id===b.dataset.rcp)))};
+  openDlg(`<h3>📖 สูตรเมนู</h3><input id="rcpQ" placeholder="ค้นหาชื่อเมนู…" autocomplete="off"><div id="rcpL" style="max-height:55vh;overflow:auto;margin-top:6px"></div><div class="foot"><button class="gh" id="rcLX">ปิด</button></div>`);
+  $('#rcpQ').oninput=list;$('#rcLX').onclick=closeDlg;list()};
 $('#kHist').onclick=()=>{const dn=(S.kds||[]).filter(k=>k.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,20);
   openDlg(`<h3>บิลที่เคลียร์แล้ว</h3>${dn.length?`<div class="list">${dn.map(k=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>คิว ${esc(k.no)}</b> ${esc(TYPES[k.type]||'')}${k.table?' · '+esc(k.table):''}<div class="small mute">${k.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')} · เคลียร์ ${hm(k.doneAt||k.time)}</div></div><button class="gh" data-kback="${esc(k.id)}">นำกลับ</button></div>`).join('')}</div>`:'<p class="mute">ยังไม่มี</p>'}<div class="foot"><button class="gh" id="khClean" style="margin-right:auto">ลบประวัติทั้งหมด</button><button class="pri" id="khX">ปิด</button></div>`);
   $('#khX').onclick=closeDlg;dlg.querySelectorAll('[data-kback]').forEach(b=>b.onclick=()=>{kUpd(b.dataset.kback,{status:'new',doneAt:0});closeDlg()});
@@ -1730,26 +1743,30 @@ function memberForm(m,cb,pre=''){const isPh=/^\d+$/.test(pre);
 
 /* ---------- products ---------- */
 const okImg=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-async function toThumb(file){
+async function toThumb(file,fit){
   const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();
+    if(fit){const k=Math.min(1,fit/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75)}
     const W=320,H=240,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
     const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2,(H-h)/2,w,h);
     return c.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
 function renderProds(){const l=[...S.products].sort((a,b)=>catIdx(a)-catIdx(b)||String(a.name).localeCompare(String(b.name),'th'));
-  $('#prodBody').innerHTML=l.length?l.map(p=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLORS.includes(p.color)?p.color:'#999'};margin-right:8px"></span>${okImg(p.img)?`<img class="thumb" src="${p.img}" alt="">`:''}<b>${esc(p.name)}</b></td><td>${esc(p.cat||'อื่น ๆ')}</td><td class="r num">${money(p.price)}</td><td><button class="gh" data-tog="${esc(p.id)}" style="min-height:36px">${p.on===false?'หมด':'มีขาย'}</button></td><td class="r"><button class="gh" data-ed="${esc(p.id)}">แก้ไข</button></td></tr>`).join(''):`<tr><td colspan="5" class="empty">${S.loaded.p?'ยังไม่มีเมนู':'กำลังโหลด…'}</td></tr>`}
+  $('#prodBody').innerHTML=l.length?l.map(p=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLORS.includes(p.color)?p.color:'#999'};margin-right:8px"></span>${okImg(p.img)?`<img class="thumb" src="${p.img}" alt="">`:''}<b>${esc(p.name)}</b>${String(p.recipe||'').trim()||okImg(p.rcImg)?' <span class="small mute" title="มีสูตรสำหรับห้องครัว">📖</span>':''}</td><td>${esc(p.cat||'อื่น ๆ')}</td><td class="r num">${money(p.price)}</td><td><button class="gh" data-tog="${esc(p.id)}" style="min-height:36px">${p.on===false?'หมด':'มีขาย'}</button></td><td class="r"><button class="gh" data-ed="${esc(p.id)}">แก้ไข</button></td></tr>`).join(''):`<tr><td colspan="5" class="empty">${S.loaded.p?'ยังไม่มีเมนู':'กำลังโหลด…'}</td></tr>`}
 $('#btnAddProd').onclick=()=>prodForm(null);
 $('#prodBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=S.products.find(x=>x.id===(b.dataset.tog||b.dataset.ed));if(!p)return;
   if(b.dataset.tog){const body={...p,on:p.on===false};delete body.id;queue(()=>db.doc('products/'+p.id).set(body))}else prodForm(p)});
 function prodForm(p,pre={}){let color=p&&p.color||COLORS[0];const cl=catList().filter(c=>c!=='อื่น ๆ');
-  openDlg(`<h3>${p?'แก้ไขเมนู':'เพิ่มเมนู'}</h3><label for="pN">ชื่อเมนู</label><input id="pN" value="${esc(p?p.name:pre.name||'')}"><label for="pPr">ราคา (บาท)</label><input id="pPr" type="number" inputmode="decimal" min="0" step="0.01" value="${p?p.price:''}"><label for="pCo">ต้นทุน (บาท ไม่บังคับ ใช้คิดกำไร)</label><input id="pCo" type="number" inputmode="decimal" min="0" step="0.01" value="${p&&p.cost?p.cost:''}"><label for="pC">หมวดหมู่</label><input id="pC" list="catL" value="${esc(p?p.cat||'':pre.cat||'')}" placeholder="เช่น กาแฟ, อาหารจานเดียว"><datalist id="catL">${cl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label>รูปเมนู (ไม่บังคับ)</label><div class="imgPick"><img id="pImgPrev" alt="" ${okImg(p&&p.img)?`src="${p.img}"`:'hidden'}><label class="gh" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;margin:0;color:var(--ink);cursor:pointer">เลือกรูป / ถ่ายรูป<input id="pImg" type="file" accept="image/*" hidden></label><button type="button" class="gh" id="pImgDel" ${okImg(p&&p.img)?'':'hidden'}>ลบรูป</button></div><label>สีปุ่ม</label><div class="swatch" id="sw">${COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="สี ${c}" aria-pressed="${c===color}"></button>`).join('')}</div><label class="chk"><input type="checkbox" id="pOn" ${!p||p.on!==false?'checked':''}> มีขาย (ปิดเมื่อของหมด)</label><p class="small" id="pErr" style="color:var(--red)"></p><div class="foot">${p?'<button class="dan" id="pDel" style="margin-right:auto">ลบ</button>':''}<button class="gh" id="pX">ยกเลิก</button><button ${pre.thenAdd?'':'class="pri"'} id="pOk">บันทึก</button>${pre.thenAdd?'<button class="pri" id="pOkAdd">บันทึกและใส่บิล</button>':''}</div>`);
+  openDlg(`<h3>${p?'แก้ไขเมนู':'เพิ่มเมนู'}</h3><label for="pN">ชื่อเมนู</label><input id="pN" value="${esc(p?p.name:pre.name||'')}"><label for="pPr">ราคา (บาท)</label><input id="pPr" type="number" inputmode="decimal" min="0" step="0.01" value="${p?p.price:''}"><label for="pCo">ต้นทุน (บาท ไม่บังคับ ใช้คิดกำไร)</label><input id="pCo" type="number" inputmode="decimal" min="0" step="0.01" value="${p&&p.cost?p.cost:''}"><label for="pC">หมวดหมู่</label><input id="pC" list="catL" value="${esc(p?p.cat||'':pre.cat||'')}" placeholder="เช่น กาแฟ, อาหารจานเดียว"><datalist id="catL">${cl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label>รูปเมนู (ไม่บังคับ)</label><div class="imgPick"><img id="pImgPrev" alt="" ${okImg(p&&p.img)?`src="${p.img}"`:'hidden'}><label class="gh" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;margin:0;color:var(--ink);cursor:pointer">เลือกรูป / ถ่ายรูป<input id="pImg" type="file" accept="image/*" hidden></label><button type="button" class="gh" id="pImgDel" ${okImg(p&&p.img)?'':'hidden'}>ลบรูป</button></div><label for="pRe">สูตร / ส่วนผสม (โชว์ที่จอห้องครัว ไม่บังคับ)</label><textarea id="pRe" rows="5" placeholder="เช่น&#10;- เอสเปรสโซ 2 ช็อต&#10;- นมสด 150 ml&#10;- น้ำเชื่อม 10 ml&#10;- น้ำแข็งเต็มแก้ว 16 oz" style="width:100%;font:inherit;font-size:15px;line-height:1.5">${esc(p&&p.recipe||'')}</textarea><div class="imgPick"><img id="pRcPrev" alt="" ${okImg(p&&p.rcImg)?`src="${p.rcImg}"`:'hidden'}><label class="gh" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;margin:0;color:var(--ink);cursor:pointer">รูปสูตร / ภาพการจัดแก้ว<input id="pRcImg" type="file" accept="image/*" hidden></label><button type="button" class="gh" id="pRcDel" ${okImg(p&&p.rcImg)?'':'hidden'}>ลบรูปสูตร</button></div><label>สีปุ่ม</label><div class="swatch" id="sw">${COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="สี ${c}" aria-pressed="${c===color}"></button>`).join('')}</div><label class="chk"><input type="checkbox" id="pOn" ${!p||p.on!==false?'checked':''}> มีขาย (ปิดเมื่อของหมด)</label><p class="small" id="pErr" style="color:var(--red)"></p><div class="foot">${p?'<button class="dan" id="pDel" style="margin-right:auto">ลบ</button>':''}<button class="gh" id="pX">ยกเลิก</button><button ${pre.thenAdd?'':'class="pri"'} id="pOk">บันทึก</button>${pre.thenAdd?'<button class="pri" id="pOkAdd">บันทึกและใส่บิล</button>':''}</div>`);
   $('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.c;$$('#sw button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   $('#pX').onclick=closeDlg;
   if(p)$('#pDel').onclick=async()=>{if(await ask(`ลบเมนู ${p.name}?`,'ลบ',true))queue(()=>db.doc('products/'+p.id).delete())};
   let img=p&&okImg(p.img)?p.img:'';
   $('#pImg').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await toThumb(f);$('#pImgPrev').src=img;$('#pImgPrev').hidden=false;$('#pImgDel').hidden=false}catch(err){$('#pErr').textContent='เปิดรูปนี้ไม่ได้ ลองรูปอื่น'}};
   $('#pImgDel').onclick=()=>{img='';$('#pImgPrev').hidden=true;$('#pImgDel').hidden=true};
+  let rcImg=p&&okImg(p.rcImg)?p.rcImg:'';
+  $('#pRcImg').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{rcImg=await toThumb(f,640);$('#pRcPrev').src=rcImg;$('#pRcPrev').hidden=false;$('#pRcDel').hidden=false}catch(err){$('#pErr').textContent='เปิดรูปนี้ไม่ได้ ลองรูปอื่น'}};
+  $('#pRcDel').onclick=()=>{rcImg='';$('#pRcPrev').hidden=true;$('#pRcDel').hidden=true};
   const save=async addNow=>{const name=$('#pN').value.trim(),price=+$('#pPr').value;if(!name)return $('#pErr').textContent='กรุณาใส่ชื่อเมนู';if(!(price>=0)||$('#pPr').value==='')return $('#pErr').textContent='กรุณาใส่ราคา';
-    const id=p?p.id:uid(),body={name,price:r2(price),cost:r2(Math.max(0,+$('#pCo').value||0)),cat:$('#pC').value.trim()||'อื่น ๆ',color,img,on:$('#pOn').checked};
+    const id=p?p.id:uid(),body={name,price:r2(price),cost:r2(Math.max(0,+$('#pCo').value||0)),cat:$('#pC').value.trim()||'อื่น ๆ',color,img,on:$('#pOn').checked,recipe:$('#pRe').value.slice(0,4000),rcImg};
     closeDlg();await queue(()=>db.doc('products/'+id).set(body));toast('บันทึกเมนูแล้ว');if(addNow){addItem({id,...body});openDrawer()}};
   $('#pOk').onclick=()=>save(false);if($('#pOkAdd'))$('#pOkAdd').onclick=()=>save(true)}
 
@@ -1853,7 +1870,7 @@ function doGet(e) {
   while (it.hasNext()) { const x = it.next(); list.push({ id: x.getId(), name: x.getName(), size: x.getSize(), time: x.getLastUpdated().getTime() }); }
   list.sort((a, b) => b.time - a.time); return out_({ ok: true, list: list.slice(0, 60) });
 }`;
-const gsGet=()=>lsGet('pos.gs',null);
+const gsGet=()=>{const g=lsGet('pos.gs',null);if(g)return g;const st=(typeof S!=='undefined'&&S.settings)||{};return st.gsUrl&&st.gsKey&&!lsGet('pos.gs.off',0)?{url:st.gsUrl,key:st.gsKey,auto:true,shared:1}:null};
 const gsMoveCode=g=>g?btoa(unescape(encodeURIComponent(JSON.stringify({u:g.url,k:g.key})))).replace(/=+$/,''):'';
 function gsParse(t){t=String(t||'').trim();if(/^https:\/\/script\.google(usercontent)?\.com\//.test(t))return{url:t.split('#')[0],key:t.split('#')[1]||''};try{const j=JSON.parse(decodeURIComponent(escape(atob(t))));if(j.u)return{url:j.u,key:j.k}}catch(e){}return null}
 const bkName=()=>`${(S.settings.name||'POS').replace(/[\\/:*?"<>|]/g,'_')}-สำรอง-${today()}${mode==='local'?'-'+String(device).slice(-4):''}.json`;
@@ -1874,11 +1891,11 @@ setInterval(()=>autoBackup(false),30*60*1000);setTimeout(()=>autoBackup(false),4
 $('#gsCode').onclick=async()=>{try{await navigator.clipboard.writeText(GS_CODE);toast('คัดลอกโค้ดแล้ว — ไปวางใน script.google.com')}catch(e){openDlg(`<h3>โค้ด Apps Script</h3><textarea rows="14" style="width:100%;font-family:ui-monospace,monospace;font-size:12px" readonly>${esc(GS_CODE)}</textarea><div class="foot"><button class="pri" id="gcX">ปิด</button></div>`);$('#gcX').onclick=closeDlg}};
 $('#gsGo').onclick=async()=>{const url=$('#gsUrl').value.trim(),m=$('#gsMsg');if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(url))return m.textContent='วาง Web app URL ที่ลงท้ายด้วย /exec';
   const old=gsGet();const g={url,key:old&&old.url===url?old.key:(S.settings.gsKey||newSecret()),auto:$('#gsAuto').checked};m.textContent='กำลังเชื่อมต่อและสำรอง…';
-  try{const data=JSON.stringify(await buildBackup(31,t=>m.textContent=t));const j=await gsPost(g,bkName(),data);lsSet('pos.gs',g);lsSet('pos.gs.last',Date.now());lsSet('pos.gs.err','');
+  try{const data=JSON.stringify(await buildBackup(31,t=>m.textContent=t));const j=await gsPost(g,bkName(),data);lsSet('pos.gs',g);lsSet('pos.gs.off',0);lsSet('pos.gs.last',Date.now());lsSet('pos.gs.err','');
     if(S.settings.gsKey!==g.key||S.settings.gsUrl!==g.url)queue(()=>db.doc('config/settings').update({gsUrl:g.url,gsKey:g.key})).catch(()=>{});
     m.textContent=`สำรองขึ้น Google Drive แล้ว (${j.name}) ในโฟลเดอร์ "POS Backup"`;gsStat()}catch(e){console.error(e);m.textContent='เชื่อมต่อไม่สำเร็จ: '+(e.message||e)+' — ตรวจว่า Deploy เป็น Web app และตั้ง Who has access = Anyone'}};
 $('#gsAuto').onchange=e=>{const g=gsGet();if(g){g.auto=e.target.checked;lsSet('pos.gs',g)}};
-$('#gsOff').onclick=async()=>{if(!(await ask('เลิกเชื่อม Google Drive บนเครื่องนี้? (ไฟล์ที่สำรองไว้ยังอยู่ใน Drive)','เลิกเชื่อม',true)))return;try{localStorage.removeItem('pos.gs')}catch(e){}$('#gsUrl').value='';gsStat()};
+$('#gsOff').onclick=async()=>{if(!(await ask('เลิกเชื่อม Google Drive บนเครื่องนี้? (ไฟล์ที่สำรองไว้ยังอยู่ใน Drive)','เลิกเชื่อม',true)))return;try{localStorage.removeItem('pos.gs')}catch(e){}lsSet('pos.gs.off',1);$('#gsUrl').value='';gsStat()};
 $('#gsCopyMove').onclick=async()=>{try{await navigator.clipboard.writeText($('#gsCodeOut').value);toast('คัดลอกรหัสย้ายเครื่องแล้ว')}catch(e){$('#gsCodeOut').select()}};
 $('#gsList').onclick=async()=>{const g=gsParse($('#gsPull').value)||gsGet()||(S.settings.gsUrl&&{url:S.settings.gsUrl,key:S.settings.gsKey});const m=$('#gsMsg');if(!g||!g.key)return m.textContent='วางรหัสย้ายเครื่อง (คัดลอกจากเครื่องเดิม: ตั้งค่าร้าน → สำรองข้อมูล)';
   m.textContent='กำลังโหลดรายการ…';try{const list=await gsList(g);m.textContent=list.length?'เลือกไฟล์ที่ต้องการกู้คืน (ล่าสุดอยู่บนสุด)':'ยังไม่มีไฟล์สำรองใน Google Drive';

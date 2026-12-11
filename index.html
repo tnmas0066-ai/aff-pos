@@ -960,6 +960,7 @@ const THR={1:105,2:128,3:150,4:178,5:205};
 function slipCSS(k,fs){const{w,pw}=paperMM(k);return`@page{size:${w}mm auto;margin:0}.slipBox{--fs:${fs}px;width:${pw}mm;margin:0 auto;${DARKCSS(+PR[k+'Dark']||3)};-webkit-print-color-adjust:exact;print-color-adjust:exact}`}
 async function printPages(name,css,body,kind){
   if(kind&&await directPrint(kind,css,body))return;
+  if(kind&&standalone&&(hasUSB||hasBT)&&!(PR.route||{})[kind]&&!PR.noPair){const r=await pairPrompt(kind);if(r==='paired'&&await directPrint(kind,css,body))return;if(r==='cancel')return}
   const hn=kind&&(PR.hint||{})[kind];if(hn&&!(PR.route||{})[kind]){toast(`เลือกเครื่องพิมพ์: ${hn}`);await new Promise(r=>setTimeout(r,700))}
   const toFile=async()=>{if(!canSave()){toast('เครื่องนี้บันทึกไฟล์ไม่ได้ ลองเปลี่ยนวิธีพิมพ์');return}
     const doc=`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>${esc(name)}</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Prompt:wght@600;700&display=swap" rel="stylesheet"><style>body{margin:0;color:#000}${css}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>print(),400)<\/script></body></html>`;
@@ -972,6 +973,12 @@ async function printPages(name,css,body,kind){
   if(!opened){if(PR.method==='auto'&&canSave())return toFile();showPrintHelp()}
 }
 function showPrintHelp(){openDlg(`<h3>หน้าต่างพิมพ์ไม่เปิด</h3><p>หน้านี้ไม่อนุญาตให้เปิดหน้าต่างพิมพ์${standalone?'':' (เปิดผ่าน Claude)'}</p><ul><li>ไปที่ <b>เครื่องพิมพ์ → เครื่องนี้</b> แล้วเลือก "อัตโนมัติ" หรือ "บันทึกเป็นไฟล์"</li><li>หรือเปิดเว็บ <b>tnmas0066-ai.github.io/aff-pos</b> ด้วย Chrome หรือ Safari เพื่อพิมพ์ทันที</li></ul><div class="foot"><button class="pri" id="phOk">ตกลง</button></div>`);$('#phOk').onclick=closeDlg}
+function pairPrompt(kind){return new Promise(res=>{
+  const lbl={rc:'ใบเสร็จ',k:'ใบสั่งครัว',st:'สติ๊กเกอร์'}[kind];
+  openDlg(`<h3>กดแล้วพิมพ์ทันที — เชื่อมต่อเครื่องพิมพ์${lbl} (ทำครั้งเดียว)</h3><p>เลือกเครื่องพิมพ์ที่ต่ออยู่ ครั้งต่อไปกดพิมพ์${lbl}แล้วจะออกเครื่องนี้ทันที ไม่ต้องเลือกเครื่องหรือวิธีพิมพ์อีก</p><div class="row">${hasUSB?'<button class="pri" id="ppU">เชื่อมต่อเครื่องพิมพ์ USB</button>':''}${hasBT?'<button class="pri" id="ppB">เชื่อมต่อบลูทูธ</button>':''}</div><div class="foot"><button class="gh" id="ppN" style="margin-right:auto">ไม่ต้องถามอีก</button><button class="gh" id="ppX">ยกเลิก</button><button class="gh" id="ppD">ใช้หน้าต่างพิมพ์ครั้งนี้</button></div>`);
+  const pair=async f=>{const before={...(PR.route||{})};const k=await f();if(!k)return;PR.route={...before,[kind]:k};if(kind!=='st'){const o=kind==='rc'?'k':'rc';if(!before[o])PR.route[o]=k}const m=(PR.devs||[]).find(d=>d.key===k);if(m)m.lang=kind==='st'?'tspl':'escpos';savePR();renderDevs();closeDlg();res('paired')};
+  if($('#ppU'))$('#ppU').onclick=()=>pair(findUSB);if($('#ppB'))$('#ppB').onclick=()=>pair(findBT);
+  $('#ppN').onclick=()=>{PR.noPair=true;savePR();closeDlg();res('dialog')};$('#ppX').onclick=()=>{closeDlg();res('cancel')};$('#ppD').onclick=()=>{closeDlg();res('dialog')}})}
 /* ---------- direct printing: find USB / Bluetooth printers ---------- */
 const DIR={},hasUSB=!!navigator.usb,hasBT=!!navigator.bluetooth;
 const BT_SVCS=['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb'];
@@ -990,12 +997,12 @@ function addDev(key,kind,name,h){PR.devs=PR.devs||[];PR.route=PR.route||{};
   savePR();renderDevs();toast(`เชื่อมต่อ ${name} แล้ว`)}
 async function restoreUSB(){if(!hasUSB){renderDevs();return}try{for(const d of await navigator.usb.getDevices()){DIR[usbKey(d)]={...DIR[usbKey(d)],usb:d}}}catch(e){}renderDevs()}
 if(hasUSB){try{navigator.usb.addEventListener('connect',e=>{DIR[usbKey(e.device)]={usb:e.device};renderDevs()});navigator.usb.addEventListener('disconnect',e=>{const k=usbKey(e.device);if(DIR[k])delete DIR[k].usb;renderDevs()})}catch(e){}}
-async function findUSB(){try{const d=await navigator.usb.requestDevice({filters:[]});addDev(usbKey(d),'usb',d.productName||d.manufacturerName||'เครื่องพิมพ์ USB',{usb:d})}catch(e){if(e&&e.name==='NotFoundError')return;devErr(e)}}
+async function findUSB(){try{const d=await navigator.usb.requestDevice({filters:[]});addDev(usbKey(d),'usb',d.productName||d.manufacturerName||'เครื่องพิมพ์ USB',{usb:d});return usbKey(d)}catch(e){if(e&&e.name==='NotFoundError')return;devErr(e)}}
 async function findBT(key){try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BT_SVCS});
   const g=await d.gatt.connect();let ch=null;
   for(const sv of await g.getPrimaryServices()){for(const c of await sv.getCharacteristics()){if(c.properties.write||c.properties.writeWithoutResponse){ch=c;break}}if(ch)break}
   if(!ch)throw new Error('ไม่พบช่องส่งข้อมูลของเครื่องพิมพ์');
-  addDev('bt:'+d.id,'bt',d.name||'เครื่องพิมพ์บลูทูธ',{bt:ch});d.addEventListener('gattserverdisconnected',()=>{const k='bt:'+d.id;if(DIR[k])delete DIR[k].bt;renderDevs()})}
+  addDev('bt:'+d.id,'bt',d.name||'เครื่องพิมพ์บลูทูธ',{bt:ch});d.addEventListener('gattserverdisconnected',()=>{const k='bt:'+d.id;if(DIR[k])delete DIR[k].bt;renderDevs()});return 'bt:'+d.id}
   catch(e){if(e&&e.name==='NotFoundError')return;devErr(e)}}
 async function usbEP(d){if(!d.opened)await d.open();if(d.configuration===null)await d.selectConfiguration(1);
   for(const itf of d.configuration.interfaces)for(const alt of itf.alternates){const ep=alt.endpoints.find(e=>e.direction==='out'&&e.type==='bulk');if(ep){if(!itf.claimed)await d.claimInterface(itf.interfaceNumber);return ep.endpointNumber}}

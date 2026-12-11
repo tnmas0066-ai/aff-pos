@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-11e">
-<title>แอฟร้าน POS</title>
+<meta name="build" content="2026-12-11f">
+<title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
@@ -63,6 +63,26 @@ body.admin .tabs button[aria-current=true]{background:#ffffff26}
  body.admin main.view{margin-left:200px}}
 @media(max-width:600px){.top .tabs{order:3;flex-basis:100%}.top .sync{order:2}}
 .view{display:none}.view.on{display:block}
+.kBadge{margin-left:4px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e0564a;color:#fff;font-size:12px;display:inline-grid;place-items:center;line-height:1}.kBadge[hidden]{display:none}
+#v-kitchen{min-height:calc(100dvh - 60px);background:#15110e;color:#f3ece4}
+.kdsTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(2vw,12px);position:sticky;top:0;background:#15110e;z-index:5;border-bottom:1px solid #ffffff1a}.kdsTop h2{margin:0;color:#fff}.kdsTop .gh{color:#f3ece4;border-color:#ffffff33;background:#ffffff10}.kCount{background:var(--acc);color:#1b1410;border-radius:999px;padding:4px 12px;font-weight:700}#v-kitchen .kSnd,#v-kitchen .kSnd span{color:#f3ece4!important;font-size:15px}
+.kGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:12px max(2vw,12px) 40px;align-items:start}
+.kGrid .empty{grid-column:1/-1;color:#bfb3a6;text-align:center;padding:60px 10px;font-size:18px}
+.kCard{background:#fffaf3;color:#1b1410;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 20px #0006;border-top:8px solid #5cc26b}
+.kCard.warn{border-top-color:#f0a020}.kCard.late{border-top-color:#e0564a}.kCard.new{animation:kNew 1.2s ease 3}
+@keyframes kNew{50%{box-shadow:0 0 0 6px var(--acc)}}
+.kHead{display:flex;align-items:baseline;gap:8px;padding:10px 12px 6px;border-bottom:1px dashed #0003}
+.kHead .q{font-size:26px;font-weight:800}.kHead .ty{font-weight:600;font-size:15px}.kHead .tm{margin-left:auto;text-align:right;font-size:13px;color:#6d6158;line-height:1.2}.kHead .tm b{display:block;font-size:18px;color:#1b1410}
+.kCard.late .kHead .tm b{color:#c8382c}.kCard.warn .kHead .tm b{color:#b0700c}
+.kItems{list-style:none;margin:0;padding:6px 6px}
+.kItems li{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;user-select:none}
+.kItems li:active{background:#0000000d}
+.kItems .n{font-size:22px;font-weight:800;min-width:2.2em}.kItems .nm{font-size:19px;font-weight:600;line-height:1.25}.kItems .nt{display:block;font-size:15px;font-weight:600;color:#b4321f;margin-top:2px}
+.kItems li.d .nm,.kItems li.d .n{text-decoration:line-through;opacity:.45}.kItems li.d .nt{opacity:.45}
+.kMeta{padding:0 12px 6px;font-size:13px;color:#6d6158}
+.kFoot{display:flex;gap:8px;padding:10px 12px 12px;margin-top:auto}.kFoot button{flex:1;min-height:52px;font-size:18px}.kFoot .kClr{background:#2f8f4e;color:#fff;border:0;border-radius:12px;font-weight:700}
+.kAgain{background:#f0a020;color:#1b1410;font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px}
+
 [hidden]{display:none!important}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .thB{min-height:64px;border-radius:12px;padding:0;overflow:hidden;display:grid;grid-template-rows:26px 1fr;border:2px solid var(--line);text-align:left}
@@ -85,10 +105,11 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol><symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18M5 9v11M19 9v11M7 9l1-4h8l1 4"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol><symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5 16 16"/></symbol><symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3a3 3 0 0 0 3 3h4.5"/></symbol><symbol id="i-device" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="12" rx="2"/><path d="M9 21h6M12 15v6"/></symbol><symbol id="i-kitchen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13a6 6 0 1 1 12 0v2H6z"/><path d="M4 15h16v3H4zM12 4V2"/></symbol><symbol id="i-label" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></symbol><symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/><path d="M10 21v-5h4v5"/></symbol><symbol id="i-percent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol></svg>
 <header class="top">
-  <div class="brand"><i id="brandMark">฿</i><img id="brandLogo" alt="" hidden><span id="shopName">แอฟร้าน</span><span class="modeTag" id="modeTag">หน้าขาย</span></div>
+  <div class="brand"><i id="brandMark">฿</i><img id="brandLogo" alt="" hidden><span id="shopName">POS</span><span class="modeTag" id="modeTag">หน้าขาย</span></div>
   <nav class="tabs" id="tabs" aria-label="เมนูหลัก">
     <button data-v="sell" data-app="pos" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg><span>ขาย</span></button>
     <button data-v="report" data-app="admin"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>สรุปยอดขาย</span></button>
+    <button data-v="kitchen" data-app="both"><svg class="ic" aria-hidden="true"><use href="#i-kitchen"/></svg><span>ห้องครัว</span><b class="kBadge" id="kBadge" hidden>0</b></button>
     <button data-v="tables" data-app="both"><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg><span>โต๊ะ</span></button>
     <button data-v="bills" data-app="both"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg><span>บิลวันนี้</span></button>
     <button data-v="menu" data-app="admin"><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg><span>เมนูสินค้า</span></button>
@@ -215,6 +236,9 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 .editing .tbl:not(.add){border-style:dashed;border-color:var(--red)}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--mute);align-items:center}.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
 </style>
+<main class="view" id="v-kitchen"><div class="kdsTop"><h2>ห้องครัว</h2><span class="kCount" id="kCount">0 บิลรอทำ</span><span class="sp"></span><label class="chk kSnd"><input type="checkbox" id="kSound"> เสียงเตือนบิลใหม่</label><button class="gh" id="kHist">บิลที่เคลียร์แล้ว</button><button class="gh" id="kFull" title="เต็มจอ">เต็มจอ</button></div>
+ <div class="kGrid" id="kGrid"><div class="empty">ยังไม่มีบิล — กด "ส่งครัว" หรือชำระเงินที่หน้าขาย บิลจะมาแสดงที่นี่</div></div>
+</main>
 <main class="view" id="v-tables"><div class="wrap">
  <div class="row"><h2>โต๊ะ</h2><span class="sp"></span><div class="legend"><span><i style="background:var(--panel);border:1px solid var(--line)"></i>ว่าง</span><span><i style="background:var(--acc)"></i>มีบิลค้าง</span></div><button class="gh" id="btnMoveTables">ย้าย / รวมโต๊ะ</button><button class="gh" id="btnEditTables">แก้ไขโต๊ะ</button></div>
  <div class="zones" id="zones"></div>
@@ -492,7 +516,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const COLORS=['#f0a020','#d6452b','#2f8f5b','#2b6cb0','#8b5cf6','#c2410c','#0f766e','#be185d','#6b7280'];
 const TYPES={dine:'ทานที่ร้าน',take:'กลับบ้าน',deliv:'เดลิเวอรี่'};
 const PAYS={cash:'เงินสด',transfer:'โอน',qr:'QR / พร้อมเพย์',card:'บัตร',other:'อื่น ๆ'};
-const DEF={name:'แอฟร้าน',addr:'',tax:'',vatMode:'none',svc:0,pointPer:25,pointVal:1,paper:'80',promptpay:'',foot:'ขอบคุณที่อุดหนุนค่ะ',staff:'เจ้าของร้าน',pin:'',rcTitle:'ใบเสร็จรับเงิน',rcHead:'',rcShow:{addr:true,tax:true,table:true,staff:true,notes:true,member:true,pp:true,logo:false},voiders:[]};
+const DEF={name:'POS',addr:'',tax:'',vatMode:'none',svc:0,pointPer:25,pointVal:1,paper:'80',promptpay:'',foot:'ขอบคุณที่อุดหนุนค่ะ',staff:'เจ้าของร้าน',pin:'',rcTitle:'ใบเสร็จรับเงิน',rcHead:'',rcShow:{addr:true,tax:true,table:true,staff:true,notes:true,member:true,pp:true,logo:false},voiders:[]};
 const staffList=()=>String(S.settings.staff||'').split(',').map(x=>x.trim()).filter(Boolean);
 let ls=null;try{ls=window.localStorage;ls.setItem('_t','1')}catch(e){ls=null}
 const lsGet=(k,d)=>{try{const v=ls&&ls.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -546,8 +570,9 @@ function subscribe(){
   db.collection('members').onSnapshot(s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded.m=1;renderMembers();renderMemBox()},fail);
   db.collection('open').onSnapshot(s=>{S.open=s.docs.map(d=>({id:d.id,...d.data()}));$('#openCount').textContent=S.open.length;renderTables()},fail);
   db.collection('cats').onSnapshot(s=>{S.cats=s.docs.map(d=>({id:d.id,...d.data()}));renderCats();renderProds()},fail);
+  db.collection('kds').onSnapshot(s=>{S.kds=s.docs.map(d=>({id:d.id,...d.data()}));renderKDS()},fail);
   db.collection('tables').onSnapshot(s=>{S.tables=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded.t=1;renderTables()},fail);
-  db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};S.loaded.s=1;applySettings()},fail);
+  db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};if(S.settings.name==='แอฟร้าน')S.settings.name='POS';S.loaded.s=1;applySettings()},fail);
   subDay();watchPrinter();
 }
 let dayUnsub=null,subbedDay='';
@@ -627,6 +652,8 @@ function pinPrompt(ok){
 function bump(){clearTimeout(idleT);if(app==='admin'&&S.settings.pin)idleT=setTimeout(()=>{enter('pos');toast('ออกจากหน้า Admin อัตโนมัติ (ไม่ได้ใช้งาน 10 นาที)')},10*60*1000)}
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(app==='admin')bump()},{passive:true}));
 $('#btnSwitch').onclick=()=>setApp(app==='admin'?'pos':'admin');
+setTimeout(()=>{try{kdsSweep()}catch(e){}},15000);
+if(/[?&]kitchen\b|#kitchen/.test(location.search+location.hash))setTimeout(()=>show('kitchen'),300);
 addEventListener('hashchange',()=>{const w=location.hash==='#admin'?'admin':'pos';if(w!==app){if(!S.loaded.s&&w==='admin'){wantAdmin=true;return}setApp(w)}});
 
 /* ---------- icon hubs: every function behind its own icon ---------- */
@@ -878,9 +905,42 @@ $('#btnKitchen').onclick=async()=>{
   if(!items.length){items=cart.items;again=true}
   await printSlip(kHTML(cart,items,again),'kitchen-'+cart.no,'k');
   if(PR.stOn&&PR.stAuto==='kitchen'&&!again)await printStickers({...cart,time:Date.now()},items);
+  if(!again)kdsPush({...cart,time:Date.now()},items);
   cart.items.forEach(i=>i.sent=i.qty);renderCart();
   if(cart.openId)holdCart(true);
 };
+/* ---------- kitchen display screen ---------- */
+function kdsPush(o,items,paid){if(!items||!items.length)return;const id=uid();
+  const d={no:String(o.no||''),type:o.type||'dine',table:o.table||'',staff:o.staff||($('#cashier')&&$('#cashier').value)||'',time:Date.now(),paid:!!paid,device,status:'new',done:[],
+    items:items.map(i=>({name:i.name,qty:i.qty,note:i.note||''}))};
+  S.kds=[...(S.kds||[]).filter(x=>x.id!==id),{id,...d}];renderKDS();
+  queue(()=>db.doc('kds/'+id).set(d)).catch(()=>{})}
+let kSeen=null,kTimer=null;
+function kAge(t){const m=Math.floor((Date.now()-t)/60000);return m<1?'เพิ่งเข้า':m<60?m+' นาที':Math.floor(m/60)+' ชม. '+(m%60)+' นาที'}
+function kBeep(){try{const C=window.AudioContext||window.webkitAudioContext;const c=kBeep.c||(kBeep.c=new C());[0,.22].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.4,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.18);o.start(c.currentTime+t);o.stop(c.currentTime+t+.2)})}catch(e){}}
+function renderKDS(){const all=S.kds||[],live=all.filter(k=>k.status!=='done'&&Date.now()-k.time<18*3600e3).sort((a,b)=>a.time-b.time);
+  const bd=$('#kBadge');if(bd){bd.hidden=!live.length;bd.textContent=live.length}
+  if(!$('#kGrid'))return;$('#kCount').textContent=`${live.length} บิลรอทำ`;
+  const ids=new Set(live.map(k=>k.id)),fresh=kSeen?live.filter(k=>!kSeen.has(k.id)):[];kSeen=ids;
+  if(fresh.length&&$('#v-kitchen').classList.contains('on')&&$('#kSound').checked)kBeep();
+  $('#kGrid').innerHTML=live.length?live.map(k=>{const m=(Date.now()-k.time)/60000,cl=m>=15?'late':m>=8?'warn':'',dn=new Set(k.done||[]);
+    return`<article class="kCard ${cl} ${fresh.some(f=>f.id===k.id)?'new':''}" data-id="${esc(k.id)}"><div class="kHead"><span class="q">คิว ${esc(k.no)}</span><span class="ty">${esc(TYPES[k.type]||'')}${k.table?' · '+esc(k.table):''}</span><span class="tm">${hm(k.time)}<b>${kAge(k.time)}</b></span></div>
+     ${k.paid||k.staff?`<div class="kMeta">${k.paid?'ชำระแล้ว':''}${k.paid&&k.staff?' · ':''}${k.staff?esc(k.staff):''}</div>`:''}
+     <ul class="kItems">${k.items.map((i,ix)=>`<li data-ix="${ix}" class="${dn.has(ix)?'d':''}"><span class="n">${i.qty}×</span><span class="nm">${esc(i.name)}${i.note?`<span class="nt">» ${esc(i.note)}</span>`:''}</span></li>`).join('')}</ul>
+     <div class="kFoot"><button class="kClr" data-a="clr">เคลียร์บิล ✓</button></div></article>`}).join('')
+   :'<div class="empty">ไม่มีบิลค้าง 🎉<br><span style="font-size:15px">บิลใหม่จากการกด "ส่งครัว" หรือชำระเงินที่หน้าขาย จะมาแสดงที่นี่</span></div>';
+  clearInterval(kTimer);if(live.length)kTimer=setInterval(()=>{if($('#v-kitchen').classList.contains('on'))renderKDS()},30000)}
+function kUpd(id,patch){S.kds=(S.kds||[]).map(k=>k.id===id?{...k,...patch}:k);renderKDS();queue(()=>db.doc('kds/'+id).update(patch)).catch(()=>{})}
+$('#kGrid').addEventListener('click',e=>{const c=e.target.closest('.kCard');if(!c)return;const k=(S.kds||[]).find(x=>x.id===c.dataset.id);if(!k)return;
+  const li=e.target.closest('li[data-ix]');if(li){const ix=+li.dataset.ix,d=new Set(k.done||[]);d.has(ix)?d.delete(ix):d.add(ix);kUpd(k.id,{done:[...d]});return}
+  if(e.target.closest('[data-a=clr]')){kUpd(k.id,{status:'done',doneAt:Date.now()});toast(`เคลียร์บิล คิว ${k.no} แล้ว`)}});
+$('#kHist').onclick=()=>{const dn=(S.kds||[]).filter(k=>k.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,20);
+  openDlg(`<h3>บิลที่เคลียร์แล้ว</h3>${dn.length?`<div class="list">${dn.map(k=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>คิว ${esc(k.no)}</b> ${esc(TYPES[k.type]||'')}${k.table?' · '+esc(k.table):''}<div class="small mute">${k.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')} · เคลียร์ ${hm(k.doneAt||k.time)}</div></div><button class="gh" data-kback="${esc(k.id)}">นำกลับ</button></div>`).join('')}</div>`:'<p class="mute">ยังไม่มี</p>'}<div class="foot"><button class="gh" id="khClean" style="margin-right:auto">ลบประวัติทั้งหมด</button><button class="pri" id="khX">ปิด</button></div>`);
+  $('#khX').onclick=closeDlg;dlg.querySelectorAll('[data-kback]').forEach(b=>b.onclick=()=>{kUpd(b.dataset.kback,{status:'new',doneAt:0});closeDlg()});
+  $('#khClean').onclick=()=>{const old=(S.kds||[]).filter(k=>k.status==='done');S.kds=(S.kds||[]).filter(k=>k.status!=='done');old.forEach(k=>queue(()=>db.doc('kds/'+k.id).delete()).catch(()=>{}));closeDlg();renderKDS()}};
+$('#kFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():$('#v-kitchen').requestFullscreen()}catch(e){}};
+try{$('#kSound').checked=lsGet('pos.kSound',true)}catch(e){}$('#kSound').onchange=e=>{lsSet('pos.kSound',e.target.checked);if(e.target.checked)kBeep()};
+function kdsSweep(){const cut=Date.now()-36*3600e3;(S.kds||[]).filter(k=>k.time<cut).forEach(k=>queue(()=>db.doc('kds/'+k.id).delete()).catch(()=>{}))}
 function kHTML(o,items,again){return`<div class="c k">ใบสั่งครัว${again?' (พิมพ์ซ้ำ)':''}</div><div class="c k">คิว ${esc(o.no)}</div><div class="c">${esc(TYPES[o.type]||'')}${o.table?' · '+esc(o.table):''}</div><div class="c">${hm(o.time||Date.now())}</div><hr><table>${items.map(i=>`<tr><td class="k" style="width:3em">${i.qty}×</td><td class="k">${esc(i.name)}${i.note?`<div style="font-size:var(--fs);font-weight:400">» ${esc(i.note)}</div>`:''}</td></tr>`).join('')}</table><hr>`}
 
 /* ---------- payment ---------- */
@@ -908,6 +968,7 @@ async function finishSale(method,recv){
     if(o.member){const m=S.members.find(x=>x.id===o.member.id);if(m){await queue(()=>db.doc('members/'+m.id).update({points:Math.max(0,(m.points||0)-o.redeemPts+o.earned),visits:(m.visits||0)+1,spent:r2((m.spent||0)+o.total),last:now}))}}
     if(cart.openId)await queue(()=>db.doc('open/'+cart.openId).delete());
   }catch(e){fail(e);$('#pOk')&&($('#pOk').disabled=false);return}
+  if(unsent.length)kdsPush(o,unsent,true);
   cart=blank();renderCart();closeDrawer();renderBills();closeDlg();showDone(o);
   setTimeout(async()=>{if(PR.kOn&&PR.kAuto&&unsent.length)await printSlip(kHTML(o,unsent),'kitchen-'+o.no,'k');if(PR.stOn&&(PR.stAuto==='pay'||PR.stAuto==='kitchen'&&unsent.length))await printStickers(o,PR.stAuto==='pay'?o.items:unsent);if(PR.rcOn&&PR.rcAuto)await printSlip(receiptHTML(o),'receipt-'+o.no,'rc')},300);
 }
@@ -1172,7 +1233,7 @@ $('#devList').addEventListener('click',async e=>{const b=e.target.closest('butto
   else if(b.dataset.a==='test'){const r=Object.keys(ROLES).find(r=>(PR.route||{})[r]===k)||(d.lang==='tspl'?'st':'rc');$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[r]).click()}});
 $('#devList').addEventListener('change',e=>{const s=e.target.closest('select[data-a=lang]');if(!s)return;const d=PR.devs.find(x=>x.key===s.closest('.dev').dataset.k);if(d){d.lang=s.value;savePR()}});
 restoreUSB();
-try{const bc=new BroadcastChannel('aff-pos-tabs');const me=uid();let warned=false;bc.onmessage=e=>{if(e.data==='hello')bc.postMessage('here');if((e.data==='here'||e.data==='hello')&&!warned){warned=true;openDlg('<h3>เปิดโปรแกรมไว้มากกว่า 1 แท็บ</h3><p>ถ้าแท็บอื่นเชื่อมต่อเครื่องพิมพ์ USB อยู่ แท็บนี้จะพิมพ์ไม่ได้ (เครื่องถูกจองไว้) — ปิดแท็บโปรแกรมอื่นให้เหลือแท็บเดียว</p><div class="foot"><button class="pri" id="dtOk">เข้าใจแล้ว</button></div>');$('#dtOk').onclick=closeDlg}};bc.postMessage('hello')}catch(e){}
+try{const kTab=/[?&]kitchen\b|#kitchen/.test(location.search+location.hash);const bc=new BroadcastChannel('aff-pos-tabs');const me=uid();let warned=kTab;bc.onmessage=e=>{if(e.data==='hello'&&!kTab)bc.postMessage('here');if((e.data==='here'||e.data==='hello')&&!warned){warned=true;openDlg('<h3>เปิดโปรแกรมไว้มากกว่า 1 แท็บ</h3><p>ถ้าแท็บอื่นเชื่อมต่อเครื่องพิมพ์ USB อยู่ แท็บนี้จะพิมพ์ไม่ได้ (เครื่องถูกจองไว้) — ปิดแท็บโปรแกรมอื่นให้เหลือแท็บเดียว</p><div class="foot"><button class="pri" id="dtOk">เข้าใจแล้ว</button></div>');$('#dtOk').onclick=closeDlg}};if(!kTab)bc.postMessage('hello')}catch(e){}
 if(standalone)$('#prFrameNote').remove();else $('#prFrameNote').hidden=false;
 
 const catOf=i=>{const p=i.pid&&S.products.find(x=>x.id===i.pid);return p?p.cat||'อื่น ๆ':i.cat||''};
@@ -1350,7 +1411,7 @@ $('#thList').addEventListener('click',e=>{const b=e.target.closest('[data-t]');i
 $('#tLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{tDraft.logo=await toSquare(f);$('#tLogoPrev').src=tDraft.logo;$('#tLogoPrev').hidden=false;$('#tLogoDel').hidden=false;applyTheme(themeForm())}catch(err){toast('เปิดรูปนี้ไม่ได้')}};
 $('#tLogoDel').onclick=()=>{tDraft.logo='';$('#tLogoPrev').hidden=true;$('#tLogoDel').hidden=true;applyTheme(themeForm())};
 async function toSquare(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const N=200,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,N,N);const sc=Math.max(N/im.naturalWidth,N/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;g.drawImage(im,(N-w)/2,(N-h)/2,w,h);return c.toDataURL('image/jpeg',.8)}finally{URL.revokeObjectURL(url)}}
-function applySettings(){const s=S.settings;applyTheme(s);if(!$('#setForm').contains(document.activeElement))fillTheme(s);$('#shopName').textContent=s.name;document.title=s.name+' POS';
+function applySettings(){const s=S.settings;applyTheme(s);if(!$('#setForm').contains(document.activeElement))fillTheme(s);$('#shopName').textContent=s.name;document.title=/\bpos\b/i.test(s.name)?s.name:s.name+' POS';
   if(!$('#setForm').contains(document.activeElement)){$('#sName').value=s.name;$('#sAddr').value=s.addr;$('#sTax').value=s.tax;$('#sVatMode').value=s.vatMode;$('#sSvc').value=s.svc;$('#sPer').value=s.pointPer;$('#sVal').value=s.pointVal;$('#sPromptPay').value=s.promptpay;$('#sFoot').value=s.foot;$('#sStaff').value=s.staff;$('#sPin').value=s.pin||'';$('#rTitle').value=s.rcTitle||'';rlDraft=s.rcLogo||'';$('#rlSize').value=s.rcLogoSize||'25';$('#rlAlign').value=s.rcLogoAlign||'c';drawRl();fillQR(s.rcQR||{});$('#rHead').value=s.rcHead||'';const sh={...DEF.rcShow,...(s.rcShow||{})};if(s.logoRc&&!(s.rcShow&&'logo' in s.rcShow))sh.logo=true;$$('[data-show]').forEach(c=>c.checked=!!sh[c.dataset.show]);vdDraft=JSON.parse(JSON.stringify(s.voiders||[]));drawVd();drawRcPrev()}
   if(wantAdmin){wantAdmin=false;setApp('admin')}else applyMode();
   const sl=staffList(),cur=lsGet('pos.cashier','');$('#cashier').innerHTML=sl.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');

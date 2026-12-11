@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="build" content="2026-12-11b">
 <title>แอฟร้าน POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,6 +49,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 .tabs button{background:transparent;color:#d9cfc4;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:7px}
 .ic{width:20px;height:20px;flex:none}
 .tabs button[aria-current=true]{background:#ffffff26;color:#fff}
+.prChip{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:999px;background:#ffffff1a;color:#fff;font-size:13px;white-space:nowrap}.prChip b{width:9px;height:9px;border-radius:50%;background:#e0564a}.prChip.ok b{background:#5cc26b}.prChip.ok{background:#5cc26b22}.prChip.bad{background:#e0564a33}.prChip .ic{width:17px;height:17px}@media(max-width:1100px){.prChip span{display:none}.prChip{padding:0 9px}}
+.upd{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:80;display:flex;gap:12px;align-items:center;background:#2b2520;color:#fff;border:1px solid var(--acc);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 8px 30px #0008}.upd[hidden]{display:none}
 .sync{font-size:13px;color:#cbbfb2;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .sync b{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}
 .sync.on b{background:#4fd18b}.sync.local b{background:var(--acc)}
@@ -92,8 +95,10 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
     <button data-v="settings" data-app="admin"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>ตั้งค่าร้าน</span></button>
   </nav>
   <button id="btnSwitch" class="lockB">หลังร้าน (Admin)</button>
+  <button class="prChip" id="prChip" hidden aria-label="สถานะเครื่องพิมพ์"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg><b></b><span></span></button>
   <div class="sync" id="sync"><b></b><span>กำลังเชื่อมต่อ…</span></div>
 </header>
+<div class="upd" id="upd" hidden><span>มีเวอร์ชันใหม่ของโปรแกรม</span><button class="pri" id="updBtn">อัปเดตเลย</button></div>
 
 <style>
 .sell{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100dvh - 60px)}
@@ -1041,7 +1046,7 @@ async function directPrint(kind,css,body){
   catch(e){console.error(e);lastErr={why:e&&e.message==='NOEP'?'noep':/claim|busy|access denied|in use/i.test(String(e&&e.message))?'busy':e&&e.name==='SecurityError'?'security':'other',msg:String(e&&e.message||e),info:e&&e.info||(h.usb?usbInfo(h.usb):''),name:meta.name,kind:meta.kind};return 'fail'}}
 let lastErr=null;
 function failDialog(kind){return new Promise(res=>{const e=lastErr||{};
-  const tip={offline:`ยังไม่ได้เชื่อมต่อ ${esc(e.name||'')} ในแท็บนี้ — เสียบสาย/เปิดเครื่องพิมพ์ แล้วกด "เชื่อมต่อใหม่"`,noep:'อุปกรณ์ที่เลือกไม่มีช่องส่งข้อมูลแบบเครื่องพิมพ์ — อาจเลือกผิดเครื่อง (เช่น ฮับ เมาส์ หรือเครื่องอื่น) ให้กด "เชื่อมต่อใหม่" แล้วเลือกเครื่องที่ชื่อ Printer / Xprinter / POS',busy:'เครื่องพิมพ์ถูกโปรแกรมอื่นจองอยู่ — ปิดแท็บโปรแกรมที่เปิดซ้ำ ถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง',security:'หน้านี้ไม่อนุญาตให้ใช้ USB — เปิดเว็บด้วย Chrome โดยตรง',other:'ลองถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง'}[e.why]||'';
+  const tip={offline:`ยังไม่ได้เชื่อมต่อ ${esc(e.name||'')} ในแท็บนี้ — เสียบสาย/เปิดเครื่องพิมพ์ แล้วกด "เชื่อมต่อใหม่"`,noep:'อุปกรณ์ที่เลือกไม่มีช่องส่งข้อมูลแบบเครื่องพิมพ์ — อาจเลือกผิดเครื่อง (เช่น ฮับ เมาส์ หรือเครื่องอื่น) ให้กด "เชื่อมต่อใหม่" แล้วเลือกเครื่องที่ชื่อ Printer / Xprinter / POS',busy:'เครื่องพิมพ์ถูกโปรแกรมอื่นจองอยู่ — ปิดแท็บโปรแกรมที่เปิดซ้ำ (รวมถึงหน้าต่าง Chrome อื่น) ถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง ถ้ายังไม่ได้ ให้ปิด Chrome ทั้งหมดแล้วเปิดใหม่',security:'หน้านี้ไม่อนุญาตให้ใช้ USB — เปิดเว็บด้วย Chrome โดยตรง',other:'ลองถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง'}[e.why]||'';
   openDlg(`<h3>พิมพ์ตรงไม่สำเร็จ</h3><p>${tip}</p>${e.info?`<details><summary class="small mute">ข้อมูลอุปกรณ์ (ส่งให้ช่างดูได้)</summary><p class="small" style="word-break:break-all">${esc(e.info)}</p></details>`:''}${e.msg&&e.why==='other'?`<p class="small mute">${esc(e.msg)}</p>`:''}<p class="small mute">ระบบยังไม่ส่งงานไปเครื่องพิมพ์อื่น เพื่อไม่ให้พิมพ์ผิดเครื่องหรือเสียกระดาษ</p><div class="foot"><button class="gh" id="fdD" style="margin-right:auto">ใช้หน้าต่างพิมพ์ครั้งนี้</button><button class="gh" id="fdX">ปิด</button><button class="gh" id="fdR">เชื่อมต่อใหม่</button><button class="pri" id="fdA">ลองอีกครั้ง</button></div>`);
   $('#fdX').onclick=()=>{closeDlg();res('cancel')};$('#fdD').onclick=()=>{closeDlg();res('dialog')};$('#fdA').onclick=()=>{closeDlg();res('retry')};
   $('#fdR').onclick=async()=>{const before={...(PR.route||{})};const k=e.kind==='bt'?await findBT():await findUSB();if(!k)return;PR.route={...before,[kind]:k};savePR();renderDevs();closeDlg();res('retry')}})}
@@ -1055,7 +1060,11 @@ $('#rtList').addEventListener('change',e=>{const t=e.target,r=t.closest('.rt').d
   if(t.dataset.a==='route'){PR.route={...(PR.route||{}),[r]:t.value};savePR();renderDevs();renderRoutes()}
   if(t.dataset.a==='hint'){PR.hint={...(PR.hint||{}),[r]:t.value.trim()};savePR()}});
 $('#rtList').addEventListener('click',e=>{const b=e.target.closest('button[data-a=test]');if(b)$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[b.closest('.rt').dataset.r]).click()});
-function renderDevs(){
+function renderChip(){const c=$('#prChip');if(!c)return;const r=PR.route||{},ks=[...new Set(['rc','st'].map(k=>r[k]).filter(Boolean))];
+  if(!hasUSB&&!hasBT){c.hidden=true;return}c.hidden=false;const off=ks.filter(k=>!(DIR[k]&&(DIR[k].usb||DIR[k].bt)));
+  c.className='prChip '+(!ks.length?'':off.length?'bad':'ok');c.querySelector('span').textContent=!ks.length?'ตั้งค่าเครื่องพิมพ์':off.length?'เครื่องพิมพ์ไม่ได้ต่อ':'เครื่องพิมพ์พร้อม';
+  c.setAttribute('aria-label',c.querySelector('span').textContent);c.title=c.querySelector('span').textContent+(ks.length?'\n':'')+ks.map(k=>{const d=(PR.devs||[]).find(x=>x.key===k);return (d?d.name:k)+(off.includes(k)?' — ไม่ได้ต่อ':' — พร้อม')}).join('\n')}
+function renderDevs(){renderChip();
   if(!$('#rtList').contains(document.activeElement))renderRoutes();
   const sup=$('#fSupport');sup.textContent=`USB ${hasUSB?'✓':'✗'} · บลูทูธ ${hasBT?'✓':'✗'}`;
   $('#fUSB').hidden=!hasUSB;$('#fBT').hidden=!hasBT;$('#fIntro').hidden=!hasUSB&&!hasBT;
@@ -1099,7 +1108,8 @@ async function printSlip(html,name,kind='rc',force){
 
 /* ---------- drawer (phone/tablet portrait) ---------- */
 const mq=matchMedia('(max-width:900px)');
-function openDrawer(){if(mq.matches){$('#ticket').classList.add('open');$('#btnClose').style.display=''}}
+let drawerT=0;function openDrawer(){if(mq.matches){drawerT=Date.now();$('#ticket').classList.add('open');$('#btnClose').style.display=''}}
+$('#ticket').addEventListener('click',e=>{if(Date.now()-drawerT<450){e.stopPropagation();e.preventDefault()}},true);
 function closeDrawer(){$('#ticket').classList.remove('open');$('#btnClose').style.display='none'}
 $('#drawerBtn').onclick=openDrawer;$('#btnClose').onclick=closeDrawer;
 
@@ -1317,7 +1327,13 @@ makeHub('settings',[
 
 $('#v-settings [data-back]').addEventListener('click',()=>{applyTheme(S.settings);fillTheme(S.settings)});
 renderCats();renderCart();applyMode();
+$('#prChip').onclick=()=>{if(staffMode()&&!$('[data-v="printer"]'))return;show('printer')};
+renderChip();
+(function(){if(!/^https?:/.test(location.protocol)||!standalone)return;const mine=(document.querySelector('meta[name="build"]')||{}).content;
+  const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/<meta name="build" content="([^"]+)"/);if(m&&m[1]!==mine)$('#upd').hidden=false}catch(e){}};
+  $('#updBtn').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};setTimeout(chk,3000);setInterval(chk,10*60*1000);addEventListener('online',chk)})();
 }
+
 </script>
 </body>
 </html>

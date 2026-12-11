@@ -275,7 +275,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
  <div class="card finder" id="finder" data-sec="finder">
   <div class="row"><h3>ค้นหาเครื่องพิมพ์</h3><span class="sp"></span><span class="mute small" id="fSupport"></span></div>
   <p class="mute small" id="fIntro">ต่อเครื่องพิมพ์ด้วยสาย USB หรือเปิดบลูทูธ แล้วกดค้นหา เลือกเครื่องจากรายการ จากนั้นกำหนดว่าเครื่องไหนพิมพ์อะไร พิมพ์ครั้งต่อไปจะออกทันทีโดยไม่ต้องเลือกเครื่อง</p>
-  <div class="row" id="fBtns"><button class="pri" id="fUSB">ค้นหาเครื่องพิมพ์ USB</button><button class="pri" id="fBT">ค้นหาเครื่องพิมพ์บลูทูธ</button></div>
+  <div class="row" id="fBtns"><button class="pri" id="fUSB">ค้นหาเครื่องพิมพ์ USB</button><button class="gh" id="fUSBall" title="ถ้าไม่เจอเครื่องในรายการ">แสดงอุปกรณ์ USB ทั้งหมด</button><button class="pri" id="fBT">ค้นหาเครื่องพิมพ์บลูทูธ</button></div>
   <div id="devList"></div>
   <div class="guide" id="fGuide"></div>
  </div>
@@ -435,7 +435,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 .slipBox .c{text-align:center}.slipBox hr{border:0;border-top:1px dashed #000;margin:6px 0}
 .slipBox table td{border:0;padding:1px 0;font-size:var(--fs)}.slipBox .k{font-size:calc(var(--fs) * 1.4);font-weight:700}
 .preview{background:#ddd;padding:10px;border-radius:10px;max-height:50dvh;overflow:auto}
-@media print{body>*:not(#slip){display:none!important}#slip{display:block}@page{margin:0}}
+@media print{html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;background:#fff!important;zoom:1!important}body>*:not(#slip){display:none!important}#slip{display:block;position:absolute;left:0;top:0}@page{margin:0}}
 </style>
 <style>
 .done{position:fixed;inset:0;z-index:55;background:var(--bar);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.5vh,24px);padding:24px;text-align:center;overflow:auto}
@@ -959,8 +959,11 @@ const DARKCSS=d=>({1:'color:#555',2:'color:#333',3:'',4:'-webkit-text-stroke:.25
 const THR={1:105,2:128,3:150,4:178,5:205};
 function slipCSS(k,fs){const{w,pw}=paperMM(k);return`@page{size:${w}mm auto;margin:0}.slipBox{--fs:${fs}px;width:${pw}mm;margin:0 auto;${DARKCSS(+PR[k+'Dark']||3)};-webkit-print-color-adjust:exact;print-color-adjust:exact}`}
 async function printPages(name,css,body,kind){
-  if(kind&&await directPrint(kind,css,body))return;
-  if(kind&&standalone&&(hasUSB||hasBT)&&!(PR.route||{})[kind]&&!PR.noPair){const r=await pairPrompt(kind);if(r==='paired'&&await directPrint(kind,css,body))return;if(r==='cancel')return}
+  if(kind){let r=await directPrint(kind,css,body);
+    for(let i=0;r==='fail'&&i<3;i++){const c=await failDialog(kind);if(c==='cancel')return;if(c==='dialog'){r='dialog';break}r=await directPrint(kind,css,body)}
+    if(r==='ok')return;
+    if(r==='none'&&standalone&&(hasUSB||hasBT)&&!PR.noPair){const p=await pairPrompt(kind);if(p==='cancel')return;if(p==='paired'){let r2=await directPrint(kind,css,body);for(let i=0;r2==='fail'&&i<3;i++){const c=await failDialog(kind);if(c==='cancel')return;if(c==='dialog')break;r2=await directPrint(kind,css,body)}if(r2==='ok')return}}
+    if(r==='fail')return}
   const hn=kind&&(PR.hint||{})[kind];if(hn&&!(PR.route||{})[kind]){toast(`เลือกเครื่องพิมพ์: ${hn}`);await new Promise(r=>setTimeout(r,700))}
   const toFile=async()=>{if(!canSave()){toast('เครื่องนี้บันทึกไฟล์ไม่ได้ ลองเปลี่ยนวิธีพิมพ์');return}
     const doc=`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>${esc(name)}</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Prompt:wght@600;700&display=swap" rel="stylesheet"><style>body{margin:0;color:#000}${css}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>print(),400)<\/script></body></html>`;
@@ -997,16 +1000,26 @@ function addDev(key,kind,name,h){PR.devs=PR.devs||[];PR.route=PR.route||{};
   savePR();renderDevs();toast(`เชื่อมต่อ ${name} แล้ว`)}
 async function restoreUSB(){if(!hasUSB){renderDevs();return}try{for(const d of await navigator.usb.getDevices()){DIR[usbKey(d)]={...DIR[usbKey(d)],usb:d}}}catch(e){}renderDevs()}
 if(hasUSB){try{navigator.usb.addEventListener('connect',e=>{DIR[usbKey(e.device)]={usb:e.device};renderDevs()});navigator.usb.addEventListener('disconnect',e=>{const k=usbKey(e.device);if(DIR[k])delete DIR[k].usb;renderDevs()})}catch(e){}}
-async function findUSB(){try{const d=await navigator.usb.requestDevice({filters:[]});addDev(usbKey(d),'usb',d.productName||d.manufacturerName||'เครื่องพิมพ์ USB',{usb:d});return usbKey(d)}catch(e){if(e&&e.name==='NotFoundError')return;devErr(e)}}
+const PRN_FILTERS=[{classCode:7},{classCode:255},...[0x0483,0x0416,0x1fc9,0x28e9,0x6868,0x1504,0x0fe6,0x20d1,0x2d37,0x154f,0x0dd4,0x04b8,0x0519,0x1d90].map(vendorId=>({vendorId}))];
+async function findUSB(all){try{const d=await navigator.usb.requestDevice({filters:all===true?[]:PRN_FILTERS});addDev(usbKey(d),'usb',d.productName||d.manufacturerName||'เครื่องพิมพ์ USB',{usb:d});return usbKey(d)}catch(e){if(e&&e.name==='NotFoundError')return;devErr(e)}}
 async function findBT(key){try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BT_SVCS});
   const g=await d.gatt.connect();let ch=null;
   for(const sv of await g.getPrimaryServices()){for(const c of await sv.getCharacteristics()){if(c.properties.write||c.properties.writeWithoutResponse){ch=c;break}}if(ch)break}
   if(!ch)throw new Error('ไม่พบช่องส่งข้อมูลของเครื่องพิมพ์');
   addDev('bt:'+d.id,'bt',d.name||'เครื่องพิมพ์บลูทูธ',{bt:ch});d.addEventListener('gattserverdisconnected',()=>{const k='bt:'+d.id;if(DIR[k])delete DIR[k].bt;renderDevs()});return 'bt:'+d.id}
   catch(e){if(e&&e.name==='NotFoundError')return;devErr(e)}}
-async function usbEP(d){if(!d.opened)await d.open();if(d.configuration===null)await d.selectConfiguration(1);
-  for(const itf of d.configuration.interfaces)for(const alt of itf.alternates){const ep=alt.endpoints.find(e=>e.direction==='out'&&e.type==='bulk');if(ep){if(!itf.claimed)await d.claimInterface(itf.interfaceNumber);return ep.endpointNumber}}
-  throw new Error('ไม่พบช่องส่งข้อมูล USB')}
+function usbInfo(d){try{const h=n=>(n||0).toString(16).padStart(4,'0');const cf=(d.configurations||[]).map(c=>c.interfaces.map(i=>i.alternates.map(a=>`#${i.interfaceNumber} คลาส ${a.interfaceClass} [${a.endpoints.map(e=>e.direction+'/'+e.type).join(', ')||'ไม่มีช่องส่ง'}]`).join(' ')).join(' ')).join(' | ');return`${d.productName||'?'} (${d.manufacturerName||'?'}) VID ${h(d.vendorId)} PID ${h(d.productId)} · คลาสอุปกรณ์ ${d.deviceClass} · ${cf}`}catch(e){return String(e)}}
+async function usbEP(d){
+  if(!d.opened)await d.open();
+  const confs=d.configurations||[];
+  if(d.configuration===null)await d.selectConfiguration((confs[0]||{}).configurationValue||1);
+  const find=c=>{if(!c)return null;let best=null;for(const itf of c.interfaces)for(const alt of itf.alternates){const ep=alt.endpoints.find(e=>e.direction==='out'&&(e.type==='bulk'||e.type==='interrupt'));if(ep&&(!best||alt.interfaceClass===7||ep.type==='bulk'&&best.ep.type!=='bulk'))best={itf,alt,ep}}return best};
+  let f=find(d.configuration);
+  if(!f)for(const c of confs){if(d.configuration&&c.configurationValue===d.configuration.configurationValue)continue;try{await d.selectConfiguration(c.configurationValue);f=find(d.configuration);if(f)break}catch(e){}}
+  if(!f){const er=new Error('NOEP');er.info=usbInfo(d);throw er}
+  if(!f.itf.claimed)await d.claimInterface(f.itf.interfaceNumber);
+  if(f.itf.alternates.length>1&&f.itf.alternate!==f.alt){try{await d.selectAlternateInterface(f.itf.interfaceNumber,f.alt.alternateSetting)}catch(e){}}
+  return f.ep.endpointNumber}
 async function sendUSB(d,bytes){const ep=await usbEP(d);for(let i=0;i<bytes.length;i+=16384)await d.transferOut(ep,bytes.slice(i,i+16384))}
 async function sendBT(ch,bytes){for(let i=0;i<bytes.length;i+=180){const p=bytes.slice(i,i+180);if(ch.properties.writeWithoutResponse)await ch.writeValueWithoutResponse(p);else await ch.writeValue(p)}}
 let h2cP=null;
@@ -1019,13 +1032,19 @@ function joinBytes(parts){const arr=parts.map(p=>p instanceof Uint8Array?p:Uint8
 function escpos(imgs,cut,feed=4){const P=[[0x1b,0x40]];for(const im of imgs){for(let y=0;y<im.h;y+=255){const hh=Math.min(255,im.h-y);P.push([0x1d,0x76,0x30,0,im.bw&255,im.bw>>8,hh&255,hh>>8],im.bits.subarray(y*im.bw,(y+hh)*im.bw))}P.push([0x1b,0x64,Math.max(0,Math.min(10,feed|0))]);if(cut)P.push([0x1d,0x56,66,0])}return joinBytes(P)}
 function tspl(imgs,w,h){const en=new TextEncoder(),P=[],gap=Math.max(0,Math.min(10,+PR.stGap||0)),med=PR.stMedia==='bline'?`BLINE ${gap||2} mm,0 mm`:PR.stMedia==='cont'?'GAP 0 mm,0 mm':`GAP ${gap} mm,0 mm`,spd={draft:6,normal:4,fine:2}[PR.stQ]||4,den=Math.max(0,Math.min(15,+PR.stDark||8));P.push(en.encode(`SIZE ${w} mm,${h} mm\r\n${med}\r\nSPEED ${spd}\r\nDENSITY ${den}\r\nSET RIBBON ${PR.stMethod==='ribbon'?'ON':'OFF'}\r\nDIRECTION ${PR.stFlip?0:1}\r\n`));for(const im of imgs)P.push(en.encode(`CLS\r\nBITMAP 0,0,${im.bw},${im.h},0,`),im.bits.map(b=>~b&255),en.encode(`\r\nPRINT 1,1\r\n`));return joinBytes(P)}
 async function directPrint(kind,css,body){
-  const key=(PR.route||{})[kind];if(!key)return false;const meta=(PR.devs||[]).find(d=>d.key===key),h=DIR[key];if(!meta)return false;
-  if(!h||!(h.usb||h.bt)){toast(`${meta.name} ยังไม่เชื่อมต่อ ใช้หน้าต่างพิมพ์แทน (กดเชื่อมต่อที่เมนูเครื่องพิมพ์)`);return false}
+  const key=(PR.route||{})[kind];if(!key)return 'none';const meta=(PR.devs||[]).find(d=>d.key===key),h=DIR[key];if(!meta)return 'none';
+  if(!h||!(h.usb||h.bt)){lastErr={why:'offline',name:meta.name,kind:meta.kind};return 'fail'}
   try{toast('กำลังพิมพ์…');const[w,hh]=stickerMM();
     const imgs=kind==='st'?await toBitmaps(css.replace(/;transform:rotate\(180deg\)/g,''),body,'.stk',w*8,hh*8,[0,95,105,115,125,135,142,148,150,158,166,175,185,195,205,215][+PR.stDark||8]||150,PR.stQ):await toBitmaps(css,body,'.slipBox',paperMM(kind).pw*8,undefined,THR[+PR[kind+'Dark']||3],PR[kind+'Q']);
     const bytes=meta.lang==='tspl'?tspl(imgs,w,hh):escpos(imgs,kind==='st'?false:PR[kind+'Cut']!==false,kind==='st'?2:+(PR[kind+'Feed']??4));
-    if(h.usb)await sendUSB(h.usb,bytes);else await sendBT(h.bt,bytes);toast('พิมพ์แล้ว');return true}
-  catch(e){devErr(e);return false}}
+    if(h.usb)await sendUSB(h.usb,bytes);else await sendBT(h.bt,bytes);toast('พิมพ์แล้ว');return 'ok'}
+  catch(e){console.error(e);lastErr={why:e&&e.message==='NOEP'?'noep':/claim|busy|access denied|in use/i.test(String(e&&e.message))?'busy':e&&e.name==='SecurityError'?'security':'other',msg:String(e&&e.message||e),info:e&&e.info||(h.usb?usbInfo(h.usb):''),name:meta.name,kind:meta.kind};return 'fail'}}
+let lastErr=null;
+function failDialog(kind){return new Promise(res=>{const e=lastErr||{};
+  const tip={offline:`ยังไม่ได้เชื่อมต่อ ${esc(e.name||'')} ในแท็บนี้ — เสียบสาย/เปิดเครื่องพิมพ์ แล้วกด "เชื่อมต่อใหม่"`,noep:'อุปกรณ์ที่เลือกไม่มีช่องส่งข้อมูลแบบเครื่องพิมพ์ — อาจเลือกผิดเครื่อง (เช่น ฮับ เมาส์ หรือเครื่องอื่น) ให้กด "เชื่อมต่อใหม่" แล้วเลือกเครื่องที่ชื่อ Printer / Xprinter / POS',busy:'เครื่องพิมพ์ถูกโปรแกรมอื่นจองอยู่ — ปิดแท็บโปรแกรมที่เปิดซ้ำ ถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง',security:'หน้านี้ไม่อนุญาตให้ใช้ USB — เปิดเว็บด้วย Chrome โดยตรง',other:'ลองถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง'}[e.why]||'';
+  openDlg(`<h3>พิมพ์ตรงไม่สำเร็จ</h3><p>${tip}</p>${e.info?`<details><summary class="small mute">ข้อมูลอุปกรณ์ (ส่งให้ช่างดูได้)</summary><p class="small" style="word-break:break-all">${esc(e.info)}</p></details>`:''}${e.msg&&e.why==='other'?`<p class="small mute">${esc(e.msg)}</p>`:''}<p class="small mute">ระบบยังไม่ส่งงานไปเครื่องพิมพ์อื่น เพื่อไม่ให้พิมพ์ผิดเครื่องหรือเสียกระดาษ</p><div class="foot"><button class="gh" id="fdD" style="margin-right:auto">ใช้หน้าต่างพิมพ์ครั้งนี้</button><button class="gh" id="fdX">ปิด</button><button class="gh" id="fdR">เชื่อมต่อใหม่</button><button class="pri" id="fdA">ลองอีกครั้ง</button></div>`);
+  $('#fdX').onclick=()=>{closeDlg();res('cancel')};$('#fdD').onclick=()=>{closeDlg();res('dialog')};$('#fdA').onclick=()=>{closeDlg();res('retry')};
+  $('#fdR').onclick=async()=>{const before={...(PR.route||{})};const k=e.kind==='bt'?await findBT():await findUSB();if(!k)return;PR.route={...before,[kind]:k};savePR();renderDevs();closeDlg();res('retry')}})}
 function renderRoutes(){
   const devs=PR.devs||[],route=PR.route||{},hint=PR.hint||{};
   $('#rtList').innerHTML=Object.entries(ROLES).map(([r,l])=>{const k=route[r]||'',d=devs.find(x=>x.key===k),on=d&&DIR[k]&&(DIR[k].usb||DIR[k].bt);
@@ -1048,7 +1067,7 @@ function renderDevs(){
   $('#fGuide').innerHTML=(noDirect?`<p><b>เบราว์เซอร์นี้ (Safari / iPad) ค้นหาเครื่องพิมพ์เองไม่ได้</b> ใช้ขั้นตอนนี้แทน หรือเปิดโปรแกรมด้วย Google Chrome บนคอมเพื่อให้ค้นหาและพิมพ์ตรงได้</p>`:devs.length?'':`<p class="mute small">ยังไม่มีเครื่องพิมพ์ที่เชื่อมต่อ ถ้าไม่เชื่อมต่อ โปรแกรมจะใช้หน้าต่างพิมพ์ของเครื่องตามปกติ</p>`)
    +(noDirect?`<ol><li>เปิด <b>การตั้งค่าระบบ → เครื่องพิมพ์และสแกนเนอร์</b> แล้วกด + เพิ่ม Xprinter</li><li>ตั้ง <b>เครื่องพิมพ์ค่าเริ่มต้น</b> เป็น Xprinter ใบเสร็จ</li><li>กดปุ่มทดสอบด้านล่าง เลือกเครื่องในหน้าต่างพิมพ์ ตั้งขอบเป็น "ไม่มี" แล้วพิมพ์</li></ol><div class="row"><button class="gh" data-t="rc">ทดสอบใบเสร็จ</button><button class="gh" data-t="k">ทดสอบใบสั่งครัว</button><button class="gh" data-t="st">ทดสอบสติ๊กเกอร์</button></div>`:'');
 }
-$('#fUSB').onclick=findUSB;$('#fBT').onclick=()=>findBT();
+$('#fUSB').onclick=()=>findUSB();$('#fUSBall').onclick=()=>findUSB(true);$('#fBT').onclick=()=>findBT();
 $('#fGuide').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[b.dataset.t]).click()});
 $('#devList').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=b.closest('.dev').dataset.k,d=(PR.devs||[]).find(x=>x.key===k);if(!d)return;
   if(b.dataset.a==='role'){PR.route=PR.route||{};PR.route[b.dataset.r]=PR.route[b.dataset.r]===k?'':k;savePR();renderDevs()}
@@ -1057,6 +1076,7 @@ $('#devList').addEventListener('click',async e=>{const b=e.target.closest('butto
   else if(b.dataset.a==='test'){const r=Object.keys(ROLES).find(r=>(PR.route||{})[r]===k)||(d.lang==='tspl'?'st':'rc');$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[r]).click()}});
 $('#devList').addEventListener('change',e=>{const s=e.target.closest('select[data-a=lang]');if(!s)return;const d=PR.devs.find(x=>x.key===s.closest('.dev').dataset.k);if(d){d.lang=s.value;savePR()}});
 restoreUSB();
+try{const bc=new BroadcastChannel('aff-pos-tabs');const me=uid();let warned=false;bc.onmessage=e=>{if(e.data==='hello')bc.postMessage('here');if((e.data==='here'||e.data==='hello')&&!warned){warned=true;openDlg('<h3>เปิดโปรแกรมไว้มากกว่า 1 แท็บ</h3><p>ถ้าแท็บอื่นเชื่อมต่อเครื่องพิมพ์ USB อยู่ แท็บนี้จะพิมพ์ไม่ได้ (เครื่องถูกจองไว้) — ปิดแท็บโปรแกรมอื่นให้เหลือแท็บเดียว</p><div class="foot"><button class="pri" id="dtOk">เข้าใจแล้ว</button></div>');$('#dtOk').onclick=closeDlg}};bc.postMessage('hello')}catch(e){}
 if(standalone)$('#prFrameNote').remove();else $('#prFrameNote').hidden=false;
 
 const catOf=i=>{const p=i.pid&&S.products.find(x=>x.id===i.pid);return p?p.cat||'อื่น ๆ':i.cat||''};

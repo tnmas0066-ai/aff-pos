@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-11c">
+<meta name="build" content="2026-12-11e">
 <title>แอฟร้าน POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,6 +69,8 @@ body.admin .tabs button[aria-current=true]{background:#ffffff26}
 .thB[aria-pressed=true]{border-color:var(--ink)}.thB i{display:block}.thB span{padding:4px 10px;display:flex;align-items:center;gap:8px;background:var(--panel);font-size:14px}.thB b{width:14px;height:14px;border-radius:50%;flex:none}
 input[type=color]{padding:4px;height:44px}
 input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;background:transparent}
+.rcLogoBox{display:flex;gap:12px;align-items:center}.rcLogoPrev{width:110px;height:80px;border:1px dashed #0003;border-radius:10px;display:grid;place-items:center;background:#fff;overflow:hidden;flex:none}.rcLogoPrev img{max-width:100%;max-height:100%;filter:grayscale(1)}.rcLogoBtns{display:flex;flex-direction:column;gap:6px;flex:1}.rcLogoBtns>*{min-height:40px}label.btn{display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;font-weight:600;background:var(--acc);color:#1b1410}
+.qrBox{margin-top:12px;padding:10px 12px;border:1px solid #0000001f;border-radius:12px}.qrBox #qFields[hidden]{display:none}
 .rcShow{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.rcShow .chk{font-size:15px;min-height:38px}
 .vdRow{display:grid;grid-template-columns:minmax(0,1fr) 9em auto;gap:8px;margin-bottom:8px}
 .vchips{display:flex;gap:6px;flex-wrap:wrap}.vchips button[aria-pressed=true]{background:var(--red);color:#fff}
@@ -373,10 +375,18 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
   </div>
   <div data-sec="receipt">
    <div class="two" style="margin-top:0"><div>
+   <label>โลโก้หัวใบเสร็จ</label><div class="rcLogoBox"><div class="rcLogoPrev" id="rlPrev"><span class="mute small">ยังไม่มีโลโก้</span></div><div class="rcLogoBtns"><label class="btn pri" for="rlFile" style="text-align:center">เลือกรูปโลโก้</label><input type="file" id="rlFile" accept="image/*" hidden><button type="button" class="gh" id="rlApp">ใช้โลโก้ของแอฟ</button><button type="button" class="gh" id="rlDel">ลบโลโก้</button></div></div>
+   <div class="two" style="margin-top:0"><div><label for="rlSize">ขนาดโลโก้</label><select id="rlSize"><option value="15">เล็ก</option><option value="25">กลาง</option><option value="38">ใหญ่</option><option value="full">เต็มความกว้างกระดาษ</option></select></div><div><label for="rlAlign">ตำแหน่ง</label><select id="rlAlign"><option value="c">กึ่งกลาง</option><option value="l">ชิดซ้าย</option></select></div></div>
    <label for="rTitle">หัวเรื่องใบเสร็จ</label><input id="rTitle" placeholder="เช่น ใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ">
    <label for="rHead">ข้อความใต้ชื่อร้าน</label><textarea id="rHead" rows="2" placeholder="เช่น สาขานิมมาน · เปิด 07:00–18:00 · LINE @affshop"></textarea>
    <label for="sFoot">ข้อความท้ายใบเสร็จ</label><textarea id="sFoot" rows="2"></textarea>
    <label>แสดงบนใบเสร็จ</label><div class="rcShow"><label class="chk"><input type="checkbox" data-show="addr"> ที่อยู่ / เบอร์โทร</label><label class="chk"><input type="checkbox" data-show="tax"> เลขผู้เสียภาษี</label><label class="chk"><input type="checkbox" data-show="table"> โต๊ะ / ประเภทออเดอร์</label><label class="chk"><input type="checkbox" data-show="staff"> ชื่อพนักงาน</label><label class="chk"><input type="checkbox" data-show="notes"> โน้ตของรายการ</label><label class="chk"><input type="checkbox" data-show="member"> ข้อมูลสมาชิกและแต้ม</label><label class="chk"><input type="checkbox" data-show="pp"> เลขพร้อมเพย์</label><label class="chk"><input type="checkbox" data-show="logo"> โลโก้ร้าน</label></div>
+   <div class="qrBox"><label class="chk" style="font-weight:600"><input type="checkbox" id="qOn"> พิมพ์ QR ท้ายบิล (เช่น ใช้กับตู้ถ่ายรูป)</label>
+    <div id="qFields"><label for="qCap">ข้อความเหนือ QR</label><input id="qCap" placeholder="เช่น สแกนเพื่อถ่ายรูปฟรี 1 ครั้ง">
+    <label for="qText">ลิงก์หรือข้อความใน QR</label><input id="qText" placeholder="เช่น https://booth.example.com/?code={code}" autocomplete="off" spellcheck="false">
+    <p class="mute small" style="margin:4px 0 0">ใส่ <b>{code}</b> = รหัสไม่ซ้ำของบิลนี้ · <b>{no}</b> = เลขคิว · <b>{total}</b> = ยอดบิล · <b>{date}</b> = วันที่ — ตู้ถ่ายรูปจะอ่านค่าจาก QR ได้</p>
+    <div class="two" style="margin-top:0"><div><label for="qMin">พิมพ์เมื่อยอดบิลถึง (บาท)</label><input id="qMin" type="number" min="0" step="1" placeholder="0 = ทุกบิล"></div><div><label for="qSize">ขนาด QR</label><select id="qSize"><option value="20">เล็ก 20 มม.</option><option value="30">กลาง 30 มม.</option><option value="40">ใหญ่ 40 มม.</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="qCode" checked> พิมพ์รหัสตัวอักษรใต้ QR ด้วย</label></div></div>
    </div><div><label>ตัวอย่างใบเสร็จ</label><div class="preview"><div class="slipBox" id="rcPrev" style="width:280px"></div></div></div></div>
   </div>
   <div data-sec="voiders">
@@ -422,6 +432,15 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 <style>
 .ov{position:fixed;inset:0;background:#0008;z-index:60;display:none;align-items:center;justify-content:center;padding:12px}
 .ov.on{display:flex}
+.dlg.wide{width:min(760px,100%)}
+.kb{margin-top:10px;background:#0000000f;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:5px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.kb .kr{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1 1 0;min-width:0;min-height:46px;padding:0;border-radius:9px;background:var(--bg,#fff);border:1px solid #0000001f;font-size:20px;font-weight:600;color:inherit;box-shadow:0 1px 0 #00000026}
+.kb button:active{transform:translateY(1px);background:#0000001a}
+.kb button.f{flex:1.6 1 0;font-size:14px;background:#0000000d}.kb button.sp{flex:5 1 0}.kb button.on{background:var(--acc);color:#1b1410}
+.kb .kr.num button{min-height:40px;font-size:17px}
+.nChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.nChips button{min-height:38px}
+@media(max-width:600px){.kb button{min-height:40px;font-size:17px}.kb{gap:4px;padding:4px}.kb .kr{gap:3px}}
 .dlg{background:var(--panel);border-radius:16px;padding:18px;width:min(520px,100%);max-height:92dvh;overflow:auto;box-shadow:0 20px 60px #0006}
 .dlg h3{margin-bottom:8px}
 .dlg .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
@@ -458,6 +477,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 <div class="toast" id="toast" role="status"></div>
 <div id="slip"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" async onload="try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];dispatchEvent(new Event('qrready'))}catch(e){}"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -556,9 +576,31 @@ function queue(fn){wq=wq.then(fn).catch(fail);return wq}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const ov=$('#ov'),dlg=$('#dlg');
 function openDlg(html){dlg.innerHTML=html;ov.classList.add('on');const f=dlg.querySelector('input,select,textarea');f&&setTimeout(()=>f.focus(),30)}
-function closeDlg(){ov.classList.remove('on');dlg.innerHTML=''}
+function closeDlg(){ov.classList.remove('on');dlg.innerHTML='';dlg.classList.remove('wide')}
 ov.addEventListener('click',e=>{if(e.target===ov)closeDlg()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))closeDlg()});
+const NOTE_Q=['หวานน้อย','หวานปกติ','ไม่หวาน','หวานมาก','น้ำแข็งน้อย','ไม่ใส่น้ำแข็ง','แยกน้ำแข็ง','เพิ่มช็อต','นมโอ๊ต','ไม่ใส่นม','เผ็ดน้อย','ไม่ใส่ผัก','ใส่กล่อง','ใส่ถุง','กลับบ้าน'];
+const KB={th:[['ๅ','/','-','ภ','ถ','ุ','ึ','ค','ต','จ','ข','ช'],['ๆ','ไ','ำ','พ','ะ','ั','ี','ร','น','ย','บ','ล'],['ฟ','ห','ก','ด','เ','้','่','า','ส','ว','ง','ฃ'],['ผ','ป','แ','อ','ิ','ื','ท','ม','ใ','ฝ']],
+  thS:[['+','๑','๒','๓','๔','ู','฿','๕','๖','๗','๘','๙'],['๐','"','ฎ','ฑ','ธ','ํ','๊','ณ','ฯ','ญ','ฐ',','],['ฤ','ฆ','ฏ','โ','ฌ','็','๋','ษ','ศ','ซ','.','ฅ'],['(',')','ฉ','ฮ','ฺ','์','?','ฒ','ฬ','ฦ']],
+  en:[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m',',','.']]};
+function kbd(box,inp,onDone){let lang=lsGet('pos.kbLang')||'th',shift=false,native=false;
+  const put=t=>{const a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;inp.value=inp.value.slice(0,a)+t+inp.value.slice(b);const c=a+t.length;try{inp.setSelectionRange(c,c)}catch(e){}inp.dispatchEvent(new Event('input',{bubbles:true}))};
+  const back=()=>{let a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;if(a===b){if(!a)return;a--}inp.value=inp.value.slice(0,a)+inp.value.slice(b);try{inp.setSelectionRange(a,a)}catch(e){}};
+  const draw=()=>{inp.inputMode=native?'text':'none';if(native){box.innerHTML='<div class="kr" style="margin-top:8px"><button type="button" class="gh" data-k="native" style="flex:none;padding:0 14px">⌨︎ ใช้แป้นพิมพ์ในโปรแกรม</button></div>';return}
+    const rows=lang==='th'?(shift?KB.thS:KB.th):KB.en.map(r=>r.map(c=>shift?c.toUpperCase():c));
+    box.innerHTML=`<div class="kb" role="group" aria-label="แป้นพิมพ์">`+(lang==='en'||!shift?`<div class="kr num">${'1234567890'.split('').map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')}</div>`:'')
+     +rows.map((r,ri)=>`<div class="kr">${ri===rows.length-1?`<button type="button" class="f ${shift?'on':''}" data-k="shift" aria-label="Shift">⇧</button>`:''}${r.map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}${ri===rows.length-1?'<button type="button" class="f" data-k="back" aria-label="ลบ">⌫</button>':''}</div>`).join('')
+     +`<div class="kr"><button type="button" class="f" data-k="lang">${lang==='th'?'ABC':'ไทย'}</button><button type="button" class="f" data-k="native" title="ใช้แป้นพิมพ์ของเครื่องแทน">⌨︎</button><button type="button" class="sp" data-c=" ">เว้นวรรค</button><button type="button" class="f" data-k="clear">ล้าง</button><button type="button" class="f on" data-k="done">เสร็จ</button></div></div>`};
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,k=b.dataset.k;
+    if(c!==undefined){put(c);if(shift&&lang==='en'){shift=false;draw()}}
+    else if(k==='back')back();else if(k==='clear'){inp.value=''}else if(k==='shift'){shift=!shift;draw()}
+    else if(k==='lang'){lang=lang==='th'?'en':'th';shift=false;lsSet('pos.kbLang',lang);draw()}
+    else if(k==='native'){native=!native;draw();inp.blur();setTimeout(()=>inp.focus(),30)}
+    else if(k==='done')onDone&&onDone()});
+  let held=null;box.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k=back]');if(!b)return;held=setTimeout(function r(){back();held=setTimeout(r,70)},450)});
+  ['pointerup','pointerleave','pointercancel'].forEach(t=>box.addEventListener(t,()=>{clearTimeout(held);held=null}));
+  draw();setTimeout(()=>{inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}},40)}
 function ask(msg,okLabel='ยืนยัน',danger=false){return new Promise(res=>{openDlg(`<h3>${esc(msg)}</h3><div class="foot"><button class="gh" id="aNo">ยกเลิก</button><button class="${danger?'dan':'pri'}" id="aYes">${esc(okLabel)}</button></div>`);$('#aNo').onclick=()=>{closeDlg();res(false)};$('#aYes').onclick=()=>{closeDlg();res(true)}})}
 
 /* ---------- two apps: POS (หน้าขาย) and Admin (หลังร้าน) ---------- */
@@ -701,9 +743,11 @@ function renderMemBox(){
 $('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('.line').dataset.k,i=cart.items.find(x=>x.k===k);if(!i)return;
   if(b.dataset.a==='inc')i.qty++;
   else if(b.dataset.a==='dec'){if(i.qty<=1){cart.items=cart.items.filter(x=>x!==i)}else i.qty--;if(i.sent>i.qty)i.sent=i.qty}
-  else if(b.dataset.a==='note'){openDlg(`<h3>โน้ตสำหรับ ${esc(i.name)}</h3><input id="nIn" value="${esc(i.note)}" placeholder="เช่น หวานน้อย ไม่ใส่ผัก"><div class="row" style="margin-top:8px">${['หวานน้อย','ไม่หวาน','เผ็ดน้อย','ไม่ใส่ผัก','แยกน้ำแข็ง','ใส่กล่อง'].map(x=>`<button class="gh" data-q="${x}">${x}</button>`).join('')}</div><div class="foot"><button class="gh" id="nNo">ยกเลิก</button><button class="pri" id="nOk">บันทึก</button></div>`);
-    dlg.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{const n=$('#nIn');n.value=(n.value?n.value+', ':'')+x.dataset.q});
-    $('#nNo').onclick=closeDlg;$('#nOk').onclick=()=>{i.note=$('#nIn').value.trim();closeDlg();renderCart()};return}
+  else if(b.dataset.a==='note'){dlg.classList.add('wide');openDlg(`<h3>หมายเหตุ ${esc(i.name)}</h3><input id="nIn" value="${esc(i.note)}" placeholder="พิมพ์หมายเหตุ เช่น หวานน้อย ไม่ใส่ผัก" autocomplete="off"><div class="nChips">${NOTE_Q.map(x=>`<button class="gh" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div><div id="nKb"></div><div class="foot"><button class="gh" id="nNo">ยกเลิก</button><button class="pri" id="nOk">บันทึก</button></div>`);
+    const n=$('#nIn'),done=()=>{i.note=n.value.trim();dlg.classList.remove('wide');closeDlg();renderCart()};
+    dlg.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{const v=n.value.trim();n.value=(v?v+(/[,\s]$/.test(v)?' ':', '):'')+x.dataset.q;n.focus()});
+    kbd($('#nKb'),n,done);n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done()}});
+    $('#nNo').onclick=()=>{dlg.classList.remove('wide');closeDlg()};$('#nOk').onclick=done;return}
   renderCart()});
 $('#typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cart.type=b.dataset.t;renderCart()}});
 $('#table').addEventListener('input',e=>{cart.table=e.target.value;saveCart()});
@@ -852,7 +896,7 @@ function openPay(){
 };
 async function finishSale(method,recv){
   const t=calc(),now=Date.now(),unsent=cart.items.filter(i=>i.qty>(i.sent||0)).map(i=>({pid:i.pid,name:i.name,qty:i.qty-(i.sent||0),note:i.note}));
-  const o={id:uid(),no:cart.no||nextNo(),time:now,day:today(),device,type:cart.type,table:cart.table||'',
+  const o={id:uid(),qc:qrCode(),no:cart.no||nextNo(),time:now,day:today(),device,type:cart.type,table:cart.table||'',
     staff:$('#cashier').value||'',
     items:cart.items.map(i=>{const p=S.products.find(x=>x.id===i.pid);return{pid:i.pid,name:i.name,price:i.price,cost:p&&+p.cost||0,qty:i.qty,note:i.note||''}}),
     sub:t.sub,disc:t.disc,redeem:t.redeem,redeemPts:t.pts,svc:t.svc,vat:t.vat,vatMode:S.settings.vatMode,total:t.total,
@@ -892,15 +936,35 @@ function showReceipt(o){
 }
 function receiptHTML(o,st=S.settings){const d=new Date(o.time),sh={...DEF.rcShow,...(st.rcShow||{})};
   if(st.logoRc&&!(st.rcShow&&'logo' in st.rcShow))sh.logo=true;
-  return`${sh.logo&&okImg(st.logo)?`<div class="c"><img src="${st.logo}" alt="" style="width:22mm;height:22mm;object-fit:cover;filter:grayscale(1)"></div>`:''}<h4>${esc(st.name)}</h4>${st.rcHead?`<div class="c">${esc(st.rcHead).replace(/\n/g,'<br>')}</div>`:''}${sh.addr&&st.addr?`<div class="c">${esc(st.addr).replace(/\n/g,'<br>')}</div>`:''}${sh.tax&&st.tax?`<div class="c">เลขผู้เสียภาษี ${esc(st.tax)}</div>`:''}${st.rcTitle?`<div class="c" style="font-weight:600;margin-top:4px">${esc(st.rcTitle)}</div>`:''}<hr>
+  const lg=okImg(st.rcLogo)?st.rcLogo:okImg(st.logo)?st.logo:'',ls=st.rcLogoSize||'25',lw=ls==='full'?'width:100%':`width:${+ls||25}mm`;
+  return`${sh.logo&&lg?`<div style="text-align:${st.rcLogoAlign==='l'?'left':'center'};margin-bottom:2mm"><img src="${lg}" alt="" style="${lw};max-width:100%;height:auto;filter:grayscale(1)"></div>`:''}<h4>${esc(st.name)}</h4>${st.rcHead?`<div class="c">${esc(st.rcHead).replace(/\n/g,'<br>')}</div>`:''}${sh.addr&&st.addr?`<div class="c">${esc(st.addr).replace(/\n/g,'<br>')}</div>`:''}${sh.tax&&st.tax?`<div class="c">เลขผู้เสียภาษี ${esc(st.tax)}</div>`:''}${st.rcTitle?`<div class="c" style="font-weight:600;margin-top:4px">${esc(st.rcTitle)}</div>`:''}<hr>
   <div>คิว ${esc(o.no)}${sh.table?` · ${esc(TYPES[o.type]||'')}${o.table?' · โต๊ะ '+esc(o.table):''}`:''}</div>${sh.staff&&o.staff?`<div>พนักงาน: ${esc(o.staff)}</div>`:''}<div>${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()+543} ${hm(o.time)}</div>${o.void?`<div class="c k">*** ยกเลิกแล้ว ***</div>${o.voidReason?`<div class="c">เหตุผล: ${esc(o.voidReason)}${o.voidBy?' · อนุมัติ: '+esc(o.voidBy):''}</div>`:''}`:''}<hr>
   <table>${o.items.map(i=>`<tr><td>${i.qty} ${esc(i.name)}${sh.notes&&i.note?`<br><small>» ${esc(i.note)}</small>`:''}</td><td style="text-align:right;vertical-align:top">${money(i.price*i.qty)}</td></tr>`).join('')}</table><hr>
   <table><tr><td>รวม</td><td style="text-align:right">${money(o.sub)}</td></tr>${o.disc?`<tr><td>ส่วนลด</td><td style="text-align:right">-${money(o.disc)}</td></tr>`:''}${o.redeem?`<tr><td>ใช้แต้ม (${o.redeemPts})</td><td style="text-align:right">-${money(o.redeem)}</td></tr>`:''}${o.svc?`<tr><td>ค่าบริการ</td><td style="text-align:right">${money(o.svc)}</td></tr>`:''}${o.vat?`<tr><td>VAT 7%${o.vatMode==='incl'?' (รวมแล้ว)':''}</td><td style="text-align:right">${money(o.vat)}</td></tr>`:''}
   <tr><td class="k">สุทธิ</td><td class="k" style="text-align:right">${money(o.total)}</td></tr><tr><td>${esc(PAYS[o.pay.method]||'')}</td><td style="text-align:right">${money(o.pay.received)}</td></tr>${o.pay.method==='cash'?`<tr><td>ทอน</td><td style="text-align:right">${money(o.pay.change)}</td></tr>`:''}</table>
   ${sh.member&&o.member?`<hr><div>สมาชิก: ${esc(o.member.name)}</div><div>แต้มที่ได้ ${o.earned}${o.redeemPts?` · ใช้ ${o.redeemPts}`:''}</div>`:''}
-  ${sh.pp&&st.promptpay?`<div class="c">พร้อมเพย์ ${esc(st.promptpay)}</div>`:''}${st.foot?`<hr><div class="c">${esc(st.foot).replace(/\n/g,'<br>')}</div>`:''}`}
+  ${sh.pp&&st.promptpay?`<div class="c">พร้อมเพย์ ${esc(st.promptpay)}</div>`:''}${st.foot?`<hr><div class="c">${esc(st.foot).replace(/\n/g,'<br>')}</div>`:''}${rcQR(o,st)}`}
+const QRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function qrCode(){const a=new Uint32Array(8);crypto.getRandomValues(a);return Array.from(a,x=>QRA[x%QRA.length]).join('')}
+function codeOf(o){if(o.qc)return o.qc;let h=2166136261;for(const c of String(o.id||o.no))h=Math.imul(h^c.charCodeAt(0),16777619);let r='';for(let i=0;i<8;i++){r+=QRA[(h>>>0)%QRA.length];h=Math.imul(h^(i+7),2654435761)}return r}
+function qrFill(t,o){const d=new Date(o.time||Date.now());return String(t||'').replace(/\{code\}/g,codeOf(o)).replace(/\{no\}/g,o.no||'').replace(/\{total\}/g,(+o.total||0).toFixed(2)).replace(/\{date\}/g,`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`)}
+function qrSVG(text,mm){if(!window.qrcode)return`<div style="border:1px dashed #000;padding:2mm;font-size:11px">${esc(text)}</div>`;try{const q=qrcode(0,'M');q.addData(text);q.make();return`<img src="${q.createDataURL(6,4)}" alt="QR" style="display:block;margin:0 auto;width:${mm}mm;height:${mm}mm;image-rendering:pixelated">`}catch(e){return''}}
+function rcQR(o,st){const q=st.rcQR||{};if(!q.on||!q.text||o.void)return'';if(q.min&&(+o.total||0)<+q.min)return'';
+  const img=qrSVG(qrFill(q.text,o),+q.size||30);if(!img)return'';
+  return`<hr><div class="c">${q.cap?`<div style="font-weight:600;margin-bottom:1mm">${esc(q.cap).replace(/\n/g,'<br>')}</div>`:''}${img}${q.showCode!==false&&/\{code\}/.test(q.text)?`<div style="margin-top:1mm;letter-spacing:1px">รหัส ${esc(codeOf(o))}</div>`:''}</div>`}
 const SAMPLE={no:12,type:'dine',table:'5',staff:'มิ้น',time:Date.now(),items:[{name:'ลาเต้เย็น',price:60,qty:2,note:'หวานน้อย'},{name:'ครัวซองต์เนยสด',price:45,qty:1}],sub:165,disc:10,redeem:0,redeemPts:0,svc:0,vat:0,total:155,pay:{method:'cash',received:200,change:45},member:{name:'สมใจ'},earned:6};
-function rcDraft(){return{...S.settings,name:$('#sName').value||S.settings.name,addr:$('#sAddr').value,tax:$('#sTax').value,promptpay:$('#sPromptPay').value,foot:$('#sFoot').value,rcTitle:$('#rTitle').value,rcHead:$('#rHead').value,rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),logo:tDraft?tDraft.logo:S.settings.logo}}
+function rcDraft(){return{...S.settings,name:$('#sName').value||S.settings.name,addr:$('#sAddr').value,tax:$('#sTax').value,promptpay:$('#sPromptPay').value,foot:$('#sFoot').value,rcTitle:$('#rTitle').value,rcHead:$('#rHead').value,rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),logo:tDraft?tDraft.logo:S.settings.logo,rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm()}}
+let rlDraft='';
+addEventListener('qrready',()=>{try{drawRcPrev()}catch(e){}});
+function qrForm(){return{on:$('#qOn').checked,cap:$('#qCap').value.trim(),text:$('#qText').value.trim(),min:Math.max(0,+$('#qMin').value||0),size:+$('#qSize').value||30,showCode:$('#qCode').checked}}
+function fillQR(q={}){$('#qOn').checked=!!q.on;$('#qCap').value=q.cap||'';$('#qText').value=q.text||'';$('#qMin').value=q.min||'';$('#qSize').value=String(q.size||30);$('#qCode').checked=q.showCode!==false;$('#qFields').hidden=!q.on}
+$('#qOn').addEventListener('change',()=>{$('#qFields').hidden=!$('#qOn').checked;if($('#qOn').checked&&!$('#qText').value)$('#qText').focus();drawRcPrev()});$('#qSize').addEventListener('change',()=>drawRcPrev());$('#qCode').addEventListener('change',()=>drawRcPrev());
+function drawRl(){const src=okImg(rlDraft)?rlDraft:okImg(tDraft&&tDraft.logo)?tDraft.logo:'';$('#rlPrev').innerHTML=src?`<img src="${src}" alt="โลโก้">`:'<span class="mute small">ยังไม่มีโลโก้</span>';$('#rlDel').hidden=!rlDraft;$('#rlApp').hidden=!!rlDraft||!okImg(tDraft&&tDraft.logo)}
+async function toLogo(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const W=Math.min(576,im.naturalWidth),H=Math.round(im.naturalHeight*W/im.naturalWidth),c=document.createElement('canvas');c.width=W;c.height=Math.min(H,576);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,W,H);
+  const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const y=Math.round(a[i]*.299+a[i+1]*.587+a[i+2]*.114);a[i]=a[i+1]=a[i+2]=y;a[i+3]=255}g.putImageData(d,0,0);return c.toDataURL('image/png')}finally{URL.revokeObjectURL(url)}}
+$('#rlFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{rlDraft=await toLogo(f);if(rlDraft.length>350000)rlDraft=await (async()=>{const im=new Image();im.src=rlDraft;await im.decode();const c=document.createElement('canvas');c.width=Math.round(im.width*.6);c.height=Math.round(im.height*.6);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)})();const lc=$('[data-show=logo]');if(lc)lc.checked=true;drawRl();drawRcPrev();toast('ใส่โลโก้แล้ว — กดบันทึกเพื่อใช้งาน')}catch(err){toast('เปิดรูปนี้ไม่ได้')}};
+$('#rlDel').onclick=()=>{rlDraft='';drawRl();drawRcPrev()};$('#rlApp').onclick=()=>{const lc=$('[data-show=logo]');if(lc)lc.checked=true;drawRl();drawRcPrev()};
+$('#rlSize').onchange=$('#rlAlign').onchange=()=>drawRcPrev();
 function drawRcPrev(){$('#rcPrev').innerHTML=receiptHTML(SAMPLE,rcDraft())}
 $('#setForm').addEventListener('input',e=>{if(e.target.closest('[data-sec=receipt],[data-sec=shop]'))drawRcPrev()});
 /* voiders */
@@ -1287,13 +1351,13 @@ $('#tLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 $('#tLogoDel').onclick=()=>{tDraft.logo='';$('#tLogoPrev').hidden=true;$('#tLogoDel').hidden=true;applyTheme(themeForm())};
 async function toSquare(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const N=200,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,N,N);const sc=Math.max(N/im.naturalWidth,N/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;g.drawImage(im,(N-w)/2,(N-h)/2,w,h);return c.toDataURL('image/jpeg',.8)}finally{URL.revokeObjectURL(url)}}
 function applySettings(){const s=S.settings;applyTheme(s);if(!$('#setForm').contains(document.activeElement))fillTheme(s);$('#shopName').textContent=s.name;document.title=s.name+' POS';
-  if(!$('#setForm').contains(document.activeElement)){$('#sName').value=s.name;$('#sAddr').value=s.addr;$('#sTax').value=s.tax;$('#sVatMode').value=s.vatMode;$('#sSvc').value=s.svc;$('#sPer').value=s.pointPer;$('#sVal').value=s.pointVal;$('#sPromptPay').value=s.promptpay;$('#sFoot').value=s.foot;$('#sStaff').value=s.staff;$('#sPin').value=s.pin||'';$('#rTitle').value=s.rcTitle||'';$('#rHead').value=s.rcHead||'';const sh={...DEF.rcShow,...(s.rcShow||{})};if(s.logoRc&&!(s.rcShow&&'logo' in s.rcShow))sh.logo=true;$$('[data-show]').forEach(c=>c.checked=!!sh[c.dataset.show]);vdDraft=JSON.parse(JSON.stringify(s.voiders||[]));drawVd();drawRcPrev()}
+  if(!$('#setForm').contains(document.activeElement)){$('#sName').value=s.name;$('#sAddr').value=s.addr;$('#sTax').value=s.tax;$('#sVatMode').value=s.vatMode;$('#sSvc').value=s.svc;$('#sPer').value=s.pointPer;$('#sVal').value=s.pointVal;$('#sPromptPay').value=s.promptpay;$('#sFoot').value=s.foot;$('#sStaff').value=s.staff;$('#sPin').value=s.pin||'';$('#rTitle').value=s.rcTitle||'';rlDraft=s.rcLogo||'';$('#rlSize').value=s.rcLogoSize||'25';$('#rlAlign').value=s.rcLogoAlign||'c';drawRl();fillQR(s.rcQR||{});$('#rHead').value=s.rcHead||'';const sh={...DEF.rcShow,...(s.rcShow||{})};if(s.logoRc&&!(s.rcShow&&'logo' in s.rcShow))sh.logo=true;$$('[data-show]').forEach(c=>c.checked=!!sh[c.dataset.show]);vdDraft=JSON.parse(JSON.stringify(s.voiders||[]));drawVd();drawRcPrev()}
   if(wantAdmin){wantAdmin=false;setApp('admin')}else applyMode();
   const sl=staffList(),cur=lsGet('pos.cashier','');$('#cashier').innerHTML=sl.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
   $('#rStaff').innerHTML='<option value="">พนักงานทั้งหมด</option>'+sl.map(n=>`<option>${esc(n)}</option>`).join('');
   renderCart();renderMembers()}
 $('#setForm').addEventListener('submit',async e=>{e.preventDefault();if(!S.loaded.s)return toast('รอโหลดการตั้งค่าก่อน');
-  const body={name:$('#sName').value.trim()||DEF.name,addr:$('#sAddr').value.trim(),tax:$('#sTax').value.trim(),vatMode:$('#sVatMode').value,svc:Math.max(0,+$('#sSvc').value||0),pointPer:Math.max(1,+$('#sPer').value||DEF.pointPer),pointVal:Math.max(0,+$('#sVal').value||0),promptpay:$('#sPromptPay').value.trim(),foot:$('#sFoot').value.trim(),staff:$('#sStaff').value.trim()||DEF.staff,...themeForm(),rcTitle:$('#rTitle').value.trim(),rcHead:$('#rHead').value.trim(),rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),voiders:vdDraft.map(v=>({name:v.name.trim(),code:String(v.code||'').trim()})).filter(v=>v.name||v.code),pin:$('#sPin').value.replace(/\D/g,'').slice(0,6)};
+  const body={name:$('#sName').value.trim()||DEF.name,addr:$('#sAddr').value.trim(),tax:$('#sTax').value.trim(),vatMode:$('#sVatMode').value,svc:Math.max(0,+$('#sSvc').value||0),pointPer:Math.max(1,+$('#sPer').value||DEF.pointPer),pointVal:Math.max(0,+$('#sVal').value||0),promptpay:$('#sPromptPay').value.trim(),foot:$('#sFoot').value.trim(),staff:$('#sStaff').value.trim()||DEF.staff,...themeForm(),rcTitle:$('#rTitle').value.trim(),rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm(),rcHead:$('#rHead').value.trim(),rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),voiders:vdDraft.map(v=>({name:v.name.trim(),code:String(v.code||'').trim()})).filter(v=>v.name||v.code),pin:$('#sPin').value.replace(/\D/g,'').slice(0,6)};
   if(body.pin&&body.pin.length<4){$('#setMsg').textContent='PIN ต้องมี 4–6 หลัก';return}
   if(body.voiders.some(v=>v.code.length<4||!v.name)){$('#setMsg').textContent='ผู้มีสิทธิ์ยกเลิกต้องมีชื่อ และรหัส 4–8 หลัก';return}
   if(new Set(body.voiders.map(v=>v.code)).size!==body.voiders.length){$('#setMsg').textContent='รหัสผู้มีสิทธิ์ซ้ำกัน';return}

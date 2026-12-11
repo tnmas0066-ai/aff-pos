@@ -65,6 +65,7 @@ body.admin .tabs button[aria-current=true]{background:#ffffff26}
 .thB{min-height:64px;border-radius:12px;padding:0;overflow:hidden;display:grid;grid-template-rows:26px 1fr;border:2px solid var(--line);text-align:left}
 .thB[aria-pressed=true]{border-color:var(--ink)}.thB i{display:block}.thB span{padding:4px 10px;display:flex;align-items:center;gap:8px;background:var(--panel);font-size:14px}.thB b{width:14px;height:14px;border-radius:50%;flex:none}
 input[type=color]{padding:4px;height:44px}
+input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;background:transparent}
 .rcShow{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.rcShow .chk{font-size:15px;min-height:38px}
 .vdRow{display:grid;grid-template-columns:minmax(0,1fr) 9em auto;gap:8px;margin-bottom:8px}
 .vchips{display:flex;gap:6px;flex-wrap:wrap}.vchips button[aria-pressed=true]{background:var(--red);color:#fff}
@@ -289,27 +290,58 @@ input[type=color]{padding:4px;height:44px}
   <div class="card" data-sec="rc"><h3>ใบเสร็จ</h3>
    <label class="chk"><input type="checkbox" id="rcOn"> เปิดใช้การพิมพ์ใบเสร็จ</label>
    <label class="chk"><input type="checkbox" id="rcAuto"> พิมพ์อัตโนมัติหลังรับเงิน</label>
-   <div class="two" style="margin-top:0"><div><label for="rcPaper">ขนาดกระดาษ</label><select id="rcPaper"><option value="80">80 มม.</option><option value="58">58 มม.</option></select></div>
+   <div class="two" style="margin-top:0"><div><label for="rcPaper">ขนาดกระดาษ</label><select id="rcPaper"><option value="80">80 มม.</option><option value="58">58 มม.</option><option value="custom">กำหนดเอง</option></select></div>
+   <div data-cust="rc"><label for="rcW">กว้าง (มม.)</label><input id="rcW" data-pr="rcW" type="number" min="20" max="120" step="1"></div>
+   <div data-cust="rc"><label for="rcPW">ส่วนที่พิมพ์ได้ (มม.)</label><input id="rcPW" data-pr="rcPW" type="number" min="16" max="112" step="1"></div>
    <div><label for="rcCopies">จำนวนสำเนา</label><select id="rcCopies"><option>1</option><option>2</option><option>3</option></select></div>
    <div><label for="rcFont">ขนาดตัวอักษร</label><select id="rcFont"><option value="s">เล็ก</option><option value="n">ปกติ</option><option value="l">ใหญ่</option></select></div></div>
+   <div class="two" style="margin-top:0">
+    <div><label for="rcType">ชนิดกระดาษ</label><select id="rcType" data-pr="rcType"><option value="thermal">กระดาษความร้อน (Thermal)</option><option value="thermalLabel">กระดาษความร้อนแบบมีกาว</option><option value="plain">กระดาษธรรมดา</option></select></div>
+    <div><label for="rcQ">คุณภาพการพิมพ์</label><select id="rcQ" data-pr="rcQ"><option value="draft">เร็ว (ประหยัด)</option><option value="normal">ปกติ</option><option value="fine">คมชัดสูง</option></select></div>
+    <div><label for="rcDark">ความเข้ม <b id="rcDarkV"></b></label><input id="rcDark" data-pr="rcDark" type="range" min="1" max="5" step="1"></div>
+    <div><label for="rcFeed">เลื่อนกระดาษหลังพิมพ์ (บรรทัด)</label><input id="rcFeed" data-pr="rcFeed" type="number" min="0" max="10" step="1"></div>
+   </div>
+   <label class="chk"><input type="checkbox" id="rcCut" data-pr="rcCut"> ตัดกระดาษอัตโนมัติ (เครื่องที่มีมีดตัด)</label>
+   <p class="mute small">ชนิดกระดาษ คุณภาพ ความเข้ม และการตัดกระดาษ ส่งไปที่เครื่องพิมพ์โดยตรงเมื่อพิมพ์ผ่าน "ค้นหาเครื่องพิมพ์" (Chrome) ถ้าพิมพ์ผ่านหน้าต่างพิมพ์ โปรแกรมจะปรับความเข้มของตัวหนังสือให้ ส่วนค่าอื่นให้ตั้งในหน้าต่างพิมพ์หรือไดรเวอร์</p>
    <div class="row" style="margin-top:12px"><button type="button" id="rcTest">ทดสอบพิมพ์ใบเสร็จ</button></div>
   </div>
   <div class="card" data-sec="k"><h3>ใบสั่งครัว</h3>
    <label class="chk"><input type="checkbox" id="kOn"> เปิดใช้การพิมพ์ใบสั่งครัว</label>
    <label class="chk"><input type="checkbox" id="kAuto"> พิมพ์อัตโนมัติตอนรับเงิน (เฉพาะรายการที่ยังไม่ส่งครัว)</label>
-   <div class="two" style="margin-top:0"><div><label for="kPaper">ขนาดกระดาษ</label><select id="kPaper"><option value="80">80 มม.</option><option value="58">58 มม.</option></select></div>
+   <div class="two" style="margin-top:0"><div><label for="kPaper">ขนาดกระดาษ</label><select id="kPaper"><option value="80">80 มม.</option><option value="58">58 มม.</option><option value="custom">กำหนดเอง</option></select></div>
+   <div data-cust="k"><label for="kW">กว้าง (มม.)</label><input id="kW" data-pr="kW" type="number" min="20" max="120" step="1"></div>
+   <div data-cust="k"><label for="kPW">ส่วนที่พิมพ์ได้ (มม.)</label><input id="kPW" data-pr="kPW" type="number" min="16" max="112" step="1"></div>
    <div><label for="kFont">ขนาดตัวอักษร</label><select id="kFont"><option value="n">ปกติ</option><option value="l">ใหญ่</option><option value="xl">ใหญ่มาก</option></select></div></div>
+   <div class="two" style="margin-top:0">
+    <div><label for="kType">ชนิดกระดาษ</label><select id="kType" data-pr="kType"><option value="thermal">กระดาษความร้อน (Thermal)</option><option value="thermalLabel">กระดาษความร้อนแบบมีกาว</option><option value="plain">กระดาษธรรมดา</option></select></div>
+    <div><label for="kQ">คุณภาพการพิมพ์</label><select id="kQ" data-pr="kQ"><option value="draft">เร็ว (ประหยัด)</option><option value="normal">ปกติ</option><option value="fine">คมชัดสูง</option></select></div>
+    <div><label for="kDark">ความเข้ม <b id="kDarkV"></b></label><input id="kDark" data-pr="kDark" type="range" min="1" max="5" step="1"></div>
+    <div><label for="kFeed">เลื่อนกระดาษหลังพิมพ์ (บรรทัด)</label><input id="kFeed" data-pr="kFeed" type="number" min="0" max="10" step="1"></div>
+   </div>
+   <label class="chk"><input type="checkbox" id="kCut" data-pr="kCut"> ตัดกระดาษอัตโนมัติ (เครื่องที่มีมีดตัด)</label>
+   <p class="mute small">ชนิดกระดาษ คุณภาพ ความเข้ม และการตัดกระดาษ ส่งไปที่เครื่องพิมพ์โดยตรงเมื่อพิมพ์ผ่าน "ค้นหาเครื่องพิมพ์" (Chrome) ถ้าพิมพ์ผ่านหน้าต่างพิมพ์ โปรแกรมจะปรับความเข้มของตัวหนังสือให้ ส่วนค่าอื่นให้ตั้งในหน้าต่างพิมพ์หรือไดรเวอร์</p>
    <div class="row" style="margin-top:12px"><button type="button" id="kTest">ทดสอบพิมพ์ใบสั่งครัว</button></div>
   </div>
   <div class="card" data-sec="st"><h3>สติ๊กเกอร์ติดแก้ว</h3>
    <label class="chk"><input type="checkbox" id="stOn"> เปิดพิมพ์อัตโนมัติได้ (ปุ่ม "สติ๊กเกอร์" ในหน้าขายกดพิมพ์ได้เสมอ · 1 ดวงต่อ 1 แก้ว)</label>
    <div class="two" style="margin-top:0">
     <div><label for="stAuto">พิมพ์อัตโนมัติ</label><select id="stAuto"><option value="off">ไม่พิมพ์อัตโนมัติ</option><option value="kitchen">ตอนกดส่งครัว</option><option value="pay">ตอนรับเงิน</option></select></div>
-    <div><label for="stSize">ขนาดสติ๊กเกอร์</label><select id="stSize"><option value="30x20">30 × 20 มม.</option><option value="40x30">40 × 30 มม.</option><option value="50x30">50 × 30 มม.</option><option value="50x40">50 × 40 มม.</option><option value="60x40">60 × 40 มม.</option></select></div>
+    <div><label for="stSize">ขนาดสติ๊กเกอร์</label><select id="stSize"><option value="30x20">30 × 20 มม.</option><option value="40x30">40 × 30 มม.</option><option value="50x30">50 × 30 มม.</option><option value="50x40">50 × 40 มม.</option><option value="60x40">60 × 40 มม.</option><option value="custom">กำหนดเอง</option></select></div>
     <div><label for="stFont">ขนาดตัวอักษร</label><select id="stFont"><option value="n">ปกติ</option><option value="l">ใหญ่</option></select></div>
    </div>
+   <div class="two" style="margin-top:0">
+    <div data-cust="st"><label for="stW">กว้าง (มม.)</label><input id="stW" data-pr="stW" type="number" min="15" max="110" step="1"></div>
+    <div data-cust="st"><label for="stH">สูง (มม.)</label><input id="stH" data-pr="stH" type="number" min="10" max="200" step="1"></div>
+    <div><label for="stGap">ระยะห่างระหว่างดวง (มม.)</label><input id="stGap" data-pr="stGap" type="number" min="0" max="10" step="0.5"></div>
+    <div><label for="stMedia">ชนิดกระดาษสติ๊กเกอร์</label><select id="stMedia" data-pr="stMedia"><option value="gap">ฉลากมีช่องว่างระหว่างดวง</option><option value="bline">ฉลากมีแถบดำด้านหลัง</option><option value="cont">ม้วนต่อเนื่อง (ไม่มีช่อง)</option></select></div>
+    <div><label for="stMethod">วิธีพิมพ์</label><select id="stMethod" data-pr="stMethod"><option value="direct">ความร้อนโดยตรง (ไม่ใช้ริบบอน)</option><option value="ribbon">ใช้ริบบอน (Thermal Transfer)</option></select></div>
+    <div><label for="stQ">คุณภาพ / ความเร็ว</label><select id="stQ" data-pr="stQ"><option value="draft">เร็ว</option><option value="normal">ปกติ</option><option value="fine">คมชัดสูง (ช้า)</option></select></div>
+    <div><label for="stDark">ความเข้ม <b id="stDarkV"></b></label><input id="stDark" data-pr="stDark" type="range" min="1" max="15" step="1"></div>
+   </div>
+   <label class="chk"><input type="checkbox" id="stFlip" data-pr="stFlip"> หมุนกลับหัว 180°</label>
    <label class="chk"><input type="checkbox" id="stShop"> แสดงชื่อร้านบนสติ๊กเกอร์</label>
    <label>พิมพ์เฉพาะหมวด (ไม่เลือก = ทุกเมนู)</label><div id="stCats" class="row"></div>
+   <p class="mute small">ชนิดกระดาษ คุณภาพ ความเข้ม และการตัดกระดาษ ส่งไปที่เครื่องพิมพ์โดยตรงเมื่อพิมพ์ผ่าน "ค้นหาเครื่องพิมพ์" (Chrome) ถ้าพิมพ์ผ่านหน้าต่างพิมพ์ โปรแกรมจะปรับความเข้มของตัวหนังสือให้ ส่วนค่าอื่นให้ตั้งในหน้าต่างพิมพ์หรือไดรเวอร์</p>
    <div class="row" style="margin-top:12px"><button type="button" id="stTest">ทดสอบพิมพ์สติ๊กเกอร์</button></div>
   </div>
   <div class="card" data-sec="guide"><h3>ตั้งค่า Xprinter ครั้งแรก</h3>
@@ -847,7 +879,7 @@ function showDone(o){
   setTimeout(()=>$('#dnNew').focus(),50);
 }
 function showReceipt(o){
-  openDlg(`<h3>ใบเสร็จ · คิว ${esc(o.no)}${o.void?' <span class="pill void">ยกเลิกแล้ว</span>':''}</h3><div class="preview"><div class="slipBox" style="width:${PR.rcPaper==='58'?'220':'300'}px">${receiptHTML(o)}</div></div><div class="foot">${o.void?'':'<button class="gh" id="rcV" style="margin-right:auto;color:var(--red)">ยกเลิกใบเสร็จ</button>'}<button class="gh" id="rcX">เสร็จ</button><button id="rcK">ใบสั่งครัว</button><button id="rcS">สติ๊กเกอร์</button><button class="pri" id="rcP">พิมพ์ใบเสร็จ</button></div>`);
+  openDlg(`<h3>ใบเสร็จ · คิว ${esc(o.no)}${o.void?' <span class="pill void">ยกเลิกแล้ว</span>':''}</h3><div class="preview"><div class="slipBox" style="width:${Math.round(paperMM('rc').pw*3.9)}px">${receiptHTML(o)}</div></div><div class="foot">${o.void?'':'<button class="gh" id="rcV" style="margin-right:auto;color:var(--red)">ยกเลิกใบเสร็จ</button>'}<button class="gh" id="rcX">เสร็จ</button><button id="rcK">ใบสั่งครัว</button><button id="rcS">สติ๊กเกอร์</button><button class="pri" id="rcP">พิมพ์ใบเสร็จ</button></div>`);
   $('#rcX').onclick=closeDlg;$('#rcP').onclick=()=>printSlip(receiptHTML(o),'receipt-'+o.no,'rc');
   if($('#rcV'))$('#rcV').onclick=()=>voidFlow(o);
   $('#rcS').onclick=()=>printStickers(o,o.items,true);
@@ -894,19 +926,22 @@ async function doVoid(o,by,why){
     Object.assign(o,mark);renderBills();return true}catch(err){fail(err);return false}}
 
 /* ---------- printer settings (per device) ---------- */
-const PRDEF={name:'',method:'auto',rcOn:true,rcAuto:false,rcPaper:'80',rcCopies:1,rcFont:'n',kOn:true,kAuto:false,kPaper:'80',kFont:'l',devs:[],route:{},hint:{},stOn:true,stAuto:'off',stSize:'30x20',stFont:'n',stShop:true,stCats:[]};
+const PRDEF={name:'',method:'auto',rcOn:true,rcAuto:false,rcPaper:'80',rcCopies:1,rcFont:'n',kOn:true,kAuto:false,kPaper:'80',kFont:'l',rcW:80,rcPW:72,rcType:'thermal',rcQ:'normal',rcDark:3,rcFeed:4,rcCut:true,kW:80,kPW:72,kType:'thermal',kQ:'normal',kDark:4,kFeed:4,kCut:true,stW:30,stH:20,stGap:2,stMedia:'gap',stMethod:'direct',stQ:'normal',stDark:8,stFlip:false,devs:[],route:{},hint:{},stOn:true,stAuto:'off',stSize:'30x20',stFont:'n',stShop:true,stCats:[]};
 let PR={...PRDEF,...lsGet('pos.printer',{})},prLoaded=false;if(PR.method==='print'&&!PR.methodSet)PR.method='auto';
 const migSt=p=>{if(!p.stSizeSet&&p.stSize==='40x30')p.stSize='30x20';return p};PR=migSt(PR);
-function fillPr(){if($('#prForm').contains(document.activeElement))return;$('#prName').value=PR.name;$$('[name=prMethod]').forEach(r=>r.checked=r.value===PR.method);
-  for(const k of['rcOn','rcAuto','kOn','kAuto','stOn','stShop'])$('#'+k).checked=!!PR[k];for(const k of['rcPaper','rcCopies','rcFont','kPaper','kFont','stAuto','stSize','stFont'])$('#'+k).value=String(PR[k]);renderStCats()}
+function fillPr(){if($('#prForm').contains(document.activeElement))return;$$('[data-pr]').forEach(el=>{const v=PR[el.dataset.pr];if(el.type==='checkbox')el.checked=!!v;else el.value=String(v??'')});$('#prName').value=PR.name;$$('[name=prMethod]').forEach(r=>r.checked=r.value===PR.method);
+  for(const k of['rcOn','rcAuto','kOn','kAuto','stOn','stShop'])$('#'+k).checked=!!PR[k];for(const k of['rcPaper','rcCopies','rcFont','kPaper','kFont','stAuto','stSize','stFont'])$('#'+k).value=String(PR[k]);renderStCats();custVis()}
 function renderStCats(){const cs=[...new Set(S.products.map(p=>p.cat||'อื่น ๆ'))].sort((a,b)=>a.localeCompare(b,'th'));const sel=PR.stCats||[];$('#stCats').innerHTML=cs.length?cs.map(c=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" name="stCat" value="${esc(c)}" ${sel.includes(c)?'checked':''}> ${esc(c)}</label>`).join(''):'<span class="mute small">ยังไม่มีหมวดเมนู</span>'}
 fillPr();
 function watchPrinter(){db.doc('devices/'+device).onSnapshot(s=>{if(s.exists){PR=migSt({...PRDEF,...s.data()});lsSet('pos.printer',PR);fillPr();renderDevs()}prLoaded=!s.metadata.fromCache||prLoaded},()=>{})}
 let prT;
 $('#prForm').addEventListener('change',()=>{
-  PR={...PR,name:$('#prName').value.trim(),method:($$('[name=prMethod]').find(r=>r.checked)||{}).value||'auto',methodSet:true,rcOn:$('#rcOn').checked,rcAuto:$('#rcAuto').checked,rcPaper:$('#rcPaper').value,rcCopies:+$('#rcCopies').value||1,rcFont:$('#rcFont').value,kOn:$('#kOn').checked,kAuto:$('#kAuto').checked,kPaper:$('#kPaper').value,kFont:$('#kFont').value,stOn:$('#stOn').checked,stAuto:$('#stAuto').value,stSize:$('#stSize').value,stSizeSet:PR.stSizeSet||$('#stSize').value!==PR.stSize,stFont:$('#stFont').value,stShop:$('#stShop').checked,stCats:$$('[name=stCat]').filter(x=>x.checked).map(x=>x.value)};
+  PR={...PR,name:$('#prName').value.trim(),method:($$('[name=prMethod]').find(r=>r.checked)||{}).value||'auto',methodSet:true,rcOn:$('#rcOn').checked,rcAuto:$('#rcAuto').checked,rcPaper:$('#rcPaper').value,rcCopies:+$('#rcCopies').value||1,rcFont:$('#rcFont').value,kOn:$('#kOn').checked,kAuto:$('#kAuto').checked,kPaper:$('#kPaper').value,kFont:$('#kFont').value,stOn:$('#stOn').checked,stAuto:$('#stAuto').value,stSize:$('#stSize').value,stSizeSet:PR.stSizeSet||$('#stSize').value!==PR.stSize,stFont:$('#stFont').value,stShop:$('#stShop').checked,stCats:$$('[name=stCat]').filter(x=>x.checked).map(x=>x.value),...Object.fromEntries($$('[data-pr]').map(el=>[el.dataset.pr,el.type==='checkbox'?el.checked:(el.type==='number'||el.type==='range')?+el.value:el.value]))};custVis();
   lsSet('pos.printer',PR);clearTimeout(prT);prT=setTimeout(()=>{if(db)queue(()=>db.doc('devices/'+device).set({...PR,updated:Date.now()})).then(()=>$('#prMsg').textContent='บันทึกแล้ว '+hm(Date.now()))},400)});
 $('#prForm').addEventListener('submit',e=>e.preventDefault());
+$('#prForm').addEventListener('input',e=>{if(e.target.type==='range'){darkLbl();$('#prForm').dispatchEvent(new Event('change'))}});
+function darkLbl(){for(const k of['rc','k'])$('#'+k+'DarkV').textContent=['','อ่อนมาก','อ่อน','ปกติ','เข้ม','เข้มมาก'][+$('#'+k+'Dark').value]||'';$('#stDarkV').textContent=$('#stDark').value+' / 15'}
+function custVis(){for(const k of['rc','k'])$$(`[data-cust="${k}"]`).forEach(e=>e.hidden=$('#'+k+'Paper').value!=='custom');$$('[data-cust="st"]').forEach(e=>e.hidden=$('#stSize').value!=='custom');darkLbl()}
 $('#prName').addEventListener('input',()=>$('#prForm').dispatchEvent(new Event('change')));
 $('#rcTest').onclick=()=>printSlip(receiptHTML({no:'ทดสอบ',type:'dine',table:'',staff:'',time:Date.now(),items:[{name:'ลาเต้เย็น',price:60,qty:2,note:'หวานน้อย'},{name:'ครัวซองต์',price:45,qty:1}],sub:165,disc:0,redeem:0,redeemPts:0,svc:0,vat:0,total:165,pay:{method:'cash',received:200,change:35},member:null,earned:0}),'test-receipt','rc',true);
 $('#stTest').onclick=()=>printStickers({no:12,type:'take',table:'',time:Date.now()},[{name:'ลาเต้เย็น',qty:2,note:'หวานน้อย, แยกน้ำแข็ง'},{name:'ชาเขียวนมเย็น',qty:1}],true);
@@ -918,7 +953,11 @@ const standalone=!(window.claude&&window.claude.use);
 async function saveFile(o){if(dl)return dl.save(o);if(!standalone)throw new Error('no downloads');const a=document.createElement('a');a.href=URL.createObjectURL(o.data);a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 const canSave=()=>!!dl||standalone;
 const FS={s:12,n:13,l:15,xl:18};
-function slipCSS(paper,fs){const w=paper==='58'?'48mm':'72mm';return`@page{size:${paper==='58'?'58mm':'80mm'} auto;margin:0}.slipBox{--fs:${fs}px;width:${w}}`}
+function paperMM(k){const p=PR[k+'Paper'];if(p==='58')return{w:58,pw:48};if(p==='custom'){const w=Math.max(20,Math.min(120,+PR[k+'W']||80));return{w,pw:Math.max(16,Math.min(w,+PR[k+'PW']||w-8))}}return{w:80,pw:72}}
+function stickerMM(){if(PR.stSize==='custom')return[Math.max(15,Math.min(110,+PR.stW||30)),Math.max(10,Math.min(200,+PR.stH||20))];return String(PR.stSize||'30x20').split('x').map(Number)}
+const DARKCSS=d=>({1:'color:#555',2:'color:#333',3:'',4:'-webkit-text-stroke:.25px #000',5:'-webkit-text-stroke:.5px #000;font-weight:600'})[d]||'';
+const THR={1:105,2:128,3:150,4:178,5:205};
+function slipCSS(k,fs){const{w,pw}=paperMM(k);return`@page{size:${w}mm auto;margin:0}.slipBox{--fs:${fs}px;width:${pw}mm;margin:0 auto;${DARKCSS(+PR[k+'Dark']||3)};-webkit-print-color-adjust:exact;print-color-adjust:exact}`}
 async function printPages(name,css,body,kind){
   if(kind&&await directPrint(kind,css,body))return;
   const hn=kind&&(PR.hint||{})[kind];if(hn&&!(PR.route||{})[kind]){toast(`เลือกเครื่องพิมพ์: ${hn}`);await new Promise(r=>setTimeout(r,700))}
@@ -965,19 +1004,19 @@ async function sendUSB(d,bytes){const ep=await usbEP(d);for(let i=0;i<bytes.leng
 async function sendBT(ch,bytes){for(let i=0;i<bytes.length;i+=180){const p=bytes.slice(i,i+180);if(ch.properties.writeWithoutResponse)await ch.writeValueWithoutResponse(p);else await ch.writeValue(p)}}
 let h2cP=null;
 const loadH2C=()=>h2cP||(h2cP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=()=>{h2cP=null;rej(new Error('โหลดตัวแปลงภาพไม่ได้'))};document.head.appendChild(sc)}));
-function mono(c,dots,maxH){const w=Math.min(dots,c.width),h=Math.min(c.height,maxH||1e5),bw=Math.ceil(dots/8),g=c.getContext('2d').getImageData(0,0,w,h).data,bits=new Uint8Array(bw*h);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(g[i+3]>100&&g[i]*.3+g[i+1]*.59+g[i+2]*.11<150)bits[y*bw+(x>>3)]|=0x80>>(x&7)}return{bw,h,bits}}
-async function toBitmaps(css,body,sel,dots,maxH){const h2c=await loadH2C();const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;background:#fff;color:#000';box.innerHTML=`<style>${css}</style>${body}`;document.body.appendChild(box);
-  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const out=[];for(const el of box.querySelectorAll(sel)){const c=await h2c(el,{scale:dots/el.offsetWidth,backgroundColor:'#ffffff',logging:false});out.push(mono(c,dots,maxH))}return out}finally{box.remove()}}
+function mono(c,dots,maxH,thr=150){const w=Math.min(dots,c.width),h=Math.min(c.height,maxH||1e5),bw=Math.ceil(dots/8),g=c.getContext('2d').getImageData(0,0,w,h).data,bits=new Uint8Array(bw*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(g[i+3]>100&&g[i]*.3+g[i+1]*.59+g[i+2]*.11<thr)bits[y*bw+(x>>3)]|=0x80>>(x&7)}return{bw,h,bits}}
+async function toBitmaps(css,body,sel,dots,maxH,thr=150,q='normal'){const h2c=await loadH2C();const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;background:#fff;color:#000';box.innerHTML=`<style>${css}</style>${body}`;document.body.appendChild(box);
+  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const out=[];for(const el of box.querySelectorAll(sel)){const ss=q==='fine'?2:1;let c=await h2c(el,{scale:dots/el.offsetWidth*ss,backgroundColor:'#ffffff',logging:false});if(ss>1){const d=document.createElement('canvas');d.width=Math.round(c.width/ss);d.height=Math.round(c.height/ss);const g=d.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,d.width,d.height);c=d}out.push(mono(c,dots,maxH,thr))}return out}finally{box.remove()}}
 function joinBytes(parts){const arr=parts.map(p=>p instanceof Uint8Array?p:Uint8Array.from(p));const out=new Uint8Array(arr.reduce((s,a)=>s+a.length,0));let o=0;for(const a of arr){out.set(a,o);o+=a.length}return out}
-function escpos(imgs,cut){const P=[[0x1b,0x40]];for(const im of imgs){for(let y=0;y<im.h;y+=255){const hh=Math.min(255,im.h-y);P.push([0x1d,0x76,0x30,0,im.bw&255,im.bw>>8,hh&255,hh>>8],im.bits.subarray(y*im.bw,(y+hh)*im.bw))}P.push([0x1b,0x64,4]);if(cut)P.push([0x1d,0x56,66,0])}return joinBytes(P)}
-function tspl(imgs,w,h){const en=new TextEncoder(),P=[];for(const im of imgs)P.push(en.encode(`SIZE ${w} mm,${h} mm\r\nGAP 2 mm,0 mm\r\nDIRECTION 1\r\nCLS\r\nBITMAP 0,0,${im.bw},${im.h},0,`),im.bits.map(b=>~b&255),en.encode(`\r\nPRINT 1,1\r\n`));return joinBytes(P)}
+function escpos(imgs,cut,feed=4){const P=[[0x1b,0x40]];for(const im of imgs){for(let y=0;y<im.h;y+=255){const hh=Math.min(255,im.h-y);P.push([0x1d,0x76,0x30,0,im.bw&255,im.bw>>8,hh&255,hh>>8],im.bits.subarray(y*im.bw,(y+hh)*im.bw))}P.push([0x1b,0x64,Math.max(0,Math.min(10,feed|0))]);if(cut)P.push([0x1d,0x56,66,0])}return joinBytes(P)}
+function tspl(imgs,w,h){const en=new TextEncoder(),P=[],gap=Math.max(0,Math.min(10,+PR.stGap||0)),med=PR.stMedia==='bline'?`BLINE ${gap||2} mm,0 mm`:PR.stMedia==='cont'?'GAP 0 mm,0 mm':`GAP ${gap} mm,0 mm`,spd={draft:6,normal:4,fine:2}[PR.stQ]||4,den=Math.max(0,Math.min(15,+PR.stDark||8));P.push(en.encode(`SIZE ${w} mm,${h} mm\r\n${med}\r\nSPEED ${spd}\r\nDENSITY ${den}\r\nSET RIBBON ${PR.stMethod==='ribbon'?'ON':'OFF'}\r\nDIRECTION ${PR.stFlip?0:1}\r\n`));for(const im of imgs)P.push(en.encode(`CLS\r\nBITMAP 0,0,${im.bw},${im.h},0,`),im.bits.map(b=>~b&255),en.encode(`\r\nPRINT 1,1\r\n`));return joinBytes(P)}
 async function directPrint(kind,css,body){
   const key=(PR.route||{})[kind];if(!key)return false;const meta=(PR.devs||[]).find(d=>d.key===key),h=DIR[key];if(!meta)return false;
   if(!h||!(h.usb||h.bt)){toast(`${meta.name} ยังไม่เชื่อมต่อ ใช้หน้าต่างพิมพ์แทน (กดเชื่อมต่อที่เมนูเครื่องพิมพ์)`);return false}
-  try{toast('กำลังพิมพ์…');const[w,hh]=String(PR.stSize||'40x30').split('x').map(Number);
-    const imgs=kind==='st'?await toBitmaps(css,body,'.stk',w*8,hh*8):await toBitmaps(css,body,'.slipBox',PR[kind+'Paper']==='58'?384:576);
-    const bytes=meta.lang==='tspl'?tspl(imgs,w,hh):escpos(imgs,kind!=='st');
+  try{toast('กำลังพิมพ์…');const[w,hh]=stickerMM();
+    const imgs=kind==='st'?await toBitmaps(css.replace(/;transform:rotate\(180deg\)/g,''),body,'.stk',w*8,hh*8,[0,95,105,115,125,135,142,148,150,158,166,175,185,195,205,215][+PR.stDark||8]||150,PR.stQ):await toBitmaps(css,body,'.slipBox',paperMM(kind).pw*8,undefined,THR[+PR[kind+'Dark']||3],PR[kind+'Q']);
+    const bytes=meta.lang==='tspl'?tspl(imgs,w,hh):escpos(imgs,kind==='st'?false:PR[kind+'Cut']!==false,kind==='st'?2:+(PR[kind+'Feed']??4));
     if(h.usb)await sendUSB(h.usb,bytes);else await sendBT(h.bt,bytes);toast('พิมพ์แล้ว');return true}
   catch(e){devErr(e);return false}}
 function renderRoutes(){
@@ -1018,8 +1057,8 @@ function stickerItems(items){const sel=PR.stCats||[];return items.filter(i=>!sel
 async function printStickers(o,items,force){
   if(!PR.stOn&&!force){toast('ปิดการพิมพ์สติ๊กเกอร์ไว้ (ดูที่เมนูเครื่องพิมพ์)');return}
   const list=stickerItems(items).flatMap(i=>Array.from({length:i.qty},()=>i));if(!list.length){if(force)toast('ไม่มีเมนูในหมวดที่เลือกพิมพ์สติ๊กเกอร์');return}
-  const [w,h]=String(PR.stSize||'30x20').split('x').map(Number),small=w<40,fs=(PR.stFont==='l'?12:10)*(w>=50?1.1:small?0.82:1),pad=small?'0.8mm 1.2mm':'1.5mm 2mm',ncl=small?1:2;
-  const css=`@page{size:${w}mm ${h}mm;margin:0}.stk{width:${w}mm;height:${h}mm;box-sizing:border-box;padding:${pad};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;font:${fs}px/1.15 "IBM Plex Sans Thai",sans-serif;color:#000;background:#fff;break-after:page;page-break-after:always}.stk:last-child{break-after:auto;page-break-after:auto}.stk .t,.stk .b{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.stk .no{font-weight:700;font-size:${fs*1.15}px}.stk .n{font:700 ${fs*1.45}px/1.1 Prompt,sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.stk .nt{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:${ncl};-webkit-box-orient:vertical}.stk .b{font-size:${fs*.85}px;border-top:1px solid #000;padding-top:.6mm}`;
+  const [w,h]=stickerMM(),small=w<40,fs=(PR.stFont==='l'?12:10)*(w>=50?1.1:small?0.82:1),pad=small?'0.8mm 1.2mm':'1.5mm 2mm',ncl=small?1:2;
+  const css=`@page{size:${w}mm ${h}mm;margin:0}.stk{width:${w}mm;height:${h}mm;box-sizing:border-box;padding:${pad};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;font:${fs}px/1.15 "IBM Plex Sans Thai",sans-serif;color:#000;background:#fff;break-after:page;page-break-after:always;${DARKCSS(Math.round((+PR.stDark||8)/3))}${PR.stFlip?';transform:rotate(180deg)':''}}.stk:last-child{break-after:auto;page-break-after:auto}.stk .t,.stk .b{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.stk .no{font-weight:700;font-size:${fs*1.15}px}.stk .n{font:700 ${fs*1.45}px/1.1 Prompt,sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.stk .nt{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:${ncl};-webkit-box-orient:vertical}.stk .b{font-size:${fs*.85}px;border-top:1px solid #000;padding-top:.6mm}`;
   const body=list.map((i,k)=>`<div class="stk"><div class="t"><span class="no">คิว ${esc(o.no||'-')}</span><span>${k+1}/${list.length}</span></div><div><div class="n">${esc(i.name)}</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}</div><div class="b"><span>${PR.stShop&&!small?esc(S.settings.name)+' · ':''}${esc(o.table||TYPES[o.type]||'')}</span><span>${hm(o.time||Date.now())}</span></div></div>`).join('');
   await printPages('sticker-'+(o.no||''),css,body,'st');
 }
@@ -1027,7 +1066,7 @@ async function printSlip(html,name,kind='rc',force){
   if(!PR[kind+'On']&&!force){toast(kind==='k'?'ปิดการพิมพ์ใบสั่งครัวไว้ (ดูที่เมนูเครื่องพิมพ์)':'ปิดการพิมพ์ใบเสร็จไว้ (ดูที่เมนูเครื่องพิมพ์)');return}
   const paper=PR[kind+'Paper'],fs=FS[PR[kind+'Font']]||13,n=kind==='rc'?Math.max(1,Math.min(3,+PR.rcCopies||1)):1;
   const body=Array.from({length:n},()=>`<div class="slipBox">${html}</div>`).join('<div style="break-after:page"></div>');
-  const css=`.slipBox{font:var(--fs)/1.35 "IBM Plex Sans Thai",sans-serif;padding:8px;color:#000;background:#fff}.slipBox h4{font:700 calc(var(--fs) * 1.3) Prompt;text-align:center;margin:0}.slipBox .c{text-align:center}.slipBox hr{border:0;border-top:1px dashed #000;margin:6px 0}.slipBox table{width:100%;border-collapse:collapse}.slipBox td{padding:1px 0;font-size:var(--fs);border:0}.slipBox .k{font-size:calc(var(--fs) * 1.4);font-weight:700}${slipCSS(paper,fs)}`;
+  const css=`.slipBox{font:var(--fs)/1.35 "IBM Plex Sans Thai",sans-serif;padding:8px;color:#000;background:#fff}.slipBox h4{font:700 calc(var(--fs) * 1.3) Prompt;text-align:center;margin:0}.slipBox .c{text-align:center}.slipBox hr{border:0;border-top:1px dashed #000;margin:6px 0}.slipBox table{width:100%;border-collapse:collapse}.slipBox td{padding:1px 0;font-size:var(--fs);border:0}.slipBox .k{font-size:calc(var(--fs) * 1.4);font-weight:700}${slipCSS(kind,fs)}`;
   await printPages(name,css,body,kind);
 }
 
@@ -1230,9 +1269,9 @@ const rname=r=>{const k=(PR.route||{})[r],d=(PR.devs||[]).find(x=>x.key===k);ret
 makeHub('printer',[
   {key:'routes',title:'กำหนดเครื่องพิมพ์',icon:'route',sub:()=>`ใบเสร็จ: ${rname('rc')} · ครัว: ${rname('k')} · สติ๊กเกอร์: ${rname('st')}`},
   {key:'finder',title:'ค้นหาเครื่องพิมพ์',icon:'search',sub:()=>`${(PR.devs||[]).length} เครื่องที่บันทึกไว้ · USB / บลูทูธ`},
-  {key:'rc',title:'ใบเสร็จ',icon:'receipt',sub:()=>`${PR.rcOn?'เปิด':'ปิด'} · ${PR.rcPaper} มม. · ${PR.rcCopies} สำเนา${PR.rcAuto?' · พิมพ์อัตโนมัติ':''}`},
-  {key:'k',title:'ใบสั่งครัว',icon:'kitchen',sub:()=>`${PR.kOn?'เปิด':'ปิด'} · ${PR.kPaper} มม.${PR.kAuto?' · พิมพ์อัตโนมัติ':''}`},
-  {key:'st',title:'สติ๊กเกอร์ติดแก้ว',icon:'label',sub:()=>`${String(PR.stSize).replace('x',' × ')} มม. · ${{off:'กดพิมพ์เอง',kitchen:'อัตโนมัติตอนส่งครัว',pay:'อัตโนมัติตอนรับเงิน'}[PR.stAuto]||''}`},
+  {key:'rc',title:'ใบเสร็จ',icon:'receipt',sub:()=>`${PR.rcOn?'เปิด':'ปิด'} · ${paperMM('rc').w} มม. · เข้ม ${PR.rcDark}/5 · ${PR.rcCopies} สำเนา${PR.rcAuto?' · พิมพ์อัตโนมัติ':''}`},
+  {key:'k',title:'ใบสั่งครัว',icon:'kitchen',sub:()=>`${PR.kOn?'เปิด':'ปิด'} · ${paperMM('k').w} มม. · เข้ม ${PR.kDark}/5${PR.kAuto?' · พิมพ์อัตโนมัติ':''}`},
+  {key:'st',title:'สติ๊กเกอร์ติดแก้ว',icon:'label',sub:()=>`${stickerMM().join(' × ')} มม. · เข้ม ${PR.stDark}/15 · ${{off:'กดพิมพ์เอง',kitchen:'อัตโนมัติตอนส่งครัว',pay:'อัตโนมัติตอนรับเงิน'}[PR.stAuto]||''}`},
   {key:'thisdev',title:'เครื่องนี้',icon:'device',sub:()=>`${PR.name||'ยังไม่ตั้งชื่อ'} · ${PR.method==='auto'?'อัตโนมัติ':PR.method==='file'?'บันทึกเป็นไฟล์':'หน้าต่างพิมพ์'}`},
   {key:'guide',title:'คู่มือตั้งค่า Xprinter',icon:'book',sub:()=>'ขั้นตอนต่อเครื่องพิมพ์ครั้งแรก'},
 ]);

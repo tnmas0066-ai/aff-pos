@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-12c">
+<meta name="build" content="2026-12-12d">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -169,12 +169,17 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 .cmRow{display:grid;grid-template-columns:minmax(0,1fr) auto 44px 44px auto;gap:6px;align-items:center;margin-bottom:6px}.cmRow button{padding:0 10px}.cmRow.del input{text-decoration:line-through;opacity:.5}
 .search{padding:4px max(2vw,10px) 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile,140px),1fr));gap:10px;padding:4px max(2vw,10px) 90px;overflow-y:auto;align-content:start;flex:1}
-.tile{min-height:104px;border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c,#999);transition:transform .08s}
+.tile{position:relative;min-height:108px;border-radius:16px;padding:12px 12px 10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:var(--panel);background:linear-gradient(160deg,color-mix(in srgb,var(--c,#999) 16%,var(--panel)) 0%,var(--panel) 62%);border:1px solid var(--line);border-left:6px solid var(--c,#999);box-shadow:0 1px 0 #ffffff0d inset,0 2px 6px #0000001f;transition:transform .08s,box-shadow .15s}
+.tile:hover{box-shadow:0 1px 0 #ffffff0d inset,0 6px 16px #0000002e}
+.tile .ft{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tile .p{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--c,#999);color:#fff;font-size:14px;text-shadow:0 1px 1px #0004}
+.tile .op{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid var(--c,#999);color:var(--ink);opacity:.85}
 .tile:active{transform:scale(.97)}
-.tile .n{font-weight:600;line-height:1.25}
-.tile .im{display:block;width:calc(100% + 24px);margin:-12px -12px 8px;aspect-ratio:4/3;object-fit:cover;border-radius:8px 8px 0 0;background:var(--soft)}
+.tile .n{font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.grid{grid-auto-rows:minmax(min-content,auto)}.tile>*{flex:none}
+.tile .im{display:block;width:calc(100% + 18px);margin:-12px -12px 0 -6px;aspect-ratio:4/3;object-fit:cover;border-radius:8px 8px 0 0;background:var(--soft)}
 .thumb{width:44px;height:33px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:8px}
-.imgPick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.imgPick img{width:120px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.tile .p{font-family:var(--fh);font-weight:600}
+.imgPick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.imgPick img{width:120px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.tile .p{font-family:var(--fh);font-weight:700}
 .tile.off{opacity:.4}
 .grid.editing .tile:not(.addT){border-style:dashed;border-color:var(--acc);border-top-style:solid}
 #btnEditMenu[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
@@ -187,6 +192,8 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 .seg button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 3px #0002}
 .lines{flex:1;overflow-y:auto;padding:4px 14px}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.opG{margin:10px 0 4px}.opG h4{margin:0 0 6px;font-size:15px}.opG h4 small{font-weight:500;color:var(--mute)}.opC{display:flex;flex-wrap:wrap;gap:8px}.opC button{min-height:50px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px var(--fb)}.opC button[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}.opC button i{font-style:normal;font-weight:500;opacity:.8;margin-left:6px}.opTot{font-family:var(--fh);font-size:20px;font-weight:700}
+.ogRow{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.ogRow textarea{width:100%;font:inherit;font-size:14px}
 .line .nm{font-weight:500}.line .nt{font-size:13px;color:var(--mute);grid-column:1/-1}
 .qty{display:flex;align-items:center;gap:4px;grid-column:1/-1}
 .qty button{min-height:36px;width:40px;padding:0;font-size:18px}
@@ -304,7 +311,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 </div></main>
 
 <main class="view" id="v-menu"><div class="wrap">
- <div class="row"><h2>จัดการเมนู</h2><span class="sp"></span><button class="gh" id="btnImport">นำเข้าจากไฟล์ / POS เก่า</button><button class="pri" id="btnAddProd">+ เพิ่มเมนู</button></div>
+ <div class="row"><h2>จัดการเมนู</h2><span class="sp"></span><button class="gh" id="btnOpts">ตัวเลือกเสริม (เมล็ด/เกรด)</button><button class="gh" id="btnImport">นำเข้าจากไฟล์ / POS เก่า</button><button class="pri" id="btnAddProd">+ เพิ่มเมนู</button></div>
  <p class="mute small">ปิด "มีขาย" เพื่อซ่อนเมนูที่หมดชั่วคราวจากหน้าขาย</p>
  <div class="card scroll"><table class="stack"><thead><tr><th>เมนู</th><th>หมวด</th><th class="r">ราคา</th><th>มีขาย</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
 </div></main>
@@ -706,6 +713,7 @@ function subscribe(){
   db.collection('kds').onSnapshot(s=>{S.kds=s.docs.map(d=>({id:d.id,...d.data()}));renderKDS()},fail);
   db.collection('tables').onSnapshot(s=>{S.tables=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded.t=1;renderTables()},fail);
   db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};if(S.settings.name==='แอฟร้าน')S.settings.name='POS';S.loaded.s=1;applySettings();publishMenu();try{if(!$('#v-settings').contains(document.activeElement))zFill()}catch(e){}},fail);
+  db.doc('config/options').onSnapshot(s=>{S.optG=((s.exists?s.data():{}).groups)||[];try{renderGrid()}catch(e){}},()=>{});
   subDay();watchPrinter();setTimeout(qtWatch);
 }
 let dayUnsub=null,subbedDay='';
@@ -864,21 +872,52 @@ function catManage(){
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();renderGrid()});
 function renderGrid(){
   const list=S.products.filter(p=>(cat==='ทั้งหมด'||(p.cat||'อื่น ๆ')===cat)&&(!q||String(p.name).toLowerCase().includes(q))).sort((a,b)=>catIdx(a)-catIdx(b)||String(a.name).localeCompare(String(b.name),'th'));
-  const addTile='<button class="tile addT" id="addTile"><span class="n">+ เพิ่มเมนู</span><span class="p small mute">เมนูใหม่</span></button>';
-  $('#grid').innerHTML=list.length?list.map(p=>`<button class="tile ${p.on===false?'off':''}" data-id="${esc(p.id)}" style="--c:${COLORS.includes(p.color)?p.color:'#999'}" ${p.on===false&&!mEdit?'disabled':''}>${okImg(p.img)?`<img class="im" src="${p.img}" alt="">`:''}<span class="n">${esc(p.name)}</span><span class="p num">฿${money(p.price)}${p.on===false?' · หมด':''}</span></button>`).join('')+addTile:`<div class="empty" style="grid-column:1/-1">${!S.products.length?'ยังไม่มีเมนู':cat!=='ทั้งหมด'&&!q?'หมวดนี้ยังไม่มีเมนู':'ไม่พบเมนู'}</div>`+addTile;
+  const addTile='<button class="tile addT" id="addTile" style="--c:#8a7f76"><span class="n">+ เพิ่มเมนู</span><span class="small mute">เมนูใหม่</span></button>';
+  $('#grid').innerHTML=list.length?list.map(p=>`<button class="tile ${p.on===false?'off':''}" data-id="${esc(p.id)}" style="--c:${COLORS.includes(p.color)?p.color:'#999'}" ${p.on===false&&!mEdit?'disabled':''}>${okImg(p.img)?`<img class="im" src="${p.img}" alt="">`:''}<span class="n">${esc(p.name)}</span><span class="ft"><span class="p num">฿${money(p.price)}${p.on===false?' · หมด':''}</span>${optFor(p).length?'<span class="op">+ ตัวเลือก</span>':''}</span></button>`).join('')+addTile:`<div class="empty" style="grid-column:1/-1">${!S.products.length?'ยังไม่มีเมนู':cat!=='ทั้งหมด'&&!q?'หมวดนี้ยังไม่มีเมนู':'ไม่พบเมนู'}</div>`+addTile;
 }
 let mEdit=false,lpT=null,lpFired=false;
 $('#btnEditMenu').onclick=()=>{mEdit=!mEdit;$('#btnEditMenu').setAttribute('aria-pressed',mEdit);$('#btnEditMenu').textContent=mEdit?'เสร็จ':'แก้ไขเมนู';$('#editBar').hidden=!mEdit;$('#grid').classList.toggle('editing',mEdit);renderGrid()};
 $('#grid').addEventListener('pointerdown',e=>{const b=e.target.closest('.tile:not(.addT)');lpFired=false;clearTimeout(lpT);if(!b)return;lpT=setTimeout(()=>{if(ov.classList.contains('on'))return;lpFired=true;const p=S.products.find(x=>x.id===b.dataset.id);if(p)prodForm(p)},600)});
 ['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>$('#grid').addEventListener(ev,e=>{if(ev!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>6)clearTimeout(lpT)}));
 $('#grid').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
-$('#grid').addEventListener('click',e=>{clearTimeout(lpT);const b=e.target.closest('.tile');if(!b)return;if(lpFired){lpFired=false;return}if(b.id==='addTile'){prodForm(null,{cat:cat==='ทั้งหมด'?'':cat,name:q,thenAdd:!mEdit});return}const p=S.products.find(x=>x.id===b.dataset.id);if(p&&mEdit){prodForm(p);return}if(p)addItem(p)});
+$('#grid').addEventListener('click',e=>{clearTimeout(lpT);const b=e.target.closest('.tile');if(!b)return;if(lpFired){lpFired=false;return}if(b.id==='addTile'){prodForm(null,{cat:cat==='ทั้งหมด'?'':cat,name:q,thenAdd:!mEdit});return}const p=S.products.find(x=>x.id===b.dataset.id);if(p&&mEdit){prodForm(p);return}if(p){if(optFor(p).length)optPick(p);else addItem(p)}});
 
 /* ---------- cart ---------- */
 const blank=()=>({openId:null,no:null,type:'dine',table:'',items:[],member:null,disc:{type:'amt',val:0},redeemPts:0});
 let cart=lsGet('pos.cart',null)||blank();
 const saveCart=()=>lsSet('pos.cart',cart);
-function addItem(p){const ex=cart.items.find(i=>i.pid===p.id&&!i.note&&(i.sent||0)===0);if(ex)ex.qty++;else cart.items.push({k:uid(),pid:p.id,name:p.name,price:+p.price,qty:1,note:'',sent:0});renderCart()}
+function addItem(p,sel){sel=sel||[];const sig=sel.map(o=>o.g+':'+o.n).join('|'),add=sel.reduce((a,o)=>a+(+o.p||0),0),nm=sel.length?p.name+' ('+sel.map(o=>o.n+(o.p?(o.p>0?' +':' ')+opN(o.p):'')).join(', ')+')':p.name;
+  const ex=cart.items.find(i=>i.pid===p.id&&(i.osig||'')===sig&&!i.note&&(i.sent||0)===0);if(ex)ex.qty++;else cart.items.push({k:uid(),pid:p.id,name:nm,price:r2(+p.price+add),qty:1,note:'',sent:0,...(sel.length?{osig:sig,opts:sel}:{})});renderCart()}
+/* ---------- ตัวเลือกเสริม (เมล็ด / เกรด / ท็อปปิ้ง) ---------- */
+const opN=v=>(+v%1?money(v):String(+v));
+function optFor(p){return(S.optG||[]).filter(g=>g&&(g.choices||[]).length&&((g.cats||[]).includes(p.cat||'อื่น ๆ')||(g.pids||[]).includes(p.id))&&!(g.skip||[]).includes(p.id))}
+function optPick(p){const gs=optFor(p),sel={};gs.forEach(g=>{sel[g.id]=g.multi?[]:(g.req?[0]:[])});
+  const tot=()=>r2(+p.price+gs.reduce((a,g)=>a+sel[g.id].reduce((b,ix)=>b+(+g.choices[ix].p||0),0),0));
+  const draw=()=>{$('#opBody').innerHTML=gs.map(g=>`<div class="opG"><h4>${esc(g.name)} <small>${g.multi?'เลือกได้หลายอย่าง':g.req?'เลือก 1 อย่าง':'ไม่เลือกก็ได้'}</small></h4><div class="opC">${g.choices.map((c,ix)=>`<button type="button" data-g="${esc(g.id)}" data-ix="${ix}" aria-pressed="${sel[g.id].includes(ix)}">${esc(c.n)}${+c.p?`<i>${c.p>0?'+':''}${opN(c.p)}</i>`:''}</button>`).join('')}</div></div>`).join('');$('#opTot').textContent='฿'+money(tot())};
+  openDlg(`<h3>${esc(p.name)}</h3><div class="small mute">ราคาเริ่มต้น ฿${money(p.price)}</div><div id="opBody"></div><div class="foot" style="align-items:center"><span class="opTot" id="opTot" style="margin-right:auto"></span><button class="gh" id="opX">ยกเลิก</button><button class="pri" id="opOk" style="min-height:52px;min-width:140px">ใส่บิล</button></div>`);
+  draw();$('#opBody').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=gs.find(x=>x.id===b.dataset.g),ix=+b.dataset.ix,a=sel[g.id];
+    if(g.multi){const i=a.indexOf(ix);i>=0?a.splice(i,1):a.push(ix)}else sel[g.id]=a[0]===ix&&!g.req?[]:[ix];draw()};
+  $('#opX').onclick=closeDlg;$('#opOk').onclick=()=>{const out=[];gs.forEach(g=>sel[g.id].slice().sort((a,b)=>a-b).forEach(ix=>{const c=g.choices[ix];if(g.req&&!g.multi&&ix===0&&!(+c.p))return;out.push({g:g.name,n:c.n,p:+c.p||0})}));closeDlg();addItem(p,out);toast('ใส่บิล: '+p.name)}}
+function optParse(t){return String(t||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*([+\-−]\s*\d+(?:\.\d+)?)\s*(?:บาท|฿)?\s*$/);return m?{n:m[1].replace(/[:：,]\s*$/,'').trim(),p:+m[2].replace(/[−\s]/g,c=>c==='−'?'-':'')}:{n:l,p:0}}).filter(c=>c.n).slice(0,30)}
+const optText=g=>(g.choices||[]).map(c=>c.n+(+c.p?' '+(c.p>0?'+':'')+c.p:'')).join('\n');
+function optEditor(){let gs=JSON.parse(JSON.stringify(S.optG||[]));const cl=catList();
+  const draw=()=>{$('#ogList').innerHTML=gs.length?gs.map((g,i)=>`<div class="ogRow" data-i="${i}"><div class="row" style="gap:6px"><input data-f="name" value="${esc(g.name)}" placeholder="ชื่อกลุ่ม เช่น เลือกเมล็ด" style="flex:1"><button type="button" class="dan" data-del="${i}" style="min-height:40px">ลบกลุ่ม</button></div>
+    <label class="small">ตัวเลือก (บรรทัดละ 1 อย่าง ใส่ +ราคา ท้ายบรรทัด)</label><textarea data-f="choices" rows="4" placeholder="เมล็ดบ้าน&#10;เมล็ดไทย +10&#10;เมล็ดเอธิโอเปีย +20">${esc(optText(g))}</textarea>
+    <div class="row" style="gap:12px;flex-wrap:wrap"><label class="chk"><input type="radio" name="m${i}" data-f="single" ${!g.multi?'checked':''}> เลือก 1 อย่าง</label><label class="chk"><input type="radio" name="m${i}" data-f="multi" ${g.multi?'checked':''}> เลือกได้หลายอย่าง</label><label class="chk"><input type="checkbox" data-f="req" ${g.req?'checked':''}> บังคับเลือก (ตัวแรก = ค่าเริ่มต้น)</label></div>
+    <div class="small" style="margin-top:6px">ใช้กับหมวด:</div><div class="row" style="gap:6px 12px;flex-wrap:wrap">${cl.map(c=>`<label class="chk small"><input type="checkbox" data-cat="${esc(c)}" ${(g.cats||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}</div>
+    <div class="small" style="margin-top:6px">หรือเฉพาะเมนู:</div><input data-f="pq" placeholder="พิมพ์ค้นหาเมนูเพื่อเพิ่ม…" autocomplete="off"><div class="row" data-f="pl" style="gap:6px;flex-wrap:wrap;margin-top:6px">${(g.pids||[]).map(id=>{const pp=S.products.find(x=>x.id===id);return pp?`<button type="button" class="gh small" data-rmp="${esc(id)}" style="min-height:34px">${esc(pp.name)} ✕</button>`:''}).join('')}</div><div data-f="ps"></div></div>`).join(''):'<p class="mute">ยังไม่มีกลุ่มตัวเลือก กด "+ เพิ่มกลุ่ม"</p>'};
+  const read=()=>{$$('#ogList .ogRow').forEach(r=>{const g=gs[+r.dataset.i];g.name=r.querySelector('[data-f=name]').value.trim();g.choices=optParse(r.querySelector('[data-f=choices]').value);g.multi=r.querySelector('[data-f=multi]').checked;g.req=r.querySelector('[data-f=req]').checked&&!g.multi;g.cats=[...r.querySelectorAll('[data-cat]')].filter(x=>x.checked).map(x=>x.dataset.cat)})};
+  dlg.classList.add('wide');openDlg(`<h3>ตัวเลือกเสริม (เมล็ด / เกรด / ท็อปปิ้ง)</h3><p class="small mute">ตัวอย่าง: กลุ่ม "เลือกเมล็ด" ใช้กับหมวดกาแฟ → ตอนกดอเมริกาโน่จะให้เลือก "เมล็ดไทย +10" ราคาในบิลบวกให้อัตโนมัติ และขึ้นในใบเสร็จ/จอครัว</p><div id="ogList" style="max-height:58vh;overflow:auto"></div><div class="foot"><button type="button" class="gh" id="ogAdd" style="margin-right:auto">+ เพิ่มกลุ่ม</button><button class="gh" id="ogX">ยกเลิก</button><button class="pri" id="ogOk">บันทึก</button></div>`);
+  draw();
+  $('#ogAdd').onclick=()=>{read();gs.push({id:uid(),name:'',choices:[],cats:[],pids:[],req:true,multi:false});draw();const r=$$('#ogList .ogRow');r[r.length-1].querySelector('[data-f=name]').focus()};
+  $('#ogList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){read();gs.splice(+d.dataset.del,1);draw();return}
+    const rm=e.target.closest('[data-rmp]');if(rm){read();const g=gs[+rm.closest('.ogRow').dataset.i];g.pids=(g.pids||[]).filter(x=>x!==rm.dataset.rmp);draw();return}
+    const ad=e.target.closest('[data-addp]');if(ad){read();const g=gs[+ad.closest('.ogRow').dataset.i];g.pids=[...new Set([...(g.pids||[]),ad.dataset.addp])];draw()}});
+  $('#ogList').addEventListener('input',e=>{if(e.target.dataset.f!=='pq')return;const q=e.target.value.trim().toLowerCase(),box=e.target.parentNode.querySelector('[data-f=ps]');box.innerHTML=q?S.products.filter(x=>String(x.name).toLowerCase().includes(q)).slice(0,8).map(x=>`<button type="button" class="gh small" data-addp="${esc(x.id)}" style="min-height:34px;margin:2px">+ ${esc(x.name)}</button>`).join(''):''});
+  $('#ogX').onclick=()=>{dlg.classList.remove('wide');closeDlg()};
+  $('#ogOk').onclick=async()=>{read();const bad=gs.find(g=>!g.name||!g.choices.length);if(bad)return toast('ทุกกลุ่มต้องมีชื่อ และมีตัวเลือกอย่างน้อย 1 บรรทัด');
+    dlg.classList.remove('wide');closeDlg();S.optG=gs;renderGrid();await queue(()=>db.doc('config/options').set({groups:gs}));toast('บันทึกตัวเลือกเสริมแล้ว')}}
+
 function calc(c=cart){
   const st=S.settings,sub=r2(c.items.reduce((s,i)=>s+i.price*i.qty,0));
   let disc=c.disc.type==='pct'?sub*(+c.disc.val||0)/100:(+c.disc.val||0);disc=r2(Math.min(Math.max(disc,0),sub));
@@ -1751,7 +1790,7 @@ async function toThumb(file,fit){
     return c.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
 function renderProds(){const l=[...S.products].sort((a,b)=>catIdx(a)-catIdx(b)||String(a.name).localeCompare(String(b.name),'th'));
   $('#prodBody').innerHTML=l.length?l.map(p=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLORS.includes(p.color)?p.color:'#999'};margin-right:8px"></span>${okImg(p.img)?`<img class="thumb" src="${p.img}" alt="">`:''}<b>${esc(p.name)}</b>${String(p.recipe||'').trim()||okImg(p.rcImg)?' <span class="small mute" title="มีสูตรสำหรับห้องครัว">📖</span>':''}</td><td>${esc(p.cat||'อื่น ๆ')}</td><td class="r num">${money(p.price)}</td><td><button class="gh" data-tog="${esc(p.id)}" style="min-height:36px">${p.on===false?'หมด':'มีขาย'}</button></td><td class="r"><button class="gh" data-ed="${esc(p.id)}">แก้ไข</button></td></tr>`).join(''):`<tr><td colspan="5" class="empty">${S.loaded.p?'ยังไม่มีเมนู':'กำลังโหลด…'}</td></tr>`}
-$('#btnAddProd').onclick=()=>prodForm(null);
+$('#btnAddProd').onclick=()=>prodForm(null);$('#btnOpts').onclick=()=>optEditor();
 $('#prodBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=S.products.find(x=>x.id===(b.dataset.tog||b.dataset.ed));if(!p)return;
   if(b.dataset.tog){const body={...p,on:p.on===false};delete body.id;queue(()=>db.doc('products/'+p.id).set(body))}else prodForm(p)});
 function prodForm(p,pre={}){let color=p&&p.color||COLORS[0];const cl=catList().filter(c=>c!=='อื่น ๆ');
@@ -1810,13 +1849,13 @@ $('#setForm').addEventListener('submit',async e=>{e.preventDefault();if(!S.loade
   if(body.pin&&body.pin.length<4){$('#setMsg').textContent='PIN ต้องมี 4–6 หลัก';return}
   if(body.voiders.some(v=>v.code.length<4||!v.name)){$('#setMsg').textContent='ผู้มีสิทธิ์ยกเลิกต้องมีชื่อ และรหัส 4–8 หลัก';return}
   if(new Set(body.voiders.map(v=>v.code)).size!==body.voiders.length){$('#setMsg').textContent='รหัสผู้มีสิทธิ์ซ้ำกัน';return}
-  await queue(()=>db.doc('config/settings').set(body));$('#setMsg').textContent='บันทึกแล้ว '+hm(Date.now());document.activeElement.blur();applySettings()});
+  await queue(()=>db.doc('config/settings').set({...S.settings,...body}));$('#setMsg').textContent='บันทึกแล้ว '+hm(Date.now());document.activeElement.blur();applySettings()});
 $('#devInfo').textContent=`รหัสเครื่องนี้: ${device}`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function buildBackup(n,prog){const days={};
   for(let i=0;i<n;i++){const d=addDays(today(),-i);prog&&prog(`กำลังรวบรวมบิล ${i+1}/${n} วัน…`);const sn=await rawDB.collection('days/'+d+'/batches').get();if(sn.size){days[d]={};sn.docs.forEach(x=>days[d][x.id]=x.data())}}
   const strip=a=>a.map(({id,...r})=>({id,...r}));
-  return{app:'aff-pos',version:1,exported:new Date().toISOString(),shop:S.settings.name,device,settings:S.settings,cats:strip(S.cats),products:strip(S.products),members:strip(S.members),tables:strip(S.tables),open:strip(S.open),days}}
+  return{app:'aff-pos',version:1,exported:new Date().toISOString(),shop:S.settings.name,device,settings:S.settings,cats:strip(S.cats),products:strip(S.products),members:strip(S.members),tables:strip(S.tables),open:strip(S.open),optGroups:S.optG||[],days}}
 $('#btnBkSave').onclick=async()=>{
   if(!S.loaded.p)return toast('รอโหลดข้อมูลก่อน');const n=+$('#bkDays').value,msg=$('#bkMsg');
   $('#btnBkSave').disabled=true;
@@ -1838,7 +1877,7 @@ async function restoreData(d){
   if(!(await ask(`กู้คืนจากไฟล์วันที่ ${String(d.exported||'').slice(0,10)}: เมนู ${(d.products||[]).length}, สมาชิก ${(d.members||[]).length}, โต๊ะ ${(d.tables||[]).length}, บิล ${nb}?`,'กู้คืน')))return;
   const jobs=[];const add=(col,list)=>(list||[]).forEach(x=>{if(x&&typeof x.id==='string'&&/^[A-Za-z0-9_.~:@+-]{1,100}$/.test(x.id)){const{id,...b}=x;jobs.push([col+'/'+id,b])}});
   add('cats',d.cats);add('products',d.products);add('members',d.members);add('tables',d.tables);add('open',d.open);
-  if(d.settings)jobs.push(['config/settings',d.settings]);
+  if(d.settings)jobs.push(['config/settings',d.settings]);if(Array.isArray(d.optGroups))jobs.push(['config/options',{groups:d.optGroups}]);
   for(const [day,devs] of Object.entries(d.days||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(day))for(const [dev,b] of Object.entries(devs||{}))if(/^[A-Za-z0-9_-]{1,60}$/.test(dev))jobs.push([`days/${day}/batches/${dev}`,b]);
   const msg=$('#bkMsg');let done=0;
   for(const [p,b] of jobs){msg.textContent=`กำลังกู้คืน ${++done}/${jobs.length}…`;try{await db.doc(p).set(b)}catch(err){console.error(p,err)}await sleep(80)}

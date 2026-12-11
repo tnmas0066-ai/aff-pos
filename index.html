@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-11b">
+<meta name="build" content="2026-12-11c">
 <title>แอฟร้าน POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1025,7 +1025,7 @@ async function usbEP(d){
   if(!f.itf.claimed)await d.claimInterface(f.itf.interfaceNumber);
   if(f.itf.alternates.length>1&&f.itf.alternate!==f.alt){try{await d.selectAlternateInterface(f.itf.interfaceNumber,f.alt.alternateSetting)}catch(e){}}
   return f.ep.endpointNumber}
-async function sendUSB(d,bytes){const ep=await usbEP(d);for(let i=0;i<bytes.length;i+=16384)await d.transferOut(ep,bytes.slice(i,i+16384))}
+async function sendUSB(d,bytes){const ep=await usbEP(d);for(let i=0;i<bytes.length;i+=4096){const r=await d.transferOut(ep,bytes.slice(i,i+4096));if(r&&r.status&&r.status!=='ok')throw new Error('ส่งข้อมูลไม่ครบ ('+r.status+')')}}
 async function sendBT(ch,bytes){for(let i=0;i<bytes.length;i+=180){const p=bytes.slice(i,i+180);if(ch.properties.writeWithoutResponse)await ch.writeValueWithoutResponse(p);else await ch.writeValue(p)}}
 let h2cP=null;
 const loadH2C=()=>h2cP||(h2cP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=()=>{h2cP=null;rej(new Error('โหลดตัวแปลงภาพไม่ได้'))};document.head.appendChild(sc)}));
@@ -1042,9 +1042,31 @@ async function directPrint(kind,css,body){
   try{toast('กำลังพิมพ์…');const[w,hh]=stickerMM();
     const imgs=kind==='st'?await toBitmaps(css.replace(/;transform:rotate\(180deg\)/g,''),body,'.stk',w*8,hh*8,[0,95,105,115,125,135,142,148,150,158,166,175,185,195,205,215][+PR.stDark||8]||150,PR.stQ):await toBitmaps(css,body,'.slipBox',paperMM(kind).pw*8,undefined,THR[+PR[kind+'Dark']||3],PR[kind+'Q']);
     const bytes=meta.lang==='tspl'?tspl(imgs,w,hh):escpos(imgs,kind==='st'?false:PR[kind+'Cut']!==false,kind==='st'?2:+(PR[kind+'Feed']??4));
-    if(h.usb)await sendUSB(h.usb,bytes);else await sendBT(h.bt,bytes);toast('พิมพ์แล้ว');return 'ok'}
+    if(h.usb)await sendUSB(h.usb,bytes);else await sendBT(h.bt,bytes);toast('ส่งงานไปเครื่องพิมพ์แล้ว');if(!(PR.okDev||{})[key])setTimeout(()=>askOut(key,kind),900);return 'ok'}
   catch(e){console.error(e);lastErr={why:e&&e.message==='NOEP'?'noep':/claim|busy|access denied|in use/i.test(String(e&&e.message))?'busy':e&&e.name==='SecurityError'?'security':'other',msg:String(e&&e.message||e),info:e&&e.info||(h.usb?usbInfo(h.usb):''),name:meta.name,kind:meta.kind};return 'fail'}}
 let lastErr=null;
+/* ---------- "printed nothing" helper: confirm once, then probe the printer language ---------- */
+function markOK(key){PR.okDev={...(PR.okDev||{}),[key]:1};savePR()}
+function askOut(key,kind){if($('#ov').classList.contains('on'))return;const m=(PR.devs||[]).find(d=>d.key===key);if(!m)return;
+  openDlg(`<h3>กระดาษออกจาก ${esc(m.name)} ไหม?</h3><p class="mute">ถามครั้งเดียวหลังเชื่อมต่อเครื่องใหม่</p><div class="foot"><button class="gh" id="aoN">ไม่ออก / ออกเป็นกระดาษเปล่า</button><button class="pri" id="aoY">ออกแล้ว ถูกต้อง</button></div>`);
+  $('#aoY').onclick=()=>{markOK(key);closeDlg()};$('#aoN').onclick=()=>{closeDlg();probe(key)}}
+const ASC=t=>new TextEncoder().encode(t);
+async function probe(key){const m=(PR.devs||[]).find(d=>d.key===key),h=DIR[key];if(!m)return;
+  if(!h||!(h.usb||h.bt)){toast('ยังไม่ได้เชื่อมต่อเครื่องนี้ — กด "เชื่อมต่อ" ก่อน');return}
+  const send=async b=>{try{if(h.usb)await sendUSB(h.usb,b);else await sendBT(h.bt,b);return ''}catch(e){console.error(e);return String(e&&e.message||e)}};
+  const [w,hh]=stickerMM();
+  const tests=[
+    {lang:'escpos',name:'แบบเครื่องพิมพ์ใบเสร็จ (ESC/POS)',bytes:joinBytes([[0x1b,0x40],ASC('\n  TEST 1  ESC/POS OK\n  aff-pos\n\n\n\n'),[0x1d,0x56,66,0]])},
+    {lang:'tspl',name:'แบบเครื่องพิมพ์ฉลาก (TSPL)',bytes:ASC(`SIZE ${w} mm,${hh} mm\r\nGAP ${+PR.stGap||2} mm,0 mm\r\nDIRECTION 1\r\nCLS\r\nTEXT 16,16,"3",0,1,1,"TEST 2"\r\nTEXT 16,${Math.max(60,hh*8/2)},"2",0,1,1,"TSPL OK"\r\nPRINT 1,1\r\n`)}];
+  for(let i=0;i<tests.length;i++){const t=tests[i];const err=await send(t.bytes);
+    const ans=await new Promise(res=>{openDlg(`<h3>ทดสอบที่ ${i+1}/${tests.length}: ${t.name}</h3>${err?`<p class="small" style="color:#e0564a">ส่งไม่สำเร็จ: ${esc(err)}</p>`:`<p>ส่งคำว่า <b>TEST ${i+1}</b> ไปที่ ${esc(m.name)} แล้ว</p>`}<p>มีกระดาษที่พิมพ์คำว่า TEST ${i+1} ออกมาไหม?</p><div class="foot"><button class="gh" id="pbX" style="margin-right:auto">หยุด</button><button class="gh" id="pbR">ส่งซ้ำ</button><button class="gh" id="pbN">ไม่ออก</button><button class="pri" id="pbY">ออกแล้ว</button></div>`);
+      $('#pbX').onclick=()=>res('x');$('#pbN').onclick=()=>res('n');$('#pbY').onclick=()=>res('y');$('#pbR').onclick=()=>res('r')});
+    if(ans==='r'){i--;continue}if(ans==='x'){closeDlg();return}
+    if(ans==='y'){m.lang=t.lang;markOK(key);savePR();renderDevs();closeDlg();
+      openDlg(`<h3>เจอวิธีที่ใช้ได้แล้ว ✓</h3><p>ตั้ง ${esc(m.name)} เป็น <b>${t.lang==='tspl'?'เครื่องพิมพ์ฉลาก':'เครื่องพิมพ์ใบเสร็จ'}</b> ให้แล้ว ลองกดพิมพ์อีกครั้งได้เลย</p><div class="foot"><button class="pri" id="pbOk">ตกลง</button></div>`);$('#pbOk').onclick=closeDlg;return}}
+  const info=h.usb?usbInfo(h.usb):m.name;
+  openDlg(`<h3>ยังพิมพ์ไม่ออก</h3><ul class="small"><li>ดูไฟที่เครื่องพิมพ์: ต้องติดเขียว ไม่กะพริบแดง (กะพริบแดง = กระดาษหมด/ฝาเปิด)</li><li>เครื่องพิมพ์ฉลาก: กดปุ่ม FEED ค้าง 2–3 วิ ให้เครื่องวัดสติ๊กเกอร์ใหม่ แล้วลองอีกครั้ง</li><li>ปิดแท็บโปรแกรมที่เปิดซ้ำ ถอดสาย USB เสียบใหม่</li><li>บางรุ่นรับงานผ่านไดรเวอร์เท่านั้น — ใช้ "หน้าต่างพิมพ์" แทน โดยเลือกเครื่องนี้ในหน้าต่างพิมพ์</li></ul><details><summary class="small mute">ข้อมูลอุปกรณ์ (ส่งให้ช่างดูได้)</summary><p class="small" style="word-break:break-all">${esc(info)}</p></details><div class="foot"><button class="gh" id="pbD">ใช้หน้าต่างพิมพ์แทน</button><button class="pri" id="pbC">ปิด</button></div>`);
+  $('#pbC').onclick=closeDlg;$('#pbD').onclick=()=>{PR.route=PR.route||{};for(const r in PR.route)if(PR.route[r]===key)PR.route[r]='';PR.noPair=true;savePR();renderDevs();closeDlg();toast('เปลี่ยนเป็นพิมพ์ผ่านหน้าต่างพิมพ์แล้ว')}}
 function failDialog(kind){return new Promise(res=>{const e=lastErr||{};
   const tip={offline:`ยังไม่ได้เชื่อมต่อ ${esc(e.name||'')} ในแท็บนี้ — เสียบสาย/เปิดเครื่องพิมพ์ แล้วกด "เชื่อมต่อใหม่"`,noep:'อุปกรณ์ที่เลือกไม่มีช่องส่งข้อมูลแบบเครื่องพิมพ์ — อาจเลือกผิดเครื่อง (เช่น ฮับ เมาส์ หรือเครื่องอื่น) ให้กด "เชื่อมต่อใหม่" แล้วเลือกเครื่องที่ชื่อ Printer / Xprinter / POS',busy:'เครื่องพิมพ์ถูกโปรแกรมอื่นจองอยู่ — ปิดแท็บโปรแกรมที่เปิดซ้ำ (รวมถึงหน้าต่าง Chrome อื่น) ถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง ถ้ายังไม่ได้ ให้ปิด Chrome ทั้งหมดแล้วเปิดใหม่',security:'หน้านี้ไม่อนุญาตให้ใช้ USB — เปิดเว็บด้วย Chrome โดยตรง',other:'ลองถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง'}[e.why]||'';
   openDlg(`<h3>พิมพ์ตรงไม่สำเร็จ</h3><p>${tip}</p>${e.info?`<details><summary class="small mute">ข้อมูลอุปกรณ์ (ส่งให้ช่างดูได้)</summary><p class="small" style="word-break:break-all">${esc(e.info)}</p></details>`:''}${e.msg&&e.why==='other'?`<p class="small mute">${esc(e.msg)}</p>`:''}<p class="small mute">ระบบยังไม่ส่งงานไปเครื่องพิมพ์อื่น เพื่อไม่ให้พิมพ์ผิดเครื่องหรือเสียกระดาษ</p><div class="foot"><button class="gh" id="fdD" style="margin-right:auto">ใช้หน้าต่างพิมพ์ครั้งนี้</button><button class="gh" id="fdX">ปิด</button><button class="gh" id="fdR">เชื่อมต่อใหม่</button><button class="pri" id="fdA">ลองอีกครั้ง</button></div>`);
@@ -1071,7 +1093,7 @@ function renderDevs(){renderChip();
   const devs=PR.devs||[],route=PR.route||{};
   $('#devList').innerHTML=devs.map(d=>{const on=!!(DIR[d.key]&&(DIR[d.key].usb||DIR[d.key].bt));return`<div class="dev" data-k="${esc(d.key)}"><div><div class="nm">${esc(d.name)} <span class="mute small">${d.kind==='bt'?'บลูทูธ':'USB'}</span></div><div class="st ${on?'on':'off'}">${on?'● เชื่อมต่อแล้ว':'○ ยังไม่เชื่อมต่อ'}</div></div>
    <div class="row">${on?'':`<button class="gh" data-a="re">เชื่อมต่อ</button>`}<select data-a="lang" aria-label="ชนิดเครื่องพิมพ์" style="width:auto"><option value="escpos" ${d.lang==='escpos'?'selected':''}>เครื่องพิมพ์ใบเสร็จ</option><option value="tspl" ${d.lang==='tspl'?'selected':''}>เครื่องพิมพ์ฉลาก</option></select><button class="gh" data-a="del" aria-label="ลบเครื่องพิมพ์">ลบ</button></div>
-   <div class="roles"><span class="mute small" style="align-self:center">ใช้พิมพ์:</span>${Object.entries(ROLES).map(([r,l])=>`<button data-a="role" data-r="${r}" aria-pressed="${route[r]===d.key}">${l}</button>`).join('')}<button class="gh" data-a="test">ทดสอบพิมพ์</button></div></div>`}).join('');
+   <div class="roles"><span class="mute small" style="align-self:center">ใช้พิมพ์:</span>${Object.entries(ROLES).map(([r,l])=>`<button data-a="role" data-r="${r}" aria-pressed="${route[r]===d.key}">${l}</button>`).join('')}<button class="gh" data-a="test">ทดสอบพิมพ์</button><button class="gh" data-a="probe">พิมพ์ไม่ออก? ตรวจหาวิธีพิมพ์</button></div></div>`}).join('');
   const noDirect=!hasUSB&&!hasBT;
   $('#fGuide').innerHTML=(noDirect?`<p><b>เบราว์เซอร์นี้ (Safari / iPad) ค้นหาเครื่องพิมพ์เองไม่ได้</b> ใช้ขั้นตอนนี้แทน หรือเปิดโปรแกรมด้วย Google Chrome บนคอมเพื่อให้ค้นหาและพิมพ์ตรงได้</p>`:devs.length?'':`<p class="mute small">ยังไม่มีเครื่องพิมพ์ที่เชื่อมต่อ ถ้าไม่เชื่อมต่อ โปรแกรมจะใช้หน้าต่างพิมพ์ของเครื่องตามปกติ</p>`)
    +(noDirect?`<ol><li>เปิด <b>การตั้งค่าระบบ → เครื่องพิมพ์และสแกนเนอร์</b> แล้วกด + เพิ่ม Xprinter</li><li>ตั้ง <b>เครื่องพิมพ์ค่าเริ่มต้น</b> เป็น Xprinter ใบเสร็จ</li><li>กดปุ่มทดสอบด้านล่าง เลือกเครื่องในหน้าต่างพิมพ์ ตั้งขอบเป็น "ไม่มี" แล้วพิมพ์</li></ol><div class="row"><button class="gh" data-t="rc">ทดสอบใบเสร็จ</button><button class="gh" data-t="k">ทดสอบใบสั่งครัว</button><button class="gh" data-t="st">ทดสอบสติ๊กเกอร์</button></div>`:'');
@@ -1082,6 +1104,7 @@ $('#devList').addEventListener('click',async e=>{const b=e.target.closest('butto
   if(b.dataset.a==='role'){PR.route=PR.route||{};PR.route[b.dataset.r]=PR.route[b.dataset.r]===k?'':k;savePR();renderDevs()}
   else if(b.dataset.a==='del'){if(!(await ask(`ลบ ${d.name} ออกจากรายการ?`,'ลบ',true)))return;PR.devs=PR.devs.filter(x=>x.key!==k);for(const r in PR.route)if(PR.route[r]===k)PR.route[r]='';savePR();renderDevs()}
   else if(b.dataset.a==='re'){if(d.kind==='bt')findBT();else findUSB()}
+  else if(b.dataset.a==='probe')probe(k);
   else if(b.dataset.a==='test'){const r=Object.keys(ROLES).find(r=>(PR.route||{})[r]===k)||(d.lang==='tspl'?'st':'rc');$('#'+{rc:'rcTest',k:'kTest',st:'stTest'}[r]).click()}});
 $('#devList').addEventListener('change',e=>{const s=e.target.closest('select[data-a=lang]');if(!s)return;const d=PR.devs.find(x=>x.key===s.closest('.dev').dataset.k);if(d){d.lang=s.value;savePR()}});
 restoreUSB();

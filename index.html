@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-12l">
+<meta name="build" content="2026-12-13a">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,10 +18,11 @@
 .langBtn{margin-left:8px;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid #fff5;background:#ffffff1a;color:inherit;font:600 13px "Noto Sans Myanmar","Myanmar Text","Padauk",var(--fb);white-space:nowrap}
 html[lang=my]{--fb:"IBM Plex Sans Thai","Noto Sans Myanmar","Myanmar Text","Padauk",system-ui,sans-serif;--fh:Prompt,"IBM Plex Sans Thai","Noto Sans Myanmar","Myanmar Text","Padauk",sans-serif}
 html[lang=my] button,html[lang=my] .tab span,html[lang=my] label,html[lang=my] h2,html[lang=my] h3{line-height:1.45}
-:root{--fb:"IBM Plex Sans Thai",system-ui,sans-serif;--fh:Prompt,"IBM Plex Sans Thai",sans-serif;color-scheme:light dark;--bg:light-dark(#eef0f2,#121010);--panel:light-dark(#fff,#1d1916);--ink:light-dark(#1b1714,#f2ede8);--mute:light-dark(#6b625b,#a99f96);--line:light-dark(#e2ddd8,#332b26);--bar:#24170f;--acc:#f0a020;--accInk:#241400;--red:#d6452b;--ok:#2f8f5b;--soft:light-dark(#f6f3ef,#26201c)}
+@media (prefers-color-scheme:dark){:root{--bg:#121010;--panel:#1d1916;--ink:#f2ede8;--mute:#a99f96;--line:#332b26;--soft:#26201c}}
+:root{--fb:"IBM Plex Sans Thai",system-ui,sans-serif;--fh:Prompt,"IBM Plex Sans Thai",sans-serif;color-scheme:light dark;--bg:#eef0f2;--panel:#fff;--ink:#1b1714;--mute:#6b625b;--line:#e2ddd8;--bar:#24170f;--acc:#f0a020;--accInk:#241400;--red:#d6452b;--ok:#2f8f5b;--soft:#f6f3ef}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior-y:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
 h1,h2,h3{font-family:var(--fh);font-weight:600;line-height:1.15;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -155,7 +156,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol><symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18M5 9v11M19 9v11M7 9l1-4h8l1 4"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol><symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5 16 16"/></symbol><symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3a3 3 0 0 0 3 3h4.5"/></symbol><symbol id="i-device" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="12" rx="2"/><path d="M9 21h6M12 15v6"/></symbol><symbol id="i-kitchen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13a6 6 0 1 1 12 0v2H6z"/><path d="M4 15h16v3H4zM12 4V2"/></symbol><symbol id="i-label" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></symbol><symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/><path d="M10 21v-5h4v5"/></symbol><symbol id="i-percent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol></svg>
 <header class="top">
-  <div class="brand"><i id="brandMark">฿</i><img id="brandLogo" alt="" hidden><span id="shopName">POS</span><span class="modeTag" id="modeTag">หน้าขาย</span><button type="button" class="langBtn" id="langBtn" data-noi18n aria-label="เปลี่ยนภาษา / ဘာသာစကားပြောင်း">မြန်မာ</button></div>
+  <div class="brand"><i id="brandMark">฿</i><img id="brandLogo" alt="" hidden><span id="shopName">POS</span><span class="modeTag" id="modeTag">หน้าขาย</span><button type="button" class="langBtn" id="fsBtn" data-noi18n aria-label="เต็มจอ" title="เต็มจอ (ซ่อนแถบ Chrome)">⛶</button><button type="button" class="langBtn" id="langBtn" data-noi18n aria-label="เปลี่ยนภาษา / ဘာသာစကားပြောင်း">မြန်မာ</button></div>
   <nav class="tabs" id="tabs" aria-label="เมนูหลัก">
     <button data-v="sell" data-app="pos" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg><span>ขาย</span></button>
     <button data-v="report" data-app="admin"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>สรุปยอดขาย</span></button>
@@ -391,6 +392,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
  <div class="card finder" id="finder" data-sec="finder">
   <div class="row"><h3>ค้นหาเครื่องพิมพ์</h3><span class="sp"></span><span class="mute small" id="fSupport"></span></div>
   <p class="mute small" id="fIntro">ต่อเครื่องพิมพ์ด้วยสาย USB หรือเปิดบลูทูธ แล้วกดค้นหา เลือกเครื่องจากรายการ จากนั้นกำหนดว่าเครื่องไหนพิมพ์อะไร พิมพ์ครั้งต่อไปจะออกทันทีโดยไม่ต้องเลือกเครื่อง</p>
+  <div id="secNote" class="card" style="border:2px solid #e0a030;margin-bottom:10px" hidden></div>
   <div class="row" id="fBtns"><button class="pri" id="fUSB">ค้นหาเครื่องพิมพ์ USB</button><button class="gh" id="fUSBall" title="ถ้าไม่เจอเครื่องในรายการ">แสดงอุปกรณ์ USB ทั้งหมด</button><button class="pri" id="fBT">ค้นหาเครื่องพิมพ์บลูทูธ</button><button class="gh" id="fRaw">เครื่องพิมพ์ในตัว Sunmi / Wongnai POS (แอป RawBT)</button></div>
   <div id="devList"></div>
   <div class="guide" id="fGuide"></div>
@@ -573,7 +575,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
    <li>คัดลอก <b>Web app URL</b> (ลงท้าย /exec) มาวางด้านล่าง แล้วกด "เชื่อมต่อและสำรองตอนนี้"</li>
   </ol><button type="button" class="gh" id="gsCode">คัดลอกโค้ด Apps Script</button></details>
   <label for="gsUrl">Web app URL</label><input id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="pri" id="gsGo">เชื่อมต่อและสำรองตอนนี้</button><label class="chk"><input type="checkbox" id="gsAuto" checked> สำรองอัตโนมัติ</label><span class="sp"></span><button type="button" class="gh" id="gsOff" hidden>เลิกเชื่อม</button></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="pri" id="gsGo">เชื่อมต่อและสำรองตอนนี้</button><label class="chk"><input type="checkbox" id="gsAuto" checked> สำรองอัตโนมัติ</label><span class="sp"></span><button type="button" class="gh" id="gsSales">ส่งยอดขายขึ้น Google ตอนนี้</button><button type="button" class="gh" id="gsOff" hidden>เลิกเชื่อม</button></div>
   <div id="gsMove" hidden style="margin-top:10px"><label>รหัสย้ายเครื่อง (คัดลอกไปวางที่เครื่องใหม่)</label><div class="row" style="gap:6px"><input id="gsCodeOut" readonly style="flex:1;font-family:ui-monospace,monospace;font-size:12px"><button type="button" class="gh" id="gsCopyMove">คัดลอก</button></div></div>
   <h3 style="margin-top:14px">ย้ายเครื่อง / เครื่องมีปัญหา: ดึงข้อมูลจาก Google</h3>
   <div class="row" style="gap:6px;flex-wrap:wrap"><input id="gsPull" placeholder="วางรหัสย้ายเครื่อง หรือ Web app URL" style="flex:1;min-width:220px" autocomplete="off" spellcheck="false"><button type="button" class="gh" id="gsList">ดูไฟล์สำรอง</button></div>
@@ -616,7 +618,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 .big{font-family:var(--fh);font-size:34px;font-weight:700;text-align:center;margin:6px 0}
 .chg{text-align:center;font-size:20px}
 .swatch{display:flex;gap:6px;flex-wrap:wrap}.swatch button{width:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid transparent}.swatch button[aria-pressed=true]{border-color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1b1714;background:var(--ink);color:#fff;color:var(--bg);box-shadow:0 6px 24px #0006;border:1px solid #fff3;font-weight:600;padding:10px 18px;border-radius:10px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 /* printed slip */
 #slip{display:none}
@@ -1356,7 +1358,7 @@ $('#kHist').onclick=()=>{const dn=(S.kds||[]).filter(k=>k.status==='done').sort(
   openDlg(`<h3>บิลที่เคลียร์แล้ว</h3>${dn.length?`<div class="list">${dn.map(k=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>คิว ${esc(k.no)}</b> ${esc(TYPES[k.type]||'')}${k.table?' · '+esc(k.table):''}<div class="small mute">${k.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')} · เคลียร์ ${hm(k.doneAt||k.time)}</div></div><button class="gh" data-kback="${esc(k.id)}">นำกลับ</button></div>`).join('')}</div>`:'<p class="mute">ยังไม่มี</p>'}<div class="foot"><button class="gh" id="khClean" style="margin-right:auto">ลบประวัติทั้งหมด</button><button class="pri" id="khX">ปิด</button></div>`);
   $('#khX').onclick=closeDlg;dlg.querySelectorAll('[data-kback]').forEach(b=>b.onclick=()=>{kUpd(b.dataset.kback,{status:'new',doneAt:0});closeDlg()});
   $('#khClean').onclick=()=>{const old=(S.kds||[]).filter(k=>k.status==='done');S.kds=(S.kds||[]).filter(k=>k.status!=='done');old.forEach(k=>queue(()=>db.doc('kds/'+k.id).delete()).catch(()=>{}));closeDlg();renderKDS()}};
-$('#kFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():$('#v-kitchen').requestFullscreen()}catch(e){}};
+$('#kFull').onclick=()=>{if(fsEl())fsOff();else fsOn()};
 try{$('#kSound').checked=lsGet('pos.kSound',true)}catch(e){}$('#kSound').onchange=e=>{lsSet('pos.kSound',e.target.checked);if(e.target.checked)kBeep()};
 function kdsSweep(){const cut=Date.now()-36*3600e3;(S.kds||[]).filter(k=>k.time<cut).forEach(k=>queue(()=>db.doc('kds/'+k.id).delete()).catch(()=>{}))}
 function kHTML(o,items,again){return`<div class="c k">ใบสั่งครัว${again?' (พิมพ์ซ้ำ)':''}</div><div class="c k">คิว ${esc(o.no)}</div><div class="c">${esc(TYPES[o.type]||'')}${o.table?' · '+esc(o.table):''}</div><div class="c">${hm(o.time||Date.now())}</div><hr><table>${items.map(i=>`<tr><td class="k" style="width:3em">${i.qty}×</td><td class="k">${esc(i.name)}${i.note?`<div style="font-size:var(--fs);font-weight:400">» ${esc(i.note)}</div>`:''}</td></tr>`).join('')}</table><hr>`}
@@ -1584,7 +1586,22 @@ async function usbEP(d){
   if(!f.itf.claimed)await d.claimInterface(f.itf.interfaceNumber);
   if(f.itf.alternates.length>1&&f.itf.alternate!==f.alt){try{await d.selectAlternateInterface(f.itf.interfaceNumber,f.alt.alternateSetting)}catch(e){}}
   return f.ep.endpointNumber}
-async function sendUSB(d,bytes){if(d&&d.raw)return sendRawBT(bytes);const ep=await usbEP(d);for(let i=0;i<bytes.length;i+=4096){const r=await d.transferOut(ep,bytes.slice(i,i+4096));if(r&&r.status&&r.status!=='ok')throw new Error('ส่งข้อมูลไม่ครบ ('+r.status+')')}}
+const withTO=(p,ms,msg)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'TIMEOUT')),ms))]);
+async function usbRefind(d){try{const k=usbKey(d);for(const x of await navigator.usb.getDevices()){if(usbKey(x)===k){for(const kk in DIR)if(DIR[kk]&&DIR[kk].usb===d)DIR[kk].usb=x;DIR[k]={...DIR[k],usb:x};return x}}}catch(e){}return d}
+async function usbReset(d){try{if(d.opened)await withTO(d.close(),3000)}catch(e){}await sleep(300)}
+async function sendUSB(d,bytes){if(d&&d.raw)return sendRawBT(bytes);
+  let tries=0,last=null;const CH=+PR.usbChunk||1024;
+  while(tries<3){try{const ep=await withTO(usbEP(d),6000,'เปิดเครื่องพิมพ์ไม่ทัน');
+      for(let i=0;i<bytes.length;i+=CH){const part=bytes.slice(i,i+CH);let r=await withTO(d.transferOut(ep,part),10000,'เครื่องพิมพ์ไม่ตอบสนอง');
+        if(r&&r.status==='stall'){try{await d.clearHalt('out',ep)}catch(e){}r=await withTO(d.transferOut(ep,part),10000,'เครื่องพิมพ์ไม่ตอบสนอง')}
+        if(r&&r.status&&r.status!=='ok')throw new Error('ส่งข้อมูลไม่ครบ ('+r.status+')');
+        if(PR.usbSlow||tries>0)await sleep(12)}
+      if(tries>0&&!PR.usbSlow){PR.usbSlow=1;savePR()}
+      return}
+    catch(e){last=e;console.warn('USB retry',tries,e);if(e&&e.message==='NOEP')throw e;tries++;await usbReset(d);d=await usbRefind(d);await sleep(250*tries)}}
+  throw last}
+let prChain=Promise.resolve();
+const prLock=fn=>{const run=prChain.then(fn,fn);prChain=run.catch(()=>{});return run};
 async function sendBT(ch,bytes){for(let i=0;i<bytes.length;i+=180){const p=bytes.slice(i,i+180);if(ch.properties.writeWithoutResponse)await ch.writeValueWithoutResponse(p);else await ch.writeValue(p)}}
 let h2cP=null;
 const loadH2C=()=>h2cP||(h2cP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=()=>{h2cP=null;rej(new Error('โหลดตัวแปลงภาพไม่ได้'))};document.head.appendChild(sc)}));
@@ -1595,7 +1612,8 @@ async function toBitmaps(css,body,sel,dots,maxH,thr=150,q='normal'){const h2c=aw
 function joinBytes(parts){const arr=parts.map(p=>p instanceof Uint8Array?p:Uint8Array.from(p));const out=new Uint8Array(arr.reduce((s,a)=>s+a.length,0));let o=0;for(const a of arr){out.set(a,o);o+=a.length}return out}
 function escpos(imgs,cut,feed=4){const P=[[0x1b,0x40]];for(const im of imgs){for(let y=0;y<im.h;y+=255){const hh=Math.min(255,im.h-y);P.push([0x1d,0x76,0x30,0,im.bw&255,im.bw>>8,hh&255,hh>>8],im.bits.subarray(y*im.bw,(y+hh)*im.bw))}P.push([0x1b,0x64,Math.max(0,Math.min(10,feed|0))]);if(cut)P.push([0x1d,0x56,66,0])}return joinBytes(P)}
 function tspl(imgs,w,h){const en=new TextEncoder(),P=[],gap=Math.max(0,Math.min(10,+PR.stGap||0)),med=PR.stMedia==='bline'?`BLINE ${gap||2} mm,0 mm`:PR.stMedia==='cont'?'GAP 0 mm,0 mm':`GAP ${gap} mm,0 mm`,spd={draft:6,normal:4,fine:2}[PR.stQ]||4,den=Math.max(0,Math.min(15,+PR.stDark||8));P.push(en.encode(`SIZE ${w} mm,${h} mm\r\n${med}\r\nSPEED ${spd}\r\nDENSITY ${den}\r\nSET RIBBON ${PR.stMethod==='ribbon'?'ON':'OFF'}\r\nDIRECTION ${PR.stFlip?0:1}\r\n`));for(const im of imgs)P.push(en.encode(`CLS\r\nBITMAP 0,0,${im.bw},${im.h},0,`),im.bits.map(b=>~b&255),en.encode(`\r\nPRINT 1,1\r\n`));return joinBytes(P)}
-async function directPrint(kind,css,body){
+async function directPrint(kind,css,body){return prLock(()=>directPrint0(kind,css,body))}
+async function directPrint0(kind,css,body){
   const key=(PR.route||{})[kind];if(!key)return 'none';const meta=(PR.devs||[]).find(d=>d.key===key),h=DIR[key];if(!meta)return 'none';
   if(!h||!(h.usb||h.bt)){lastErr={why:'offline',name:meta.name,kind:meta.kind};return 'fail'}
   try{toast('กำลังพิมพ์…');const[w,hh]=stickerMM();
@@ -1793,6 +1811,30 @@ function setLang(l){LANG=l;lsSet('pos.lang',l);document.documentElement.lang=l==
   if(l==='my'){if(!document.getElementById('myFont')){const k=document.createElement('link');k.id='myFont';k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap';document.head.appendChild(k)}try{renderGrid();renderCart();renderKDS()}catch(e){}i18nApply()}else{i18nRestore();try{renderGrid();renderCart();renderKDS()}catch(e){}}}
 $('#langBtn').onclick=()=>setLang(LANG==='my'?'th':'my');
 if(LANG==='my')setTimeout(()=>setLang('my'),0);
+/* ---------- สำรอง "ยอดขาย" รายเดือนขึ้น Google Drive: CSV (เปิดด้วย Google Sheets/Excel) + ไฟล์บิลเต็ม (กู้คืนได้) ---------- */
+async function monthDays(m){const[y,mm]=m.split('-').map(Number),n=new Date(y,mm,0).getDate(),days={};for(let i=1;i<=n;i++){const d=m+'-'+String(i).padStart(2,'0');if(d>today())break;const sn=await rawDB.collection('days/'+d+'/batches').get();if(sn.size){days[d]={};sn.docs.forEach(x=>days[d][x.id]=x.data())}}return days}
+const PAYTH={cash:'เงินสด',transfer:'โอน',qr:'QR/พร้อมเพย์',card:'บัตร',other:'อื่น ๆ'};
+function salesCSV(days){const q=v=>{v=String(v!=null?v:'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const rows=[['วันที่','เวลา','คิว','โต๊ะ/ลูกค้า','ประเภท','รายการ','จำนวนชิ้น','ยอดก่อนลด','ส่วนลด','ใช้แต้ม','ค่าบริการ','VAT','ยอดสุทธิ','ต้นทุน','ชำระด้วย','รับเงิน','ทอน','พนักงาน','สถานะ']];
+  const os=[];Object.keys(days).sort().forEach(d=>Object.values(days[d]).forEach(b=>(b.orders||[]).forEach(o=>os.push({...o,_d:d}))));os.sort((a,b)=>(a.time||0)-(b.time||0));
+  let net=0,n=0;os.forEach(o=>{const it=o.items||[];const tm=o.time?new Date(o.time):null;const cost=it.reduce((a,i)=>a+(+i.cost||0)*(+i.qty||0),0);if(!o.void){net+=+o.total||0;n++}
+    rows.push([o._d,tm?String(tm.getHours()).padStart(2,'0')+':'+String(tm.getMinutes()).padStart(2,'0'):'',o.no||'',o.table||o.name||'',{dine:'ทานที่ร้าน',take:'กลับบ้าน',delivery:'เดลิเวอรี่'}[o.type]||o.type||'',it.map(i=>i.name+' x'+i.qty+(i.note?' ('+i.note+')':'')).join('; '),it.reduce((a,i)=>a+(+i.qty||0),0),o.sub!=null?o.sub:'',o.disc||0,o.redeem||0,o.svc||0,o.vat||0,o.total||0,r2(cost),PAYTH[(o.pay||{}).method]||((o.pay||{}).method)||'',(o.pay||{}).received!=null?o.pay.received:'',(o.pay||{}).change!=null?o.pay.change:'',o.staff||'',o.void?'ยกเลิก':'ปกติ'])});
+  rows.push([]);rows.push(['รวมทั้งเดือน','','','','','',n+' บิล','','','','','',r2(net)]);return{csv:'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n'),n,net}}
+async function salesBackup(g,force){if(!g||!S.loaded.s)return 0;const ms=[today().slice(0,7)];if(+today().slice(8)<=7){const d=new Date();d.setDate(0);ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+  const shop=(S.settings.name||'POS').replace(/[\\/:*?"<>|]/g,'_'),suf=mode==='local'?'-'+String(device).slice(-4):'';let sent=0;
+  for(const m of ms){const days=await monthDays(m);const{csv,n,net}=salesCSV(days);const sig=n+':'+net+':'+Object.keys(days).length+':'+csv.length;if(!force&&lsGet('pos.gs.sales.'+m,'')===sig)continue;if(!n&&!force)continue;
+    await gsPost(g,`${shop}-ยอดขาย-${m}${suf}.csv`,csv);await gsPost(g,`${shop}-บิล-${m}${suf}.json`,JSON.stringify({app:'aff-pos',version:1,kind:'sales',shop:S.settings.name,month:m,device,days}));lsSet('pos.gs.sales.'+m,sig);sent++}
+  lsSet('pos.gs.salesLast',Date.now());return sent}
+$('#gsSales').onclick=async()=>{const g=gsGet(),m=$('#gsMsg');if(!g)return m.textContent='เชื่อม Google Drive ก่อน (ใส่ Web app URL แล้วกด "เชื่อมต่อและสำรองตอนนี้")';m.textContent='กำลังส่งยอดขาย…';try{await salesBackup(g,true);m.textContent=`ส่งยอดขายแล้ว: ไฟล์ "${(S.settings.name||'POS')}-ยอดขาย-${today().slice(0,7)}.csv" ในโฟลเดอร์ "POS Backup" (เปิดด้วย Google Sheets ได้)`}catch(e){m.textContent='ส่งไม่สำเร็จ: '+(e.message||e)}};
+/* ---------- เต็มจอ (ซ่อนแถบ Chrome) ---------- */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+async function fsOn(){const el=document.documentElement;try{await (el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen())}catch(e){toast('เครื่องนี้เปิดเต็มจอไม่ได้')}}
+async function fsOff(){try{await (document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen())}catch(e){}}
+$('#fsBtn').onclick=async()=>{if(fsEl()){lsSet('pos.fs',0);await fsOff()}else{lsSet('pos.fs',1);await fsOn()}};
+document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=fsEl()?'⤢':'⛶';$('#fsBtn').title=fsEl()?'ออกจากเต็มจอ':'เต็มจอ (ซ่อนแถบ Chrome)'});
+document.addEventListener('pointerdown',()=>{if(lsGet('pos.fs',0)&&!fsEl()&&!document.body.classList.contains('cust'))fsOn()},true);
+/* ---------- Android + ลิงก์ http (วง LAN): Chrome ปิด USB — บอกวิธีแก้ ---------- */
+(function(){const n=$('#secNote');if(!n)return;if(window.isSecureContext||!/Android/i.test(navigator.userAgent)){n.hidden=true;return}
+  const o=location.origin;n.hidden=false;n.innerHTML=`<b>Chrome ปิดการพิมพ์ผ่าน USB/บลูทูธ ในลิงก์ ${esc(o)}</b><p class="small" style="margin:6px 0">เพราะเป็นลิงก์ http (ไม่ใช่ https) แก้ครั้งเดียวบนเครื่องนี้:</p><ol class="small"><li>เปิดแท็บใหม่ พิมพ์ <b>chrome://flags/#unsafely-treat-insecure-origin-as-secure</b></li><li>ในช่องข้อความ ใส่ <b>${esc(o)}</b> แล้วเปลี่ยนเป็น <b>Enabled</b></li><li>กด <b>Relaunch</b> ให้ Chrome เปิดใหม่ แล้วกลับมาหน้านี้ กด "ค้นหาเครื่องพิมพ์ USB"</li></ol><p class="small">หรือใช้ "เครื่องพิมพ์ในตัว Sunmi / Wongnai POS (แอป RawBT)" ด้านล่าง ซึ่งไม่ต้องแก้อะไร</p>`})();
 /* ---------- ต้นทุน / ซื้อของ ---------- */
 let bEdit=null,bSalesCache={};
 const ym=d=>String(d||'').slice(0,7),unitP=b=>+b.qty>0?(+b.total||0)/(+b.qty):0;
@@ -2041,8 +2083,8 @@ function doPost(e) {
     if (!key_(b.key, true)) return out_({ ok: false, error: 'key' });
     const f = folder_(), name = String(b.name).replace(/[\\\\/:*?"<>|]/g, '_');
     const ex = f.getFilesByName(name); while (ex.hasNext()) ex.next().setTrashed(true);
-    const file = f.createFile(name, b.data, 'application/json');
-    const all = []; const it = f.getFiles(); while (it.hasNext()) all.push(it.next());
+    const file = f.createFile(name, b.data, /\\.csv$/i.test(name) ? 'text/csv' : 'application/json');
+    const all = []; const it = f.getFiles(); while (it.hasNext()) { const x = it.next(); if (x.getName().indexOf('-สำรอง-') >= 0) all.push(x); }
     all.sort((a, b) => b.getLastUpdated() - a.getLastUpdated()); all.slice(90).forEach(x => x.setTrashed(true));
     return out_({ ok: true, id: file.getId(), name });
   } catch (err) { return out_({ ok: false, error: String(err) }); } }
@@ -2070,7 +2112,7 @@ async function autoBackup(force){if(!S.loaded.p||!S.loaded.s)return;const sig=da
   const need=force||sig!==bkSig||Date.now()-lsGet('pos.bk.last',0)>6*3600e3;if(!need)return;
   if(!(g&&g.auto!==false)&&!fd)return;
   const data=JSON.stringify(await buildBackup(31));const name=bkName();let ok=false;
-  if(g&&g.auto!==false){try{await gsPost(g,name,data);lsSet('pos.gs.last',Date.now());lsSet('pos.gs.err','');ok=true}catch(e){lsSet('pos.gs.err',String(e.message||e).slice(0,80))}}
+  if(g&&g.auto!==false){try{await gsPost(g,name,data);lsSet('pos.gs.last',Date.now());lsSet('pos.gs.err','');ok=true;await salesBackup(g,false)}catch(e){lsSet('pos.gs.err',String(e.message||e).slice(0,80))}}
   if(fd){try{await fdWrite(fd,name,data);lsSet('pos.fd.last',Date.now());ok=true}catch(e){console.error(e)}}
   if(ok){bkSig=sig;lsSet('pos.bk.last',Date.now())}try{gsStat();fdStat()}catch(e){}}
 setInterval(()=>autoBackup(false),30*60*1000);setTimeout(()=>autoBackup(false),45000);

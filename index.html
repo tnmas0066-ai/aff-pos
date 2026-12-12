@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-13b">
+<meta name="build" content="2026-12-13c">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1478,6 +1478,11 @@ $('#vdAdd').onclick=()=>{vdDraft.push({name:'',code:''});drawVd();const ins=$$('
 /* void a receipt with an authorised code */
 const VREASONS=['สั่งผิด','ลูกค้ายกเลิก','คิดเงินผิด','ชำระผิดช่องทาง','อื่น ๆ'];
 function authBy(code){code=String(code||'').trim();if(!code)return null;const v=(S.settings.voiders||[]).find(x=>x.code&&x.code===code);if(v)return v.name||'ผู้มีสิทธิ์';if(S.settings.pin&&code===String(S.settings.pin))return'ผู้จัดการ (PIN)';return null}
+function authAsk(title,okLabel){return new Promise(res=>{
+  if(!(S.settings.voiders||[]).some(v=>v.code)&&!S.settings.pin){openDlg(`<h3>ยังไม่ได้ตั้งผู้มีสิทธิ์</h3><p>การลบบิลต้องใช้รหัสผู้มีสิทธิ์ ให้ผู้จัดการเข้า <b>หลังร้าน → ตั้งค่าร้าน</b> แล้วตั้ง <b>รหัส PIN หลังร้าน</b> หรือเพิ่มชื่อใน <b>สิทธิ์ยกเลิกใบเสร็จ</b> ก่อน</p><div class="foot"><button class="pri" id="aaNo">ตกลง</button></div>`);$('#aaNo').onclick=()=>{closeDlg();res(null)};return}
+  openDlg(`<h3 style="white-space:pre-line">${esc(title)}</h3><label for="aaCode">รหัสผู้มีสิทธิ์ (หรือ PIN หลังร้าน)</label><input id="aaCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:22px;letter-spacing:.3em;text-align:center"><p class="small" id="aaErr" style="color:var(--red)"></p><div class="foot"><button class="gh" id="aaX">ยกเลิก</button><button class="dan" id="aaOk">${esc(okLabel||'ยืนยัน')}</button></div>`);
+  let tries=0;const go=()=>{const by=authBy($('#aaCode').value);if(!by){tries++;$('#aaErr').textContent=tries>=5?'ใส่ผิดหลายครั้ง ลองใหม่ภายหลัง':'รหัสไม่ถูกต้อง หรือไม่มีสิทธิ์';$('#aaCode').value='';if(tries>=5){closeDlg();res(null)}return}closeDlg();res(by)};
+  $('#aaX').onclick=()=>{closeDlg();res(null)};$('#aaOk').onclick=go;$('#aaCode').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{try{$('#aaCode').focus()}catch(e){}},50)})}
 function voidFlow(o,after){
   if(o.void)return toast('บิลนี้ยกเลิกไปแล้ว');
   if(!(S.settings.voiders||[]).some(v=>v.code)&&!S.settings.pin)return openDlg(`<h3>ยังไม่ได้ตั้งผู้มีสิทธิ์ยกเลิก</h3><p>ให้ผู้จัดการเข้า <b>หลังร้าน → ตั้งค่าร้าน → สิทธิ์ยกเลิกใบเสร็จ</b> แล้วเพิ่มชื่อและรหัสก่อน</p><div class="foot"><button class="pri" id="vNo">ตกลง</button></div>`),$('#vNo').onclick=closeDlg;
@@ -1754,8 +1759,8 @@ async function delBills(day,ids){
   for(const o of removed){const k=(S.kds||[]).find(x=>x.oid===o.id||x.id===o.id);if(k)try{await queue(()=>db.doc('kds/'+k.id).delete())}catch(e){}}
   if(bOther&&bOther.d===day)bOther=null;renderBills();try{runReport()}catch(e){}return removed}
 async function askDel(day,list){if(!list.length)return toast('ไม่มีบิลให้ลบ');const sum=list.filter(o=>!o.void).reduce((a,o)=>a+o.total,0);
-  if(!(await ask(`ลบบิล ${list.length} ใบ (ยอดรวม ฿${money(sum)}) ของวันที่ ${day} ถาวร?\nลบแล้วยอดขายและรายงานจะไม่นับบิลเหล่านี้ (กู้คืนได้จากไฟล์สำรองเท่านั้น)`,'ลบถาวร',true)))return;
-  const r=await delBills(day,new Set(list.map(o=>o.id)));toast(`ลบบิลแล้ว ${r.length} ใบ`)}
+  const by=await authAsk(`ลบบิล ${list.length} ใบ (ยอดรวม ฿${money(sum)}) ของวันที่ ${day} ถาวร?\nลบแล้วยอดขายและรายงานจะไม่นับบิลเหล่านี้ (กู้คืนได้จากไฟล์สำรองเท่านั้น)`,'ลบถาวร');if(!by)return;
+  const r=await delBills(day,new Set(list.map(o=>o.id)));toast(`ลบบิลแล้ว ${r.length} ใบ (อนุมัติโดย ${by})`)}
 $('#billsDate').onchange=()=>{bOther=null;renderBills()};
 $('#billsDelDay').onclick=()=>askDel(billDay(),billList());
 $('#billsDelSel').onclick=()=>{const ids=new Set($$('#billsBody [data-sel]:checked').map(x=>x.dataset.sel));askDel(billDay(),billList().filter(o=>ids.has(o.id)))};
@@ -1763,7 +1768,7 @@ $('#billsBody').addEventListener('change',e=>{if(!e.target.matches('[data-sel]')
 function renderOpenList(){const el=$('#openList');if(!el)return;const l=S.open||[];
   el.innerHTML=l.length?l.map(o=>{const it=o.items||[],t=it.reduce((a,i)=>a+(+i.price||0)*(+i.qty||0),0);return`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);gap:8px"><div style="flex:1"><b>${esc(o.table?'โต๊ะ '+o.table:o.name||o.no||'บิลพัก')}</b> <span class="small mute">${o.time?hm(o.time):''}</span><div class="small mute">${it.map(i=>esc(i.name)+' ×'+i.qty).join(', ')||'ไม่มีรายการ'}</div></div><b class="num">฿${money(t)}</b><button class="gh" data-odel="${esc(o.id)}" style="color:var(--red)">ลบ</button></div>`}).join(''):'<p class="mute">ไม่มีบิลค้าง</p>'}
 $('#openList').addEventListener('click',async e=>{const b=e.target.closest('[data-odel]');if(!b)return;const o=(S.open||[]).find(x=>x.id===b.dataset.odel);if(!o)return;
-  if(!(await ask(`ลบบิลค้าง ${o.table?'โต๊ะ '+o.table:''} ถาวร? (ยังไม่ได้ชำระ จึงไม่มีผลกับยอดขาย)`,'ลบ',true)))return;if(cart.openId===o.id){cart=blank();renderCart()}
+  if(!(await authAsk(`ลบบิลค้าง ${o.table?'โต๊ะ '+o.table:''} ถาวร? (ยังไม่ได้ชำระ จึงไม่มีผลกับยอดขาย)`,'ลบ')))return;if(cart.openId===o.id){cart=blank();renderCart()}
   await queue(()=>db.doc('open/'+o.id).delete());if(o.qt)try{qtClose(o.qt,'cancel')}catch(e){}toast('ลบบิลค้างแล้ว')});
 /* ---------- โหมดทดลองใช้ ---------- */
 if(TRAIN){document.documentElement.classList.add('train');$('#trainBar').hidden=false}

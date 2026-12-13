@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-14g">
+<meta name="build" content="2026-12-14h">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1717,7 +1717,7 @@ function addDev(key,kind,name,h){PR.devs=PR.devs||[];PR.route=PR.route||{};
   DIR[key]={...DIR[key],...h};
   const want=m.lang==='tspl'?['st']:['rc','k'];want.forEach(r=>{if(!PR.route[r])PR.route[r]=key});
   savePR();renderDevs();toast(`เชื่อมต่อ ${name} แล้ว`)}
-async function restoreUSB(){if((PR.devs||[]).some(d=>d.key==='rawbt'))DIR.rawbt={usb:RAWDEV};if(hasSunmi)sunmiSetup();if(!hasUSB){renderDevs();return}try{for(const d of await navigator.usb.getDevices()){DIR[usbKey(d)]={...DIR[usbKey(d)],usb:d}}}catch(e){}renderDevs()}
+async function restoreUSB(){if((PR.devs||[]).some(d=>d.key==='rawbt'))DIR.rawbt={usb:RAWDEV};if(hasSunmi){sunmiSetup();appRestore()}if(!hasUSB){renderDevs();return}try{for(const d of await navigator.usb.getDevices()){DIR[usbKey(d)]={...DIR[usbKey(d)],usb:d}}}catch(e){}renderDevs()}
 if(hasUSB){try{navigator.usb.addEventListener('connect',e=>{DIR[usbKey(e.device)]={usb:e.device};renderDevs()});navigator.usb.addEventListener('disconnect',e=>{const k=usbKey(e.device);if(DIR[k])delete DIR[k].usb;renderDevs()})}catch(e){}}
 const PRN_FILTERS=[{classCode:7},{classCode:255},...[0x0483,0x0416,0x1fc9,0x28e9,0x6868,0x1504,0x0fe6,0x20d1,0x2d37,0x154f,0x0dd4,0x04b8,0x0519,0x1d90].map(vendorId=>({vendorId}))];
 async function findUSB(all){if(!navigator.usb){toast(hasSunmi?'ในแอปร้านใช้เครื่องพิมพ์ในตัวได้เลย ไม่ต้องค้นหา USB':'เครื่อง/เบราว์เซอร์นี้ต่อ USB ตรงไม่ได้ — ใช้ Chrome ผ่านลิงก์ https หรือแอปร้าน');return}try{const d=await navigator.usb.requestDevice({filters:all===true?[]:PRN_FILTERS});addDev(usbKey(d),'usb',d.productName||d.manufacturerName||'เครื่องพิมพ์ USB',{usb:d});return usbKey(d)}catch(e){if(e&&e.name==='NotFoundError')return;devErr(e)}}
@@ -1727,7 +1727,7 @@ async function findBT(key){if(!navigator.bluetooth){toast('เครื่อง
   if(!ch)throw new Error('ไม่พบช่องส่งข้อมูลของเครื่องพิมพ์');
   addDev('bt:'+d.id,'bt',d.name||'เครื่องพิมพ์บลูทูธ',{bt:ch});d.addEventListener('gattserverdisconnected',()=>{const k='bt:'+d.id;if(DIR[k])delete DIR[k].bt;renderDevs()});return 'bt:'+d.id}
   catch(e){if(e&&e.name==='NotFoundError')return;devErr(e)}}
-function usbInfo(d){if(d&&d.sunmi)return 'เครื่องพิมพ์ในตัว Sunmi (ผ่านแอปร้าน) · '+sunmiStatus();if(d&&d.raw)return 'RawBT (แอปพิมพ์บน Android)';try{const h=n=>(n||0).toString(16).padStart(4,'0');const cf=(d.configurations||[]).map(c=>c.interfaces.map(i=>i.alternates.map(a=>`#${i.interfaceNumber} คลาส ${a.interfaceClass} [${a.endpoints.map(e=>e.direction+'/'+e.type).join(', ')||'ไม่มีช่องส่ง'}]`).join(' ')).join(' ')).join(' | ');return`${d.productName||'?'} (${d.manufacturerName||'?'}) VID ${h(d.vendorId)} PID ${h(d.productId)} · คลาสอุปกรณ์ ${d.deviceClass} · ${cf}`}catch(e){return String(e)}}
+function usbInfo(d){if(d&&d.app)return (d.app==='bt'?'บลูทูธ':'USB')+' ผ่านแอปร้าน · '+d.id;if(d&&d.sunmi)return 'เครื่องพิมพ์ในตัว Sunmi (ผ่านแอปร้าน) · '+sunmiStatus();if(d&&d.raw)return 'RawBT (แอปพิมพ์บน Android)';try{const h=n=>(n||0).toString(16).padStart(4,'0');const cf=(d.configurations||[]).map(c=>c.interfaces.map(i=>i.alternates.map(a=>`#${i.interfaceNumber} คลาส ${a.interfaceClass} [${a.endpoints.map(e=>e.direction+'/'+e.type).join(', ')||'ไม่มีช่องส่ง'}]`).join(' ')).join(' ')).join(' | ');return`${d.productName||'?'} (${d.manufacturerName||'?'}) VID ${h(d.vendorId)} PID ${h(d.productId)} · คลาสอุปกรณ์ ${d.deviceClass} · ${cf}`}catch(e){return String(e)}}
 async function usbEP(d){
   if(!d.opened)await d.open();
   const confs=d.configurations||[];
@@ -1742,7 +1742,7 @@ async function usbEP(d){
 const withTO=(p,ms,msg)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'TIMEOUT')),ms))]);
 async function usbRefind(d){try{const k=usbKey(d);for(const x of await navigator.usb.getDevices()){if(usbKey(x)===k){for(const kk in DIR)if(DIR[kk]&&DIR[kk].usb===d)DIR[kk].usb=x;DIR[k]={...DIR[k],usb:x};return x}}}catch(e){}return d}
 async function usbReset(d){try{if(d.opened)await withTO(d.close(),3000)}catch(e){}await sleep(300)}
-async function sendUSB(d,bytes){if(d&&d.sunmi)return sendSunmi(bytes);if(d&&d.raw)return sendRawBT(bytes);
+async function sendUSB(d,bytes){if(d&&d.sunmi)return sendSunmi(bytes);if(d&&d.app)return sendApp(d,bytes);if(d&&d.raw)return sendRawBT(bytes);
   let tries=0,last=null;const CH=+PR.usbChunk||1024;
   while(tries<3){try{const ep=await withTO(usbEP(d),6000,'เปิดเครื่องพิมพ์ไม่ทัน');
       for(let i=0;i<bytes.length;i+=CH){const part=bytes.slice(i,i+CH);let r=await withTO(d.transferOut(ep,part),10000,'เครื่องพิมพ์ไม่ตอบสนอง');
@@ -1835,7 +1835,11 @@ function renderDevs(){renderChip();
    <div class="row">${on?'':`<button class="gh" data-a="re">เชื่อมต่อ</button>`}<select data-a="lang" aria-label="ชนิดเครื่องพิมพ์" style="width:auto"><option value="escpos" ${d.lang==='escpos'?'selected':''}>เครื่องพิมพ์ใบเสร็จ</option><option value="tspl" ${d.lang==='tspl'?'selected':''}>เครื่องพิมพ์ฉลาก</option></select><button class="gh" data-a="del" aria-label="ลบเครื่องพิมพ์">ลบ</button></div>
    <div class="roles"><span class="mute small" style="align-self:center">ใช้พิมพ์:</span>${Object.entries(ROLES).filter(([r])=>r!=='qr'||d.lang!=='tspl').map(([r,l])=>`<button data-a="role" data-r="${r}" aria-pressed="${r==='qr'?qrDevKey()===d.key:route[r]===d.key}">${l}</button>`).join('')}<button class="gh" data-a="test">ทดสอบพิมพ์</button><button class="gh" data-a="probe">พิมพ์ไม่ออก? ตรวจหาวิธีพิมพ์</button></div></div>`}).join('');
   const noDirect=!hasUSB&&!hasBT;
-  if(hasSunmi){$('#fGuide').innerHTML=`<div class="card" style="border:2px solid var(--green,#2e9d5b);margin-top:10px"><b>แอปร้าน · เครื่องพิมพ์ในตัว Sunmi: ${esc(sunmiStatus())}</b><p class="small" style="margin:6px 0">ในแอปร้านพิมพ์เข้าเครื่องพิมพ์ในตัวได้ตรง ไม่ต้องค้นหาเครื่องหรือใช้ RawBT</p><button class="pri" id="fSun">ใช้เครื่องพิมพ์ในตัวพิมพ์ใบเสร็จและใบสั่งครัว</button></div>`;$('#fSun').onclick=()=>{sunmiSetup(true);toast('ตั้งเครื่องพิมพ์ในตัวแล้ว');$('#rcTest').click()};return}
+  if(hasSunmi){const inf=sunmiInfo();$('#fGuide').innerHTML=`<div class="card" style="border:2px solid var(--green,#2e9d5b);margin-top:10px"><b>แอปร้าน · เครื่องพิมพ์ในตัว Sunmi: ${esc(sunmiStatus())}</b><p class="small" style="margin:6px 0">ในแอปร้านพิมพ์เข้าเครื่องพิมพ์ในตัวได้ตรง ไม่ต้องค้นหาเครื่องหรือใช้ RawBT${inf.model?` · รุ่น ${esc(inf.model)}`:''}${inf.app?` · แอป ${esc(inf.app)}`:''}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="pri" id="fSun">ใช้เครื่องพิมพ์ในตัวพิมพ์ใบเสร็จและใบสั่งครัว</button>${SB.textTest?'<button class="gh" id="fSunT">พิมพ์ทดสอบแบบตัวอักษร</button>':''}</div><p class="small" id="fSunMsg" style="margin:6px 0 0"></p></div>
+   <div class="card" style="margin-top:10px"><b>เครื่องพิมพ์อื่น (เช่น เครื่องพิมพ์สติ๊กเกอร์)</b>${appOK()?`<p class="small mute" style="margin:6px 0">เสียบสาย USB หรือจับคู่บลูทูธในการตั้งค่าเครื่องก่อน แล้วกดค้นหา</p><button class="gh" id="fAppScan">ค้นหาเครื่องพิมพ์ USB / บลูทูธ</button><div id="fAppList"></div>`:'<p class="small" style="margin:6px 0">แอปร้านเวอร์ชันนี้ยังต่อเครื่องพิมพ์อื่นไม่ได้ — ดาวน์โหลดแอปเวอร์ชันใหม่ แล้วติดตั้งทับ (ข้อมูลไม่หาย)</p>'}</div>`;
+   $('#fSun').onclick=()=>{sunmiSetup(true);toast('ตั้งเครื่องพิมพ์ในตัวแล้ว');$('#rcTest').click()};
+   if($('#fSunT'))$('#fSunT').onclick=()=>{const r=String(SB.textTest('TEST OK  POS\n'+new Date().toLocaleString('th-TH')));$('#fSunMsg').textContent=r==='ok'?'ส่งแล้ว — ถ้ากระดาษไม่ออก ตรวจว่ามีกระดาษและปิดฝาสนิท':'พิมพ์ไม่ได้: '+r.replace(/^err:/,'');$('#fSunMsg').style.color=r==='ok'?'':'var(--red)'};
+   if($('#fAppScan'))$('#fAppScan').onclick=()=>{$('#fAppList').innerHTML=appScanHTML()};return}
   if(noDirect&&isAndroid){$('#fGuide').innerHTML=`<div class="card" style="border:2px solid #e0a030;margin-top:10px"><b>เบราว์เซอร์นี้ต่อเครื่องพิมพ์เองไม่ได้</b><p class="small" style="margin:6px 0">${window.isSecureContext?'':'เปิดผ่านลิงก์ http (ไม่ปลอดภัย) Chrome จึงปิดการต่อ USB/บลูทูธ · '}เครื่อง POS Sunmi แนะนำให้ใช้<b>แอปร้าน</b> ซึ่งพิมพ์เข้าเครื่องพิมพ์ในตัวได้ทันที</p><a class="pri" style="display:inline-block;padding:10px 16px;border-radius:10px;text-decoration:none" href="${esc((GH_URL||APP_URL||'')+'app')}">ดาวน์โหลดแอปร้าน</a></div>`;return}
   $('#fGuide').innerHTML=(noDirect?`<p><b>เบราว์เซอร์นี้ (Safari / iPad) ค้นหาเครื่องพิมพ์เองไม่ได้</b> ใช้ขั้นตอนนี้แทน หรือเปิดโปรแกรมด้วย Google Chrome บนคอมเพื่อให้ค้นหาและพิมพ์ตรงได้</p>`:devs.length?'':`<p class="mute small">ยังไม่มีเครื่องพิมพ์ที่เชื่อมต่อ ถ้าไม่เชื่อมต่อ โปรแกรมจะใช้หน้าต่างพิมพ์ของเครื่องตามปกติ</p>`)
    +(noDirect?`<ol><li>เปิด <b>การตั้งค่าระบบ → เครื่องพิมพ์และสแกนเนอร์</b> แล้วกด + เพิ่ม Xprinter</li><li>ตั้ง <b>เครื่องพิมพ์ค่าเริ่มต้น</b> เป็น Xprinter ใบเสร็จ</li><li>กดปุ่มทดสอบด้านล่าง เลือกเครื่องในหน้าต่างพิมพ์ ตั้งขอบเป็น "ไม่มี" แล้วพิมพ์</li></ol><div class="row"><button class="gh" data-t="rc">ทดสอบใบเสร็จ</button><button class="gh" data-t="k">ทดสอบใบสั่งครัว</button><button class="gh" data-t="st">ทดสอบสติ๊กเกอร์</button></div>`:'');
@@ -2836,7 +2840,8 @@ function wzEnd(ok){if(!ok&&wz){PR.route=wz.keep.route;PR.method=wz.keep.method;s
 $('#wzStart').onclick=wzStart;
 /* ---------- แอป Android ของร้าน (android/): window.SunmiBridge = สะพานไปเครื่องพิมพ์ในตัว Sunmi และบันทึกไฟล์ ----------
    SunmiBridge.status() → 'ready' | 'binding' | 'none' · print(base64 ESC/POS) → 'ok' | 'err:…' · saveFile(name, base64, mime) → 'ok:path' | 'err:…' */
-function sunmiStatus(){try{const s=SB.status();return s==='ready'?'พร้อมพิมพ์':s==='binding'?'กำลังเชื่อมต่อเครื่องพิมพ์…':'ไม่พบบริการพิมพ์ Sunmi ในเครื่องนี้'}catch(e){return 'ไม่พบแอปร้าน'}}
+function sunmiInfo(){try{return SB.info?JSON.parse(SB.info()):{}}catch(e){return{}}}
+function sunmiStatus(){try{const s=SB.status();if(s!=='ready')return s==='binding'?'กำลังเชื่อมต่อเครื่องพิมพ์…':'ไม่พบบริการพิมพ์ Sunmi ในเครื่องนี้';const i=sunmiInfo();return i.stateText?(i.state===1?'พร้อมพิมพ์':i.stateText)+(i.paper?' · กระดาษ '+i.paper:''):'พร้อมพิมพ์'}catch(e){return 'ไม่พบแอปร้าน'}}
 async function sendSunmi(bytes){let r='';for(let i=0;i<10;i++){r=String(SB.print(rawB64(bytes)));if(r!=='err:binding')break;await sleep(500)}
   if(r!=='ok'){const e=new Error(r.replace(/^err:/,'')||'พิมพ์ไม่สำเร็จ');e.info=sunmiStatus();throw e}}
 function sunmiSetup(force){DIR.sunmi={usb:SUNDEV};PR.devs=PR.devs||[];PR.route=PR.route||{};
@@ -2845,12 +2850,33 @@ function sunmiSetup(force){DIR.sunmi={usb:SUNDEV};PR.devs=PR.devs||[];PR.route=P
   if(force||!lsGet('pos.sunmiAuto','')){PR.route.rc='sunmi';PR.route.k='sunmi';PR.okDev={...(PR.okDev||{}),sunmi:1};PR.rcOn=true;PR.kOn=true;lsSet('pos.sunmiAuto','1')}
   sunmiFixRoutes();savePR();try{renderDevs()}catch(e){}}
 // ในแอปร้าน RawBT / USB / บลูทูธ ใช้ไม่ได้ (เช่น ค่าที่กู้คืนมาจาก Chrome) → ย้ายใบเสร็จ/ใบสั่งครัวไปเครื่องพิมพ์ในตัว
-function sunmiFixRoutes(){const r=PR.route=PR.route||{};let ch=false;for(const k of['rc','k']){const d=(PR.devs||[]).find(x=>x.key===r[k]);if(!r[k]||(d&&d.key!=='sunmi'&&d.lang!=='tspl')){r[k]='sunmi';ch=true}}
+function sunmiFixRoutes(){const r=PR.route=PR.route||{};let ch=false;for(const k of['rc','k']){const d=(PR.devs||[]).find(x=>x.key===r[k]);if(!r[k]||(d&&d.key!=='sunmi'&&!/^a[ub]:/.test(d.key)&&d.lang!=='tspl')){r[k]='sunmi';ch=true}}
   if(!(PR.devs||[]).some(d=>d.key==='sunmi')){PR.devs=[...(PR.devs||[]),{key:'sunmi',kind:'usb',name:'เครื่องพิมพ์ในตัว (Sunmi)',lang:'escpos'}];ch=true}
   if(ch)PR.okDev={...(PR.okDev||{}),sunmi:1};return ch}
 async function sunmiSave(o){const b=o.data instanceof Blob?o.data:new Blob([o.data]);
   const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=rej;fr.readAsDataURL(b)});
   const r=String(SB.saveFile(o.filename,b64,b.type||'application/octet-stream'));if(!r.startsWith('ok'))throw new Error(r);toast('บันทึกไฟล์ไว้ที่ Download: '+o.filename)}
+
+/* ---- เครื่องพิมพ์ USB / บลูทูธ อื่นที่ต่อกับเครื่องนี้ (เช่น เครื่องพิมพ์สติ๊กเกอร์) ส่งผ่านแอปร้าน · key: au:<vid:pid:path> / ab:<mac> ---- */
+function appOK(){return hasSunmi&&!!(SB.usbList&&SB.usbPrint&&SB.btList&&SB.btPrint)}
+function appHandle(key){return key.startsWith('ab:')?{usb:{app:'bt',id:key.slice(3)}}:{usb:{app:'usb',id:key.slice(3)}}}
+function appRestore(){if(!appOK())return;(PR.devs||[]).forEach(d=>{if(/^a[ub]:/.test(d.key))DIR[d.key]=appHandle(d.key)})}
+async function sendApp(d,bytes){const b64=rawB64(bytes);let r='';
+  for(let i=0;i<20;i++){r=String(d.app==='bt'?SB.btPrint(d.id,b64):SB.usbPrint(d.id,b64));if(r!=='err:permission')break;if(i===0)toast(d.app==='bt'?'กดอนุญาตบลูทูธในหน้าต่างที่ขึ้นมา':'กด "ตกลง" ให้แอปใช้เครื่องพิมพ์ USB');await sleep(1000)}
+  if(r!=='ok'){const e=new Error(r==='err:permission'?'ยังไม่ได้อนุญาตให้แอปใช้เครื่องพิมพ์':r.replace(/^err:/,''));e.info=usbInfo(d);throw e}}
+function appScan(){let u=[],b=[];try{u=JSON.parse(SB.usbList()||'[]')}catch(e){}try{b=JSON.parse(SB.btList()||'[]')}catch(e){}
+  const btPerm=b[0]==='permission';if(btPerm)b=[];
+  const have=new Set((PR.devs||[]).map(d=>d.key));
+  const rows=[...u.map(x=>({key:'au:'+x.key,name:x.name,kind:'usb',t:'USB'})),...b.map(x=>({key:'ab:'+x.key,name:x.name,kind:'bt',t:'บลูทูธ'}))].filter(x=>!have.has(x.key));
+  return{rows,btPerm}}
+function appScanHTML(){const{rows,btPerm}=appScan();
+  return(rows.length?rows.map(x=>`<div class="row" style="gap:8px;margin:6px 0;align-items:center"><span style="flex:1">${esc(x.name)} <span class="mute small">${x.t}</span></span><button class="gh" data-apadd="${esc(x.key)}" data-apn="${esc(x.name)}" data-apk="${x.kind}">เพิ่ม</button></div>`).join(''):'<p class="small mute">ไม่พบเครื่องพิมพ์อื่น — เสียบสาย USB หรือจับคู่บลูทูธในการตั้งค่าเครื่องก่อน แล้วกดค้นหาอีกครั้ง</p>')
+   +(btPerm?'<p class="small" style="color:var(--red)">กดอนุญาต "อุปกรณ์ใกล้เคียง" ที่หน้าต่างที่ขึ้นมา แล้วกดค้นหาอีกครั้ง</p>':'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-apadd]');if(!b)return;const key=b.dataset.apadd,name=b.dataset.apn,kind=b.dataset.apk;
+  addDev(key,kind,name,appHandle(key));const m=(PR.devs||[]).find(d=>d.key===key);
+  // เครื่องพิมพ์ที่เพิ่มในแอปส่วนใหญ่คือเครื่องพิมพ์สติ๊กเกอร์ → ใช้พิมพ์สติ๊กเกอร์
+  if(m&&!/xp-?(58|80)|receipt|ใบเสร็จ/i.test(name)){m.lang='tspl';PR.route={...(PR.route||{}),st:key};if(PR.route.rc===key)PR.route.rc='sunmi';if(PR.route.k===key)PR.route.k='sunmi'}
+  savePR();renderDevs();toast('เพิ่ม '+name+' แล้ว — กด "ทดสอบพิมพ์" ที่เครื่องนี้')});
 }
 
 </script>

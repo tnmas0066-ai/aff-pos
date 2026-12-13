@@ -5,6 +5,12 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Android 11+: ให้แอปมองเห็นบริการพิมพ์ในตัวของ Sunmi -->
     <queries>
@@ -12,7 +18,7 @@
     </queries>
 
     <application
-        android:label="Bar Raks POS"
+        android:label="POS"
         android:icon="@android:drawable/ic_menu_agenda"
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true"

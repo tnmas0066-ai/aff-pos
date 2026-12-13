@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-13f">
+<meta name="build" content="2026-12-13g">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -531,9 +531,9 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
    <p class="mute small">เปลี่ยนแล้วเห็นผลทันที กด "บันทึก" เพื่อใช้กับทุกเครื่อง</p>
   </div>
   <div data-sec="size"><label class="chk" style="margin-top:0"><input type="checkbox" id="szOn"> เปิดปุ่ม "ขนาด" (เล็ก / กลาง / ใหญ่) ข้างปุ่มโน้ตในบิล</label>
-   <p class="mute small">ใส่ราคาที่บวก/ลบจากราคาเมนูปกติ เช่น เล็ก -5, กลาง 0, ใหญ่ 10 (ใส่ 0 = ราคาเท่าเดิม)</p>
+   <p class="mute small">ค่ากลาง (ใช้กับหมวดที่ไม่ได้ตั้งแยก) · ใส่ราคาที่บวก/ลบจากราคาเมนูปกติ เช่น เล็ก -5, กลาง 0, ใหญ่ 10</p>
    <div class="two"><div><label for="szS">เล็ก (บาท)</label><input id="szS" type="number" step="1" inputmode="numeric"></div><div><label for="szM">กลาง (บาท)</label><input id="szM" type="number" step="1" inputmode="numeric"></div><div><label for="szL">ใหญ่ (บาท)</label><input id="szL" type="number" step="1" inputmode="numeric"></div></div>
-   <label>ใช้กับหมวด (ไม่ติ๊กเลย = ทุกเมนู)</label><div id="szCats" class="row" style="gap:6px 14px;flex-wrap:wrap"></div>
+   <label>แยกตามหมวด</label><p class="mute small" style="margin-top:0">ติ๊กหมวดที่ให้มีปุ่มขนาด (ไม่ติ๊กเลย = ทุกเมนู) · ช่องราคาที่เว้นว่างจะใช้ค่ากลาง เช่น กาแฟ ใหญ่ +15 · มัทฉะ ใหญ่ +25</p><div id="szCats" style="overflow-x:auto"></div>
   </div>
   <div data-sec="pin"><label for="sPin">รหัส PIN เข้าหน้า Admin (4–6 หลัก) — ถ้าตั้งไว้ ต้องใส่ PIN ก่อนเข้าหลังร้าน</label><input id="sPin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="off" placeholder="เว้นว่าง = ไม่ล็อก"></div>
   <div class="row" style="margin-top:14px"><span class="mute small" id="setMsg"></span><span class="sp"></span><button class="pri" type="submit">บันทึก</button></div>
@@ -979,11 +979,14 @@ function optFor(p){return(S.optG||[]).filter(g=>g&&(g.choices||[]).length&&((g.c
 const optLabel=p=>{const n=optFor(p).map(g=>String(g.name).replace(/^เลือก\s*/,'')).filter(Boolean);return n.length?n.slice(0,2).join('/')+(n.length>2?'…':''):'ตัวเลือก'};
 /* ---------- ขนาดแก้ว เล็ก/กลาง/ใหญ่ ---------- */
 const SZ={S:'เล็ก',M:'กลาง',L:'ใหญ่'},sgn=v=>(+v>0?'+':'')+opN(+v||0);
-function szCfg(){const z=S.settings.size||{},d=z.d||{};return{on:z.on!==false,d:{S:+d.S||0,M:+d.M||0,L:+d.L||0},cats:z.cats||[]}}
+function szCfg(){const z=S.settings.size||{},d=z.d||{};return{on:z.on!==false,d:{S:+d.S||0,M:+d.M||0,L:+d.L||0},cats:z.cats||[],byCat:z.byCat||{}}}
+function szD(p){const z=szCfg(),c=(z.byCat||{})[(p&&p.cat)||'อื่น ๆ']||{},o={};for(const k in SZ)o[k]=(c[k]===''||c[k]==null||isNaN(+c[k]))?z.d[k]:+c[k];return o}
+function szByCatForm(){const o={};$$('#szCats tr[data-c]').forEach(r=>{const c=r.dataset.c,v={};r.querySelectorAll('[data-k]').forEach(i=>{if(i.value.trim()!=='')v[i.dataset.k]=+i.value||0});if(Object.keys(v).length)o[c]=v});return o}
 function szFor(p){const z=szCfg();return!!p&&z.on&&(!z.cats.length||z.cats.includes(p.cat||'อื่น ๆ'))}
 function drawSz(z){if(!$('#szOn'))return;z=z||{};const d=z.d||{},sel=z.cats||[];$('#szOn').checked=z.on!==false;$('#szS').value=+d.S||0;$('#szM').value=+d.M||0;$('#szL').value=+d.L||0;
-  $('#szCats').innerHTML=catList().map(c=>`<label class="chk" style="margin:0"><input type="checkbox" value="${esc(c)}" ${sel.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')||'<span class="mute small">ยังไม่มีหมวด</span>'}
-function szPick(line,p){const z=szCfg(),base=r2(+p.price+(line.opts||[]).reduce((a,o)=>a+(+o.p||0),0));
+  const bc=z.byCat||{},cs=catList();
+  $('#szCats').innerHTML=cs.length?`<table class="szT" style="border-collapse:collapse;min-width:380px"><thead><tr><th style="text-align:left;padding:4px 8px">หมวด</th><th style="text-align:right;padding:4px 8px">เล็ก</th><th style="text-align:right;padding:4px 8px">กลาง</th><th style="text-align:right;padding:4px 8px">ใหญ่</th></tr></thead><tbody>${cs.map(c=>`<tr data-c="${esc(c)}" style="border-top:1px solid var(--line)"><td style="padding:4px 8px"><label class="chk" style="margin:0"><input type="checkbox" data-szc value="${esc(c)}" ${sel.includes(c)?'checked':''}> ${esc(c)}</label></td>${Object.keys(SZ).map(k=>`<td style="padding:4px 8px;text-align:right"><input data-k="${k}" type="number" step="1" inputmode="numeric" value="${bc[c]&&bc[c][k]!=null?bc[c][k]:''}" placeholder="${+d[k]||0}" style="width:76px;text-align:right"></td>`).join('')}</tr>`).join('')}</tbody></table>`:'<span class="mute small">ยังไม่มีหมวด</span>'}
+function szPick(line,p){const z={d:szD(p)},base=r2(+p.price+(line.opts||[]).reduce((a,o)=>a+(+o.p||0),0));
   openDlg(`<h3>เลือกขนาด · ${esc(p.name)}</h3><div class="szG" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0">${Object.keys(SZ).map(k=>`<button type="button" class="${line.size===k?'pri':'gh'}" data-sz="${k}" style="min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:20px;font-weight:700">${SZ[k]}<small style="font-size:14px;font-weight:500">฿${money(base+z.d[k])}${z.d[k]?` (${sgn(z.d[k])})`:''}</small></button>`).join('')}</div><p class="small mute" style="margin:0 0 6px">กดค้างที่ปุ่มขนาด เพื่อแก้ราคาของขนาดนั้น (ต้องใส่รหัสผู้มีสิทธิ์)</p><div class="foot"><button class="gh" id="szNone">ไม่ระบุขนาด</button><button class="gh" id="szX">ปิด</button></div>`);
   const set=k=>{if(k)line.size=k;else delete line.size;optApply(line,p,line.opts||[]);closeDlg();renderCart()};
   dlg.querySelectorAll('[data-sz]').forEach(b=>{let t=0,lp=false;const stop=()=>{clearTimeout(t);b.style.transform=''};
@@ -991,18 +994,18 @@ function szPick(line,p){const z=szCfg(),base=r2(+p.price+(line.opts||[]).reduce(
     ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));b.oncontextmenu=e=>e.preventDefault();
     b.onclick=()=>{if(lp){lp=false;return}set(b.dataset.sz)}});$('#szNone').onclick=()=>set(null);$('#szX').onclick=closeDlg}
 async function szEdit(k,line,p){const by=await authAsk(`แก้ราคาขนาด "${SZ[k]}"`,'ถัดไป');if(!by)return szPick(line,p);
-  const z=szCfg(),base=r2(+p.price+(line.opts||[]).reduce((a,o)=>a+(+o.p||0),0));
-  openDlg(`<h3>แก้ราคาขนาด "${SZ[k]}"</h3><label for="szEv">บวก/ลบจากราคาเมนูปกติ (บาท) เช่น -5 หรือ 10</label><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">${[-5,-1,1,5].map(d=>`<button type="button" class="gh" data-ed="${d}" style="min-height:40px">${d>0?'+':''}${d}</button>`).join('')}<input id="szEv" type="number" step="1" inputmode="numeric" value="${z.d[k]}" style="width:110px;text-align:right;font-size:20px;font-weight:700"></div>
-   <p style="margin:10px 0 4px">${esc(p.name)} ขนาด${SZ[k]} = <b id="szEp"></b></p><p class="small mute">ราคานี้ใช้กับทุกเมนูที่มีปุ่มขนาด · อนุมัติโดย ${esc(by)}</p><div class="foot"><button class="gh" id="szEx">ยกเลิก</button><button class="pri" id="szEo">บันทึกราคา</button></div>`);
+  const z={d:szD(p)},cat=p.cat||'อื่น ๆ',base=r2(+p.price+(line.opts||[]).reduce((a,o)=>a+(+o.p||0),0));
+  openDlg(`<h3>แก้ราคาขนาด "${SZ[k]}" · หมวด${esc(cat)}</h3><label for="szEv">บวก/ลบจากราคาเมนูปกติ (บาท) เช่น -5 หรือ 10</label><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">${[-5,-1,1,5].map(d=>`<button type="button" class="gh" data-ed="${d}" style="min-height:40px">${d>0?'+':''}${d}</button>`).join('')}<input id="szEv" type="number" step="1" inputmode="numeric" value="${z.d[k]}" style="width:110px;text-align:right;font-size:20px;font-weight:700"></div>
+   <p style="margin:10px 0 4px">${esc(p.name)} ขนาด${SZ[k]} = <b id="szEp"></b></p><p class="small mute">ราคานี้ใช้กับทุกเมนูในหมวด "${esc(cat)}" (หมวดอื่นไม่เปลี่ยน) · อนุมัติโดย ${esc(by)}</p><div class="foot"><button class="gh" id="szEx">ยกเลิก</button><button class="pri" id="szEo">บันทึกราคา</button></div>`);
   const ev=$('#szEv'),pv=()=>{$('#szEp').textContent='฿'+money(Math.max(0,base+(+ev.value||0)))};pv();ev.oninput=pv;
   dlg.querySelectorAll('[data-ed]').forEach(x=>x.onclick=()=>{ev.value=(+ev.value||0)+(+x.dataset.ed);pv()});
   $('#szEx').onclick=()=>szPick(line,p);
-  $('#szEo').onclick=async()=>{const v=r2(+ev.value||0),cur=S.settings.size||{},nz={on:cur.on!==false,cats:cur.cats||[],d:{...szCfg().d,[k]:v}};
+  $('#szEo').onclick=async()=>{const v=r2(+ev.value||0),cur=S.settings.size||{},bc=JSON.parse(JSON.stringify(cur.byCat||{})),nz={on:cur.on!==false,cats:cur.cats||[],d:szCfg().d,byCat:bc};bc[cat]={...(bc[cat]||{}),[k]:v};
     S.settings={...S.settings,size:nz};try{await queue(()=>db.doc('config/settings').update({size:nz}))}catch(e){fail(e)}
-    cart.items.forEach(i=>{if(i.size===k&&!i.sent){const pp=S.products.find(x=>x.id===i.pid);if(pp)optApply(i,pp,i.opts||[])}});renderCart();
-    toast(`ราคาขนาด${SZ[k]} = ${sgn(v)} บาท (อนุมัติโดย ${by})`);szPick(line,p)}}
+    cart.items.forEach(i=>{if(i.size===k&&!i.sent){const pp=S.products.find(x=>x.id===i.pid);if(pp&&(pp.cat||'อื่น ๆ')===cat)optApply(i,pp,i.opts||[])}});renderCart();try{drawSz(nz)}catch(e){}
+    toast(`${cat} ขนาด${SZ[k]} = ${sgn(v)} บาท (อนุมัติโดย ${by})`);szPick(line,p)}}
 function optApply(line,p,sel){delete line.adj;const add=sel.reduce((a,o)=>a+(+o.p||0),0);line.name=sel.length?p.name+' ('+sel.map(o=>o.n+(o.p?(o.p>0?' +':' ')+opN(o.p):'')).join(', ')+')':p.name;line.price=r2(+p.price+add);if(sel.length){line.opts=sel;line.osig=sel.map(o=>o.g+':'+o.n).join('|')}else{delete line.opts;delete line.osig}
-  if(line.size&&SZ[line.size]){line.name+=' ['+SZ[line.size]+']';line.price=r2(line.price+szCfg().d[line.size])}}
+  if(line.size&&SZ[line.size]){line.name+=' ['+SZ[line.size]+']';line.price=r2(line.price+szD(p)[line.size])}}
 function optPick(p,line){const gs=optFor(p),sel={};gs.forEach(g=>{const had=line&&line.opts?line.opts.filter(o=>o.g===g.name).map(o=>g.choices.findIndex(c=>c.n===o.n)).filter(x=>x>=0):[];sel[g.id]=had.length?had:g.multi?[]:(g.req?[0]:[])});
   const tot=()=>r2(+p.price+gs.reduce((a,g)=>a+sel[g.id].reduce((b,ix)=>b+(+g.choices[ix].p||0),0),0));
   const draw=()=>{$('#opBody').innerHTML=gs.map(g=>`<div class="opG"><h4>${esc(g.name)} <small>${g.multi?'เลือกได้หลายอย่าง':g.req?'เลือก 1 อย่าง':'ไม่เลือกก็ได้'}</small></h4><div class="opC">${g.choices.map((c,ix)=>`<button type="button" data-g="${esc(g.id)}" data-ix="${ix}" aria-pressed="${sel[g.id].includes(ix)}">${esc(c.n)}${+c.p?`<i>${c.p>0?'+':''}${opN(c.p)}</i>`:''}</button>`).join('')}</div></div>`).join('');$('#opTot').textContent='฿'+money(tot())};
@@ -2120,7 +2123,7 @@ function applySettings(){const s=S.settings;applyTheme(s);if(!$('#setForm').cont
   $('#rStaff').innerHTML='<option value="">พนักงานทั้งหมด</option>'+sl.map(n=>`<option>${esc(n)}</option>`).join('');
   renderCart();renderMembers()}
 $('#setForm').addEventListener('submit',async e=>{e.preventDefault();if(!S.loaded.s)return toast('รอโหลดการตั้งค่าก่อน');
-  const body={name:$('#sName').value.trim()||DEF.name,addr:$('#sAddr').value.trim(),tax:$('#sTax').value.trim(),vatMode:$('#sVatMode').value,svc:Math.max(0,+$('#sSvc').value||0),pointPer:Math.max(1,+$('#sPer').value||DEF.pointPer),pointVal:Math.max(0,+$('#sVal').value||0),promptpay:$('#sPromptPay').value.trim(),foot:$('#sFoot').value.trim(),staff:$('#sStaff').value.trim()||DEF.staff,...themeForm(),rcTitle:$('#rTitle').value.trim(),rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm(),rcHead:$('#rHead').value.trim(),rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),voiders:vdDraft.map(v=>({name:v.name.trim(),code:String(v.code||'').trim()})).filter(v=>v.name||v.code),pin:$('#sPin').value.replace(/\D/g,'').slice(0,6),size:{on:$('#szOn').checked,d:{S:+$('#szS').value||0,M:+$('#szM').value||0,L:+$('#szL').value||0},cats:$$('#szCats input:checked').map(x=>x.value)}};
+  const body={name:$('#sName').value.trim()||DEF.name,addr:$('#sAddr').value.trim(),tax:$('#sTax').value.trim(),vatMode:$('#sVatMode').value,svc:Math.max(0,+$('#sSvc').value||0),pointPer:Math.max(1,+$('#sPer').value||DEF.pointPer),pointVal:Math.max(0,+$('#sVal').value||0),promptpay:$('#sPromptPay').value.trim(),foot:$('#sFoot').value.trim(),staff:$('#sStaff').value.trim()||DEF.staff,...themeForm(),rcTitle:$('#rTitle').value.trim(),rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm(),rcHead:$('#rHead').value.trim(),rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),voiders:vdDraft.map(v=>({name:v.name.trim(),code:String(v.code||'').trim()})).filter(v=>v.name||v.code),pin:$('#sPin').value.replace(/\D/g,'').slice(0,6),size:{on:$('#szOn').checked,d:{S:+$('#szS').value||0,M:+$('#szM').value||0,L:+$('#szL').value||0},cats:$$('#szCats [data-szc]:checked').map(x=>x.value),byCat:szByCatForm()}};
   if(body.pin&&body.pin.length<4){$('#setMsg').textContent='PIN ต้องมี 4–6 หลัก';return}
   if(body.voiders.some(v=>v.code.length<4||!v.name)){$('#setMsg').textContent='ผู้มีสิทธิ์ยกเลิกต้องมีชื่อ และรหัส 4–8 หลัก';return}
   if(new Set(body.voiders.map(v=>v.code)).size!==body.voiders.length){$('#setMsg').textContent='รหัสผู้มีสิทธิ์ซ้ำกัน';return}

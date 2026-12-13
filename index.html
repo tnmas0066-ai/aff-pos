@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-14k">
+<meta name="build" content="2026-12-15a">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -626,6 +626,8 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
   <p class="small mute" id="zMsg"></p>
   <h3 style="margin-top:18px">แบบที่ 2: ระบบออนไลน์ (Firebase)</h3>
   <p id="fbStat" class="small"></p>
+  <div class="card" id="ownBox" hidden style="margin:8px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>หน้าเจ้าของร้าน (ดูยอดออนไลน์)</b><p class="small mute" style="margin:4px 0 8px">ดูยอดขายทุกสาขา พนักงาน ประวัติยกเลิกบิล ตั้งรหัสผู้มีสิทธิ์ และกดอนุมัติคำขอจากหน้าร้านได้จากมือถือ · ลิงก์นี้มีค่าตั้งค่า Firebase ของร้าน ส่งให้เฉพาะเจ้าของ / ผู้จัดการ</p>
+   <a id="ownLink" target="_blank" rel="noopener" style="background:var(--acc);color:var(--accInk);font-weight:700;display:inline-block;padding:10px 16px;border-radius:10px;text-decoration:none">เปิดหน้าเจ้าของร้าน</a> <button type="button" class="gh" id="ownCopy">คัดลอกลิงก์</button></div><img id="ownQR" alt="QR หน้าเจ้าของร้าน" width="120" height="120" hidden style="image-rendering:pixelated;background:#fff;border-radius:8px"></div>
   <p class="mute small">เชื่อมฐานข้อมูลออนไลน์ฟรีของ Google เพื่อให้ <b>ทุกเครื่องเห็นข้อมูลเดียวกัน</b> (เครื่องขาย · จอครัว · แท็บเล็ต) และให้ <b>ลูกค้าสแกน QR ที่โต๊ะเพื่อสั่งอาหาร</b> จากมือถือได้ ถ้าเน็ตหลุดยังขายต่อได้ ข้อมูลจะส่งขึ้นเมื่อเน็ตกลับมา</p>
   <details><summary><b>วิธีตั้งค่า (ทำครั้งเดียว ~10 นาที)</b></summary><ol class="small">
    <li>เข้า <b>console.firebase.google.com</b> → Create project (ตั้งชื่ออะไรก็ได้ ปิด Google Analytics ได้)</li>
@@ -1631,23 +1633,26 @@ const VREASONS=['สั่งผิด','ลูกค้ายกเลิก','
 function authBy(code,perm){code=String(code||'').trim();if(!code)return null;const v=(S.settings.voiders||[]).find(x=>x.code&&x.code===code);if(v)return v.name||'ผู้มีสิทธิ์';if(S.settings.pin&&code===String(S.settings.pin))return'ผู้จัดการ (PIN)';
   if(perm){const P=S.settings.staffPerms||{},pins=S.settings.staffPins||{};for(const n in pins)if(pins[n]&&String(pins[n])===code&&(P[n]||[]).includes('a:'+perm))return n}return null}
 function authAsk(title,okLabel,perm){return new Promise(res=>{
-  if(!(S.settings.voiders||[]).some(v=>v.code)&&!S.settings.pin&&!(perm&&Object.keys(S.settings.staffPerms||{}).some(n=>(S.settings.staffPerms[n]||[]).includes('a:'+perm)&&(S.settings.staffPins||{})[n]))){openDlg(`<h3>ยังไม่ได้ตั้งผู้มีสิทธิ์</h3><p>การลบบิลและการปรับราคาต้องใช้รหัสผู้มีสิทธิ์ ให้ผู้จัดการเข้า <b>หลังร้าน → ตั้งค่าร้าน</b> แล้วตั้ง <b>รหัส PIN หลังร้าน</b> หรือเพิ่มชื่อใน <b>สิทธิ์ยกเลิกใบเสร็จ</b> ก่อน</p><div class="foot"><button class="pri" id="aaNo">ตกลง</button></div>`);$('#aaNo').onclick=()=>{closeDlg();res(null)};return}
-  openDlg(`<h3 style="white-space:pre-line">${esc(title)}</h3><label for="aaCode">รหัสผู้มีสิทธิ์ (หรือ PIN หลังร้าน)</label><input id="aaCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:22px;letter-spacing:.3em;text-align:center"><p class="small" id="aaErr" style="color:var(--red)"></p><div class="foot"><button class="gh" id="aaX">ยกเลิก</button><button class="dan" id="aaOk">${esc(okLabel||'ยืนยัน')}</button></div>`);
+  if(!remoteOK()&&!(S.settings.voiders||[]).some(v=>v.code)&&!S.settings.pin&&!(perm&&Object.keys(S.settings.staffPerms||{}).some(n=>(S.settings.staffPerms[n]||[]).includes('a:'+perm)&&(S.settings.staffPins||{})[n]))){openDlg(`<h3>ยังไม่ได้ตั้งผู้มีสิทธิ์</h3><p>การลบบิลและการปรับราคาต้องใช้รหัสผู้มีสิทธิ์ ให้ผู้จัดการเข้า <b>หลังร้าน → ตั้งค่าร้าน</b> แล้วตั้ง <b>รหัส PIN หลังร้าน</b> หรือเพิ่มชื่อใน <b>สิทธิ์ยกเลิกใบเสร็จ</b> ก่อน</p><div class="foot"><button class="pri" id="aaNo">ตกลง</button></div>`);$('#aaNo').onclick=()=>{closeDlg();res(null)};return}
+  openDlg(`<h3 style="white-space:pre-line">${esc(title)}</h3><label for="aaCode">รหัสผู้มีสิทธิ์ (หรือ PIN หลังร้าน)</label><input id="aaCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:22px;letter-spacing:.3em;text-align:center"><p class="small" id="aaErr" style="color:var(--red)"></p><div class="foot">${remoteBtn('aaRemote')}<button class="gh" id="aaX">ยกเลิก</button><button class="dan" id="aaOk">${esc(okLabel||'ยืนยัน')}</button></div>`);
   let tries=0;const go=()=>{const by=authBy($('#aaCode').value,perm);if(!by){tries++;$('#aaErr').textContent=tries>=5?'ใส่ผิดหลายครั้ง ลองใหม่ภายหลัง':'รหัสไม่ถูกต้อง หรือไม่มีสิทธิ์';$('#aaCode').value='';if(tries>=5){closeDlg();res(null)}return}closeDlg();res(by)};
+  if($('#aaRemote'))$('#aaRemote').onclick=async()=>{closeDlg();res(await requestRemote(perm,title))};
   $('#aaX').onclick=()=>{closeDlg();res(null)};$('#aaOk').onclick=go;$('#aaCode').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{try{$('#aaCode').focus()}catch(e){}},50)})}
 function voidFlow(o,after){
   if(o.void)return toast('บิลนี้ยกเลิกไปแล้ว');
-  if(!(S.settings.voiders||[]).some(v=>v.code)&&!S.settings.pin)return openDlg(`<h3>ยังไม่ได้ตั้งผู้มีสิทธิ์ยกเลิก</h3><p>ให้ผู้จัดการเข้า <b>หลังร้าน → ตั้งค่าร้าน → สิทธิ์ยกเลิกใบเสร็จ</b> แล้วเพิ่มชื่อและรหัสก่อน</p><div class="foot"><button class="pri" id="vNo">ตกลง</button></div>`),$('#vNo').onclick=closeDlg;
+  if(!remoteOK()&&!(S.settings.voiders||[]).some(v=>v.code)&&!S.settings.pin)return openDlg(`<h3>ยังไม่ได้ตั้งผู้มีสิทธิ์ยกเลิก</h3><p>ให้ผู้จัดการเข้า <b>หลังร้าน → ตั้งค่าร้าน → สิทธิ์ยกเลิกใบเสร็จ</b> แล้วเพิ่มชื่อและรหัสก่อน</p><div class="foot"><button class="pri" id="vNo">ตกลง</button></div>`),$('#vNo').onclick=closeDlg;
   let reason='';
-  openDlg(`<h3>ยกเลิกใบเสร็จ คิว ${esc(o.no)} · ฿${money(o.total)}</h3><label>เหตุผล</label><div class="vchips" id="vRs">${VREASONS.map(r=>`<button type="button" class="gh" data-r="${r}" aria-pressed="false">${r}</button>`).join('')}</div><input id="vNote" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)" style="margin-top:8px"><label for="vCode">รหัสผู้มีสิทธิ์ยกเลิก</label><input id="vCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:22px;letter-spacing:.3em;text-align:center"><p class="small" id="vErr" style="color:var(--red)"></p><p class="mute small">แต้มสมาชิกจะถูกคืน · บิลยังอยู่ในรายงานแบบ "ยกเลิก" พร้อมชื่อผู้อนุมัติ</p><div class="foot"><button class="gh" id="vX">ไม่ยกเลิก</button><button class="dan" id="vOk">ยืนยันยกเลิกใบเสร็จ</button></div>`);
+  openDlg(`<h3>ยกเลิกใบเสร็จ คิว ${esc(o.no)} · ฿${money(o.total)}</h3><label>เหตุผล</label><div class="vchips" id="vRs">${VREASONS.map(r=>`<button type="button" class="gh" data-r="${r}" aria-pressed="false">${r}</button>`).join('')}</div><input id="vNote" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)" style="margin-top:8px"><label for="vCode">รหัสผู้มีสิทธิ์ยกเลิก</label><input id="vCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:22px;letter-spacing:.3em;text-align:center"><p class="small" id="vErr" style="color:var(--red)"></p><p class="mute small">แต้มสมาชิกจะถูกคืน · บิลยังอยู่ในรายงานแบบ "ยกเลิก" พร้อมชื่อผู้อนุมัติ</p><div class="foot">${remoteBtn('vRemote')}<button class="gh" id="vX">ไม่ยกเลิก</button><button class="dan" id="vOk">ยืนยันยกเลิกใบเสร็จ</button></div>`);
   $('#vRs').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;reason=b.dataset.r;$$('#vRs button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   $('#vX').onclick=closeDlg;
   const go=async()=>{if(!reason)return $('#vErr').textContent='เลือกเหตุผลก่อน';const by=authBy($('#vCode').value,'void');if(!by){$('#vErr').textContent='รหัสไม่ถูกต้อง หรือไม่มีสิทธิ์ยกเลิก';$('#vCode').value='';return}
     const why=reason+($('#vNote').value.trim()?' — '+$('#vNote').value.trim():'');$('#vOk').disabled=true;
     if(await doVoid(o,by,why)){closeDlg();toast(`ยกเลิกใบเสร็จคิว ${o.no} แล้ว (อนุมัติโดย ${by})`);after&&after()}else $('#vOk').disabled=false};
-  $('#vOk').onclick=go;$('#vCode').onkeydown=e=>{if(e.key==='Enter')go()}}
+  $('#vOk').onclick=go;$('#vCode').onkeydown=e=>{if(e.key==='Enter')go()};
+  if($('#vRemote'))$('#vRemote').onclick=async()=>{if(!reason)return $('#vErr').textContent='เลือกเหตุผลก่อน';const why=reason+($('#vNote').value.trim()?' — '+$('#vNote').value.trim():'');closeDlg();
+    const by=await requestRemote('void',`ยกเลิกใบเสร็จ คิว ${o.no} · ฿${money(o.total)}`,why);if(by&&await doVoid(o,by,why)){toast(`ยกเลิกใบเสร็จคิว ${o.no} แล้ว (อนุมัติโดย ${by})`);after&&after()}}}
 async function doVoid(o,by,why){
-  try{const ref=db.doc(`days/${o.day}/batches/${o.device}`),mark={void:true,voidAt:Date.now(),voidBy:by,voidReason:why,voidDevice:device};
+  try{audit('void',by,[o],why);const ref=db.doc(`days/${o.day}/batches/${o.device}`),mark={void:true,voidAt:Date.now(),voidBy:by,voidReason:why,voidDevice:device};
     await queue(async()=>{let d;if(o.device===device&&S.myBatch)d={...S.myBatch};else{const s=await withTimeout(ref.get(),8000);d=s.exists?{...s.data()}:{orders:[]}}
       d.orders=(d.orders||[]).map(x=>x.id===o.id?{...x,...mark}:x);await ref.set(d);if(o.device===device)S.myBatch=d;else S.batches[o.device]=d});
     if(o.member){const m=S.members.find(x=>x.id===o.member.id);if(m)await queue(()=>db.doc('members/'+m.id).update({points:Math.max(0,(m.points||0)+(o.redeemPts||0)-(o.earned||0)),visits:Math.max(0,(m.visits||0)-1),spent:r2(Math.max(0,(m.spent||0)-o.total))}))}
@@ -1922,7 +1927,7 @@ async function delBills(day,ids){
   if(bOther&&bOther.d===day)bOther=null;renderBills();try{runReport()}catch(e){}return removed}
 async function askDel(day,list){if(!list.length)return toast('ไม่มีบิลให้ลบ');const sum=list.filter(o=>!o.void).reduce((a,o)=>a+o.total,0);
   const by=await authAsk(`ลบบิล ${list.length} ใบ (ยอดรวม ฿${money(sum)}) ของวันที่ ${day} ถาวร?\nลบแล้วยอดขายและรายงานจะไม่นับบิลเหล่านี้ (กู้คืนได้จากไฟล์สำรองเท่านั้น)`,'ลบถาวร','void');if(!by)return;
-  const r=await delBills(day,new Set(list.map(o=>o.id)));toast(`ลบบิลแล้ว ${r.length} ใบ (อนุมัติโดย ${by})`)}
+  const r=await delBills(day,new Set(list.map(o=>o.id)));audit('delete',by,r,'ลบบิลวันที่ '+day);toast(`ลบบิลแล้ว ${r.length} ใบ (อนุมัติโดย ${by})`)}
 $('#billsDate').onchange=()=>{bOther=null;renderBills()};
 $('#billsDelDay').onclick=()=>askDel(billDay(),billList());
 $('#billsDelSel').onclick=()=>{const ids=new Set($$('#billsBody [data-sel]:checked').map(x=>x.dataset.sel));askDel(billDay(),billList().filter(o=>ids.has(o.id)))};
@@ -1935,7 +1940,7 @@ const openLabel=o=>[o.no?'คิว '+o.no:'',o.table?'โต๊ะ '+o.table:''
 async function cancelOpen(o){const n=(o.items||[]).length,t=(o.items||[]).reduce((a,i)=>a+(+i.price||0)*(+i.qty||0),0);
   const by=await authAsk(`ยกเลิกบิลที่พักไว้ ${openLabel(o)} (${n} รายการ ฿${money(t)})?\nบิลนี้ยังไม่ได้ชำระ จึงไม่มีผลกับยอดขาย`,'ยกเลิกบิล','void');if(!by)return false;
   if(cart.openId===o.id){cart=blank();renderCart()}
-  await queue(()=>db.doc('open/'+o.id).delete());if(o.qt)try{qtClose(o.qt,'cancel')}catch(e){}toast(`ยกเลิกบิล ${openLabel(o)} แล้ว · อนุมัติโดย ${by}`);return true}
+  await queue(()=>db.doc('open/'+o.id).delete());audit('cancelOpen',by,[{id:o.id,no:o.no,table:o.table,total:t}],'ยกเลิกบิลที่พักไว้');if(o.qt)try{qtClose(o.qt,'cancel')}catch(e){}toast(`ยกเลิกบิล ${openLabel(o)} แล้ว · อนุมัติโดย ${by}`);return true}
 /* ---------- โหมดทดลองใช้ ---------- */
 if(TRAIN){document.documentElement.classList.add('train');$('#trainBar').hidden=false}
 $('#trainOn').onclick=async()=>{if(TRAIN)return toast('อยู่ในโหมดทดลองแล้ว');if(!(await ask('เริ่มโหมดทดลองบนเครื่องนี้?\nระบบจะคัดลอกเมนู โต๊ะ สมาชิก และการตั้งค่า ไปเป็นชุดทดลอง ขาย/พิมพ์ได้ตามปกติ แต่บิลจะไม่นับในยอดจริง','เริ่มทดลอง')))return;
@@ -2415,8 +2420,21 @@ const FB_RULES=`rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function staff() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function boss() { return staff() && get(/databases/$(database)/documents/owners/$(request.auth.uid)).data.role == 'owner'; }
     function live(t) { return get(/databases/$(database)/documents/qt/$(t)).data.active == true; }
-    match /{document=**} { allow read, write: if staff(); }
+    match /{col}/{rest=**} { allow read, write: if staff() && !(col in ['owners', 'ownerClaim']); }
+    match /owners/{uid} {
+      allow read: if staff() && (request.auth.uid == uid || boss());
+      allow create: if boss() || (staff() && request.auth.uid == uid && request.resource.data.role == 'owner'
+        && !exists(/databases/$(database)/documents/ownerClaim/main)
+        && getAfter(/databases/$(database)/documents/ownerClaim/main).data.uid == uid);
+      allow update, delete: if boss();
+    }
+    match /ownerClaim/main {
+      allow read: if staff();
+      allow create: if staff() && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/owners/$(request.auth.uid)).data.role == 'owner';
+    }
     match /pub/{id} { allow read: if true; }
     match /qt/{t} {
       allow get: if request.auth != null && resource.data.active == true;
@@ -2444,7 +2462,12 @@ function fbStat(){try{zFill()}catch(e){}$('#lanStat').innerHTML=lanOn?`<b style=
   if($('#lanKeyBtn'))$('#lanKeyBtn').onclick=()=>lanKeyPrompt(false);
   const c=(lsGet('pos.fb',null)||{}).cfg,u=FB&&FB.auth&&FB.auth.currentUser;
   $('#fbStat').innerHTML=fbOn?`<b style="color:#2f8f4e">● เชื่อมต่อแล้ว</b> โปรเจกต์ ${esc(c&&c.projectId)} · ล็อกอิน ${esc(u&&u.email||'')}`:c?`<b style="color:#c26a00">● ตั้งค่าไว้แล้วแต่ยังไม่ได้ล็อกอิน</b> (${esc(c.projectId)})`:'<b>● ยังไม่เชื่อม</b> — ข้อมูลเก็บในเครื่องนี้เท่านั้น';
-  if(c&&!$('#fbCfg').value)$('#fbCfg').value=JSON.stringify(c,null,1);$('#fbUp').hidden=!fbOn;$('#fbOff').hidden=!c}
+  if(c&&!$('#fbCfg').value)$('#fbCfg').value=JSON.stringify(c,null,1);ownLinkDraw(c);$('#fbUp').hidden=!fbOn;$('#fbOff').hidden=!c}
+function ownUrl(c){if(!c)return '';const base=GH_URL||APP_URL||(/^https?:$/.test(location.protocol)?new URL('./',location.href).href:'');if(!base)return '';
+  return base+'owner.html#c='+btoa(unescape(encodeURIComponent(JSON.stringify({apiKey:c.apiKey,authDomain:c.authDomain,projectId:c.projectId,appId:c.appId}))))}
+function ownLinkDraw(c){const box=$('#ownBox'),u=fbOn?ownUrl(c):'';if(!box)return;box.hidden=!u;box.style.display=u?'flex':'none';if(!u)return;$('#ownLink').href=u;
+  $('#ownCopy').onclick=async()=>{try{await navigator.clipboard.writeText(u);toast('คัดลอกลิงก์แล้ว — ส่งให้เฉพาะเจ้าของ / ผู้จัดการ')}catch(e){toast('คัดลอกไม่ได้')}};
+  if(window.qrcode){try{const q=qrcode(0,'L');q.addData(u);q.make();$('#ownQR').src=q.createDataURL(3,2);$('#ownQR').hidden=false}catch(e){}}}
 fbStat();
 $('#fbGo').onclick=async()=>{const m=$('#fbMsg'),cfg=parseCfg($('#fbCfg').value),mail=$('#fbMail').value.trim(),pw=$('#fbPass').value;
   if(!cfg){m.textContent='วาง firebaseConfig ให้ครบ (ต้องมี apiKey และ projectId)';return}
@@ -2902,6 +2925,23 @@ function appDlUrl(){const b=GH_URL||APP_URL||'';if(b)return b+'app';try{return /
 function drawAppDl(){const u=appDlUrl(),box=$('#appDl');if(!box)return;box.style.display=u?'flex':'none';if(!u)return;$('#appDlBtn').href=u;$('#appDlUrl').textContent=u.replace(/^https?:\/\//,'');
   const img=$('#appDlQR');if(window.qrcode){try{const q=qrcode(0,'M');q.addData(u);q.make();img.src=q.createDataURL(4,2);img.hidden=false}catch(e){}}else setTimeout(drawAppDl,2000)}
 drawAppDl();
+/* ---------- ขออนุมัติออนไลน์ + บันทึกการยกเลิก (ใช้กับหน้าเจ้าของร้าน owner.html) ----------
+   approvals/<id> {perm:'void'|'price'|'stock', title, detail, branch, branchName, device, staff, at, status:'pending'|'approved'|'denied'|'cancelled', by?, byUid?, note?, doneAt?}
+   auditlog/<id>  {kind:'void'|'delete'|'cancelOpen', at, day, branch, branchName, device, staff, by, why?, bills:[{id,no,total}], total} */
+function remoteOK(){return!!(fbOn||lsGet('pos.remoteTest',0))}
+const PERM_NAME={void:'ยกเลิก / ลบบิล',price:'ปรับราคา',stock:'แก้สินค้า / ปรับสต๊อก'};
+function requestRemote(perm,title,detail){return new Promise(res=>{const id=uid(),rec={perm:perm||'void',title:String(title||'').slice(0,300),detail:String(detail||'').slice(0,300),
+    branch:BR||'',branchName:brName(BR),device,staff:(typeof curStaff==='function'?curStaff():'')||'',at:Date.now(),status:'pending'};
+  let un=null,done=false;const fin=v=>{if(done)return;done=true;try{un&&un()}catch(e){}res(v)};
+  openDlg(`<h3>ขออนุมัติออนไลน์</h3><p style="white-space:pre-line">${esc(rec.title)}</p><div class="card" style="text-align:center;padding:18px" id="raBox"><div style="font-size:34px;margin-bottom:6px">⏳</div><b>ส่งคำขอแล้ว รอเจ้าของ / ผู้จัดการกดอนุมัติ…</b><p class="small mute" style="margin:6px 0 0">สิทธิ์: ${esc(PERM_NAME[rec.perm]||rec.perm)} · ${esc(rec.branchName)}${rec.staff?' · '+esc(rec.staff):''}</p></div><div class="foot"><button class="gh" id="raX">ยกเลิกคำขอ</button></div>`);
+  $('#raX').onclick=async()=>{closeDlg();fin(null);try{await queue(()=>db.doc('approvals/'+id).update({status:'cancelled',doneAt:Date.now()}))}catch(e){}};
+  queue(()=>db.doc('approvals/'+id).set(rec)).catch(()=>{if($('#raBox'))$('#raBox').innerHTML='<b style="color:var(--red)">ส่งคำขอไม่สำเร็จ — ตรวจอินเทอร์เน็ต</b>'});
+  un=db.doc('approvals/'+id).onSnapshot(s=>{const d=s.exists?s.data():null;if(!d||done)return;
+    if(d.status==='approved'){closeDlg();toast('อนุมัติแล้วโดย '+(d.by||'เจ้าของ'));fin((d.by||'เจ้าของ')+' (ออนไลน์)')}
+    else if(d.status==='denied'){if($('#raBox'))$('#raBox').innerHTML=`<b style="color:var(--red)">ไม่อนุมัติ</b>${d.by?`<p class="small" style="margin:6px 0 0">โดย ${esc(d.by)}${d.note?' · '+esc(d.note):''}</p>`:''}`;$('#raX').textContent='ปิด';$('#raX').onclick=()=>{closeDlg()};fin(null)}},()=>{})})}
+function remoteBtn(id){return remoteOK()?`<button class="gh" id="${id}" style="margin-right:auto">ขออนุมัติออนไลน์</button>`:''}
+async function audit(kind,by,bills,why){if(!remoteOK()&&!lsGet('pos.auditLocal',0))return;try{const list=(bills||[]).map(o=>({id:o.id||'',no:o.no||'',total:+o.total||0,table:o.table||''}));
+  await queue(()=>db.doc('auditlog/'+uid()).set({kind,at:Date.now(),day:today(),branch:BR||'',branchName:brName(BR),device,staff:(typeof curStaff==='function'?curStaff():'')||'',by:by||'',why:why||'',bills:list,total:r2(list.reduce((a,o)=>a+o.total,0))}))}catch(e){}}
 }
 
 </script>

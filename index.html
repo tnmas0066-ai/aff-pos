@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-14j">
+<meta name="build" content="2026-12-14k">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1185,7 +1185,12 @@ $('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cart.type=b.dataset.t;renderCart()}});
 $('#table').addEventListener('input',e=>{cart.table=e.target.value;saveCart()});
 $('#cashier').addEventListener('change',e=>cashierChange(e.target));
-$('#btnClear').onclick=async()=>{if(!cart.items.length&&!cart.openId){cart=blank();renderCart();return}if(await ask(cart.openId?'ล้างหน้าจอ (บิลที่พักไว้ยังอยู่)':'ล้างรายการทั้งหมดในบิลนี้?','ล้างบิล',true)){cart=blank();renderCart()}};
+$('#btnClear').onclick=async()=>{if(!cart.items.length&&!cart.openId){cart=blank();renderCart();return}
+  if(cart.openId){const o=(S.open||[]).find(x=>x.id===cart.openId);
+    const c=await new Promise(res=>{openDlg(`<h3>บิลที่พักไว้</h3><p>ต้องการทำอะไรกับบิลนี้?</p><div class="foot" style="flex-wrap:wrap"><button class="gh" id="ccX">ปิด</button><button class="gh" id="ccHide">ล้างหน้าจอ (บิลยังพักอยู่)</button><button class="dan" id="ccDel">ยกเลิกบิลนี้ (ใช้รหัสผู้มีสิทธิ์)</button></div>`);
+      $('#ccX').onclick=()=>{closeDlg();res('')};$('#ccHide').onclick=()=>{closeDlg();res('hide')};$('#ccDel').onclick=()=>{closeDlg();res('del')}});
+    if(c==='hide'){cart=blank();renderCart()}else if(c==='del'){if(o)await cancelOpen(o);else{cart=blank();renderCart()}}return}
+  if(await ask('ล้างรายการทั้งหมดในบิลนี้?','ล้างบิล',true)){cart=blank();renderCart()}};
 $('#btnDisc').onclick=()=>{openDlg(`<h3>ส่วนลดท้ายบิล</h3><div class="seg" id="dT"><button data-t="amt" aria-pressed="${cart.disc.type==='amt'}">บาท</button><button data-t="pct" aria-pressed="${cart.disc.type==='pct'}">%</button></div><label for="dV">จำนวน</label><input id="dV" type="number" min="0" step="0.01" value="${+cart.disc.val||''}"><div class="foot"><button class="gh" id="dX">ไม่มีส่วนลด</button><button class="pri" id="dOk">ใช้ส่วนลด</button></div>`);
   let tp=cart.disc.type;$('#dT').onclick=e=>{const b=e.target.closest('button');if(!b)return;tp=b.dataset.t;$$('#dT button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   $('#dX').onclick=()=>{cart.disc={type:'amt',val:0};closeDlg();renderCart()};$('#dOk').onclick=()=>{cart.disc={type:tp,val:Math.max(0,+$('#dV').value||0)};closeDlg();renderCart()}};
@@ -1436,8 +1441,9 @@ async function holdCart(silent){
 }
 $('#btnHold').onclick=async()=>{await holdCart();cart=blank();renderCart()};
 $('#btnOpenList').onclick=()=>{const list=[...S.open].sort((a,b)=>(a.updated||0)-(b.updated||0));
-  openDlg(`<h3>บิลที่พักไว้</h3>${list.length?list.map(o=>{const t=calc({...blank(),...o});return`<button class="gh" style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;min-height:56px" data-id="${esc(o.id)}"><span style="text-align:left">คิว ${esc(o.no||'-')} · ${esc(TYPES[o.type]||'')} ${o.table?'· '+esc(o.table):''}<br><span class="mute small">${(o.items||[]).length} รายการ · ${hm(o.updated||0)}</span></span><b class="num">฿${money(t.total)}</b></button>`}).join(''):'<p class="mute">ไม่มีบิลที่พักไว้</p>'}<div class="foot"><button class="gh" id="olX">ปิด</button></div>`);
-  $('#olX').onclick=closeDlg;dlg.onclick=async e=>{const b=e.target.closest('[data-id]');if(!b)return;dlg.onclick=null;
+  openDlg(`<h3>บิลที่พักไว้</h3>${list.length?list.map(o=>{const t=calc({...blank(),...o});return`<div class="row" style="gap:6px;margin-bottom:6px;align-items:stretch"><button class="gh" style="flex:1;display:flex;justify-content:space-between;align-items:center;min-height:56px" data-id="${esc(o.id)}"><span style="text-align:left">คิว ${esc(o.no||'-')} · ${esc(TYPES[o.type]||'')} ${o.table?'· '+esc(o.table):''}<br><span class="mute small">${(o.items||[]).length} รายการ · ${hm(o.updated||0)}</span></span><b class="num">฿${money(t.total)}</b></button><button class="gh" data-ocancel="${esc(o.id)}" style="color:var(--red);min-width:72px" aria-label="ยกเลิกบิลนี้">ยกเลิก</button></div>`}).join(''):'<p class="mute">ไม่มีบิลที่พักไว้</p>'}<div class="foot"><button class="gh" id="olX">ปิด</button></div>`);
+  $('#olX').onclick=closeDlg;dlg.onclick=async e=>{const c=e.target.closest('[data-ocancel]');if(c){dlg.onclick=null;const o=S.open.find(x=>x.id===c.dataset.ocancel);if(o&&await cancelOpen(o))setTimeout(()=>{if((S.open||[]).length&&!$('#ov').classList.contains('on'))$('#btnOpenList').click()},400);return}
+    const b=e.target.closest('[data-id]');if(!b)return;dlg.onclick=null;
     if(cart.items.length&&cart.openId!==b.dataset.id){if(!(await ask('บิลบนหน้าจอยังไม่ได้พัก ต้องการพักไว้ก่อนไหม?','พักบิลนี้'))){}else await holdCart(true)}
     const o=S.open.find(x=>x.id===b.dataset.id);if(!o)return closeDlg();
     cart={...blank(),...JSON.parse(JSON.stringify(o)),openId:o.id};delete cart.id;delete cart.day;delete cart.updated;closeDlg();renderCart();openDrawer()}};
@@ -1923,9 +1929,13 @@ $('#billsDelSel').onclick=()=>{const ids=new Set($$('#billsBody [data-sel]:check
 $('#billsBody').addEventListener('change',e=>{if(!e.target.matches('[data-sel]'))return;const n=$$('#billsBody [data-sel]:checked').length;$('#billsDelSel').hidden=!n;$('#billsDelSel').textContent=`ลบบิลที่เลือก (${n})`});
 function renderOpenList(){const el=$('#openList');if(!el)return;const l=S.open||[];
   el.innerHTML=l.length?l.map(o=>{const it=o.items||[],t=it.reduce((a,i)=>a+(+i.price||0)*(+i.qty||0),0);return`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);gap:8px"><div style="flex:1"><b>${esc(o.table?'โต๊ะ '+o.table:o.name||o.no||'บิลพัก')}</b> <span class="small mute">${o.time?hm(o.time):''}</span><div class="small mute">${it.map(i=>esc(i.name)+' ×'+i.qty).join(', ')||'ไม่มีรายการ'}</div></div><b class="num">฿${money(t)}</b><button class="gh" data-odel="${esc(o.id)}" style="color:var(--red)">ลบ</button></div>`}).join(''):'<p class="mute">ไม่มีบิลค้าง</p>'}
-$('#openList').addEventListener('click',async e=>{const b=e.target.closest('[data-odel]');if(!b)return;const o=(S.open||[]).find(x=>x.id===b.dataset.odel);if(!o)return;
-  if(!(await authAsk(`ลบบิลค้าง ${o.table?'โต๊ะ '+o.table:''} ถาวร? (ยังไม่ได้ชำระ จึงไม่มีผลกับยอดขาย)`,'ลบ','void')))return;if(cart.openId===o.id){cart=blank();renderCart()}
-  await queue(()=>db.doc('open/'+o.id).delete());if(o.qt)try{qtClose(o.qt,'cancel')}catch(e){}toast('ลบบิลค้างแล้ว')});
+$('#openList').addEventListener('click',async e=>{const b=e.target.closest('[data-odel]');if(!b)return;const o=(S.open||[]).find(x=>x.id===b.dataset.odel);if(o)cancelOpen(o)});
+/* ยกเลิกบิลที่พักไว้ (ยังไม่ชำระ) — ต้องใช้รหัสผู้มีสิทธิ์ยกเลิก/ลบบิล */
+const openLabel=o=>[o.no?'คิว '+o.no:'',o.table?'โต๊ะ '+o.table:'',o.name||''].filter(Boolean).join(' · ')||'บิลพัก';
+async function cancelOpen(o){const n=(o.items||[]).length,t=(o.items||[]).reduce((a,i)=>a+(+i.price||0)*(+i.qty||0),0);
+  const by=await authAsk(`ยกเลิกบิลที่พักไว้ ${openLabel(o)} (${n} รายการ ฿${money(t)})?\nบิลนี้ยังไม่ได้ชำระ จึงไม่มีผลกับยอดขาย`,'ยกเลิกบิล','void');if(!by)return false;
+  if(cart.openId===o.id){cart=blank();renderCart()}
+  await queue(()=>db.doc('open/'+o.id).delete());if(o.qt)try{qtClose(o.qt,'cancel')}catch(e){}toast(`ยกเลิกบิล ${openLabel(o)} แล้ว · อนุมัติโดย ${by}`);return true}
 /* ---------- โหมดทดลองใช้ ---------- */
 if(TRAIN){document.documentElement.classList.add('train');$('#trainBar').hidden=false}
 $('#trainOn').onclick=async()=>{if(TRAIN)return toast('อยู่ในโหมดทดลองแล้ว');if(!(await ask('เริ่มโหมดทดลองบนเครื่องนี้?\nระบบจะคัดลอกเมนู โต๊ะ สมาชิก และการตั้งค่า ไปเป็นชุดทดลอง ขาย/พิมพ์ได้ตามปกติ แต่บิลจะไม่นับในยอดจริง','เริ่มทดลอง')))return;

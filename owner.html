@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1714">
+<title>หน้าเจ้าของร้าน · POS</title>
+<style>
+:root{--bg:#f4f1ee;--card:#fff;--ink:#1c1714;--mute:#7a6f66;--line:#e4ddd6;--acc:#f0a020;--accInk:#1c1714;--red:#c0392b;--green:#2e8b57;--top:#1c1714}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;min-height:44px;background:var(--line)}
+button.pri{background:var(--acc);color:var(--accInk);font-weight:700}button.gh{background:transparent;border:1px solid var(--line)}button.dan{background:var(--red);color:#fff}button.ok{background:var(--green);color:#fff;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:44px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.top{position:sticky;top:0;z-index:5;background:var(--top);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top b{font-size:17px}.top .sp{flex:1}.top button{background:#3a302a;color:#fff;min-height:38px;padding:6px 12px}
+.bell{position:relative}.bell i{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;border-radius:999px;font-style:normal;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.mute{color:var(--mute)}.small{font-size:13px}.num{font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:38px}.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:10px 0 12px;border-bottom:1px solid var(--line)}.tabs button{background:none;border-radius:0;border-bottom:3px solid transparent;white-space:nowrap;padding:10px 12px}.tabs button[aria-selected=true]{border-color:var(--acc);font-weight:700}
+.tabs .cnt{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.kpi span{font-size:13px;color:var(--mute)}.kpi b{display:block;font-size:24px}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}td.r,th.r{text-align:right}
+.bar{height:10px;background:var(--acc);border-radius:6px}.hrs{display:flex;align-items:flex-end;gap:3px;height:120px}.hrs div{flex:1;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px;position:relative}.hrs div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--mute)}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;background:var(--line)}.badge.red{background:#fde8e6;color:var(--red)}.badge.green{background:#e6f5ec;color:var(--green)}.badge.amber{background:#fff3d6;color:#8a5a00}
+.req{border:2px solid var(--acc);border-radius:14px;padding:12px;margin-bottom:10px;background:#fffaf0}.req h4{margin:0 0 4px;font-size:16px;white-space:pre-line}
+.center{max-width:420px;margin:8vh auto}.err{color:var(--red);font-size:14px;min-height:20px}
+.hide{display:none!important}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none;z-index:20;max-width:92vw}#toast.on{opacity:1}
+@media(max-width:600px){.wrap{padding:10px}.kpi b{font-size:20px}td,th{padding:6px 4px}}
+</style>
+</head>
+<body>
+<div id="vCfg" class="center hide"><div class="card"><h2 style="margin-top:0">หน้าเจ้าของร้าน</h2><p class="small mute">เปิดลิงก์นี้จากปุ่ม <b>"เปิดหน้าเจ้าของร้าน"</b> ในโปรแกรม POS (หลังร้าน → ตั้งค่าร้าน → วง LAN / ออนไลน์) หรือวาง firebaseConfig ของร้านด้านล่าง</p>
+ <label for="cfgIn">firebaseConfig</label><textarea id="cfgIn" rows="6" placeholder="const firebaseConfig = { apiKey: ..., projectId: ... }"></textarea><p class="err" id="cfgErr"></p><button class="pri" id="cfgGo" style="width:100%">ถัดไป</button></div></div>
+
+<div id="vLogin" class="center hide"><div class="card"><h2 style="margin-top:0">เข้าสู่ระบบเจ้าของร้าน</h2><p class="small mute" id="loginProj"></p>
+ <label for="lgMail">อีเมล</label><input id="lgMail" type="email" autocomplete="username" inputmode="email">
+ <label for="lgPass">รหัสผ่าน</label><input id="lgPass" type="password" autocomplete="current-password">
+ <p class="err" id="lgErr"></p><button class="pri" id="lgGo" style="width:100%">เข้าสู่ระบบ</button>
+ <div class="row" style="margin-top:10px"><button class="gh small" id="lgForgot">ลืมรหัสผ่าน</button><span class="sp"></span><button class="gh small" id="lgCfg">เปลี่ยนร้าน</button></div></div></div>
+
+<div id="vClaim" class="center hide"><div class="card"><h2 style="margin-top:0">ตั้งบัญชีเจ้าของร้าน</h2><p id="claimTxt"></p><p class="err" id="claimErr"></p>
+ <div class="row"><button class="gh" id="claimOut">ออกจากระบบ</button><span class="sp"></span><button class="pri" id="claimGo">ตั้งบัญชีนี้เป็นเจ้าของร้าน</button></div></div></div>
+
+<div id="vMain" class="hide">
+ <div class="top"><b id="shopName">ร้าน</b><span class="small" id="whoTag" style="opacity:.75"></span><span class="sp"></span>
+  <button class="bell" id="bellBtn" aria-label="คำขออนุมัติ">🔔<i id="bellN" class="hide">0</i></button><button id="outBtn">ออก</button></div>
+ <div class="wrap">
+  <div class="card" style="padding:10px 12px"><div class="row"><span class="small mute">สาขา</span><div class="chips" id="brChips"></div><span class="sp"></span><input id="dayIn" type="date" style="width:auto"></div></div>
+  <div class="tabs" role="tablist" id="tabs">
+   <button role="tab" data-t="sales" aria-selected="true">ยอดขาย</button>
+   <button role="tab" data-t="req">คำขออนุมัติ<span class="cnt hide" id="reqCnt">0</span></button>
+   <button role="tab" data-t="void">ยกเลิก / ลบบิล</button>
+   <button role="tab" data-t="staff">พนักงาน</button>
+   <button role="tab" data-t="shop">ร้าน &amp; สิทธิ์</button>
+   <button role="tab" data-t="admins" id="tabAdmins">ผู้ดูแล</button>
+  </div>
+  <section data-p="sales"><div class="kpis" id="kpis"></div>
+   <div class="card" style="margin-top:12px"><b>ยอดรายชั่วโมง</b><div class="hrs" id="hrs" style="margin:12px 0 22px"></div></div>
+   <div class="row" style="align-items:stretch"><div class="card" style="flex:1;min-width:260px"><b>ช่องทางชำระเงิน</b><div id="pays"></div></div><div class="card" style="flex:2;min-width:300px"><b>เมนูขายดี</b><div id="tops"></div></div></div>
+   <div class="card"><b>บิลล่าสุด</b><div style="overflow-x:auto"><table><thead><tr><th>เวลา</th><th>คิว</th><th>สาขา</th><th>พนักงาน</th><th>ชำระ</th><th class="r">ยอด</th></tr></thead><tbody id="bills"></tbody></table></div></div></section>
+  <section data-p="req" class="hide"><div class="card"><div class="row"><b>รออนุมัติ</b><span class="sp"></span><button class="gh small" id="notifBtn">เปิดการแจ้งเตือน</button></div><div id="reqList" style="margin-top:10px"></div></div>
+   <div class="card"><b>ประวัติคำขอ (7 วัน)</b><div style="overflow-x:auto"><table><thead><tr><th>เวลา</th><th>สาขา</th><th>คำขอ</th><th>ผล</th></tr></thead><tbody id="reqHist"></tbody></table></div></div></section>
+  <section data-p="void" class="hide"><div class="kpis" id="voidKpis"></div><div class="card" style="margin-top:12px"><div style="overflow-x:auto"><table><thead><tr><th>เวลา</th><th>สาขา</th><th>ประเภท</th><th>บิล</th><th>เหตุผล</th><th>ผู้อนุมัติ</th><th class="r">ยอด</th></tr></thead><tbody id="voidList"></tbody></table></div></div></section>
+  <section data-p="staff" class="hide"><div class="card"><b>พนักงาน</b><div style="overflow-x:auto"><table><thead><tr><th>ชื่อ</th><th>สิทธิ์</th><th>เข้างาน</th><th>ออกงาน</th><th class="r">ยอดขายวันนี้</th></tr></thead><tbody id="staffList"></tbody></table></div><p class="small mute" style="margin:8px 0 0">เพิ่มพนักงานและตั้งสิทธิ์ได้ที่โปรแกรม POS (หลังร้าน → ตั้งค่าร้าน → พนักงาน)</p></div></section>
+  <section data-p="shop" class="hide"><div class="card"><b>ข้อมูลร้าน</b><div id="shopInfo" style="margin-top:8px"></div></div>
+   <div class="card"><div class="row"><b>สาขา</b><span class="sp"></span></div><div id="brList" style="margin:8px 0"></div><div class="row only-owner"><input id="brNew" placeholder="ชื่อสาขาใหม่ เช่น สาขานิมมาน" maxlength="40" style="flex:1;min-width:200px"><button class="gh" id="brAdd">+ เพิ่มสาขา</button></div></div>
+   <div class="card"><div class="row"><b>ผู้มีสิทธิ์ยกเลิกใบเสร็จ / ลบบิล</b><span class="sp"></span><button class="gh small only-owner" id="vdShow">แสดงรหัส</button></div><p class="small mute" style="margin:4px 0 8px">รหัส 4–8 หลัก ใช้ที่หน้าร้านเมื่อยกเลิกบิล ลบบิล หรือปรับราคา · บันทึกแล้วทุกเครื่องได้รหัสใหม่ทันที</p>
+    <div id="vdList"></div><div class="row only-owner" style="margin-top:8px"><button class="gh" id="vdAdd">+ เพิ่มผู้มีสิทธิ์</button><span class="sp"></span><button class="pri" id="vdSave">บันทึกสิทธิ์</button></div><p class="err" id="vdErr"></p></div></section>
+  <section data-p="admins" class="hide"><div class="card"><b>บัญชีเจ้าของ / ผู้จัดการ</b><p class="small mute" style="margin:4px 0 8px">ผู้จัดการเห็นเฉพาะสาขาที่เลือก และกดอนุมัติคำขอของสาขานั้นได้ · เจ้าของเห็นทุกสาขาและแก้สิทธิ์ได้</p><div id="admList"></div></div>
+   <div class="card"><b>เพิ่มผู้ดูแล</b><div class="row" style="align-items:flex-end"><div style="flex:1;min-width:180px"><label for="adName">ชื่อ</label><input id="adName" maxlength="40"></div><div style="flex:1;min-width:200px"><label for="adMail">อีเมล</label><input id="adMail" type="email"></div><div style="flex:1;min-width:160px"><label for="adPass">รหัสผ่านเริ่มต้น (6 ตัวขึ้นไป)</label><input id="adPass" type="text" autocomplete="new-password"></div></div>
+    <label>บทบาท</label><div class="chips" id="adRole"><button class="chip" data-r="manager" aria-pressed="true">ผู้จัดการ</button><button class="chip" data-r="owner" aria-pressed="false">เจ้าของ</button></div>
+    <label>สาขาที่ดูแล</label><div class="chips" id="adBr"></div><p class="err" id="adErr"></p><button class="pri" id="adGo">สร้างบัญชี</button></div></section>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(+n||0).toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0'),hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>dstr(new Date());
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+const show=v=>['vCfg','vLogin','vClaim','vMain'].forEach(x=>$('#'+x).classList.toggle('hide',x!==v));
+const PAYS={cash:'เงินสด',transfer:'โอน',qr:'QR / พร้อมเพย์',card:'บัตร',other:'อื่น ๆ'},PERM={void:'ยกเลิก / ลบบิล',price:'ปรับราคา',stock:'แก้สินค้า / สต๊อก'};
+const KIND={void:'ยกเลิกใบเสร็จ',delete:'ลบบิล',cancelOpen:'ยกเลิกบิลที่พักไว้'};
+
+/* ---------- ที่เก็บข้อมูล: Firebase จริง หรือแบบจำลองในเครื่อง (ใช้ทดสอบ) ---------- */
+const FBV='10.12.2';
+const loadJS=u=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('โหลดไม่ได้: '+u));document.head.appendChild(s)});
+async function fireBackend(cfg){for(const n of['app','auth','firestore'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${n}-compat.js`);
+  const app=firebase.apps.length?firebase.app():firebase.initializeApp(cfg),fs=firebase.firestore(),auth=firebase.auth();
+  return{kind:'fire',fs,auth,serverTime:()=>Date.now(),
+    createUser:async(mail,pw)=>{const sec=firebase.apps.find(a=>a.name==='mk')||firebase.initializeApp(cfg,'mk');const c=await sec.auth().createUserWithEmailAndPassword(mail,pw);const uid=c.user.uid;await sec.auth().signOut();return uid},
+    claim:async(uid,body)=>{const b=fs.batch();b.set(fs.doc('owners/'+uid),body);b.set(fs.doc('ownerClaim/main'),{uid,at:Date.now()});await b.commit()}}}
+function fakeBackend(){/* ใช้ข้อมูลเดียวกับโปรแกรม POS แบบ "เก็บในเครื่องนี้" (localStorage: pos.local) */
+  const K='pos.local',all=()=>lsGet(K,{}),put=a=>lsSet(K,a);let user=null;const subs=[];
+  const snapDoc=p=>{const a=all();return{id:p.split('/').pop(),exists:p in a,data:()=>a[p]}};
+  const q=(c,f)=>{const a=all();let docs=Object.keys(a).filter(p=>p.startsWith(c+'/')&&p.split('/').length===c.split('/').length+1).map(snapDoc);for(const[k,o,v]of f)docs=docs.filter(d=>{const x=d.data()[k];return o==='=='?x===v:o==='>='?x>=v:o==='<='?x<=v:true});return{docs}};
+  const tick=fn=>{let last;const run=()=>{const v=fn(),j=JSON.stringify(v.j);if(j!==last){last=j;v.cb()}};run();const t=setInterval(run,400);return()=>clearInterval(t)};
+  const col=(c,f=[])=>({where:(k,o,v)=>col(c,[...f,[k,o,v]]),get:async()=>q(c,f),onSnapshot:(n)=>tick(()=>{const s=q(c,f);return{j:s.docs.map(d=>[d.id,d.data()]),cb:()=>n(s)}})});
+  const doc=p=>({id:p.split('/').pop(),get:async()=>snapDoc(p),set:async d=>{const a=all();a[p]=JSON.parse(JSON.stringify(d));put(a)},update:async d=>{const a=all();a[p]={...(a[p]||{}),...JSON.parse(JSON.stringify(d))};put(a)},delete:async()=>{const a=all();delete a[p];put(a)},onSnapshot:n=>tick(()=>{const s=snapDoc(p);return{j:[s.exists,s.data()],cb:()=>n(s)}})});
+  const users=()=>lsGet('owner.fake.users',{});
+  const auth={get currentUser(){return user},onAuthStateChanged:fn=>{setTimeout(()=>fn(user));return()=>{}},
+    signInWithEmailAndPassword:async(m,p)=>{const u=users()[m];if(!u||u.pw!==p)throw{code:'auth/invalid-credential'};user={uid:u.uid,email:m};lsSet('owner.fake.me',user);return{user}},
+    signOut:async()=>{user=null;lsSet('owner.fake.me',null)},sendPasswordResetEmail:async()=>{}};
+  user=lsGet('owner.fake.me',null);
+  return{kind:'fake',fs:{doc,collection:col},auth,createUser:async(m,p)=>{const u=users();if(u[m])throw{code:'auth/email-already-in-use'};const uid='u'+Math.random().toString(36).slice(2,10);u[m]={pw:p,uid};lsSet('owner.fake.users',u);return uid},
+    claim:async(uid,body)=>{const a=all();if(a['ownerClaim/main'])throw{code:'permission-denied'};a['owners/'+uid]=body;a['ownerClaim/main']={uid,at:Date.now()};put(a)}}}
+
+/* ---------- สถานะ ---------- */
+let B=null,ME=null,SET={},BRS=[],sel='*',day=today(),orders=[],audits=[],atts=[],reqs=[],unsub=[],seenReq=new Set(),firstReq=true;
+const isBoss=()=>ME&&ME.role==='owner';
+const myBranches=()=>isBoss()||!ME||!Array.isArray(ME.branches)||ME.branches.includes('*')?BRS:BRS.filter(b=>ME.branches.includes(b.id));
+const canSee=br=>isBoss()||!ME||!Array.isArray(ME.branches)||ME.branches.includes('*')||ME.branches.includes(br||'');
+const brName=id=>{const b=BRS.find(x=>x.id===(id||''));return b?b.name:(id||'สาขาหลัก')};
+const inSel=br=>canSee(br)&&(sel==='*'||(br||'')===sel);
+const errTxt=e=>{const c=String(e&&e.code||e&&e.message||e);return /invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':/too-many/.test(c)?'ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่':/email-already/.test(c)?'อีเมลนี้มีบัญชีอยู่แล้ว':/weak-password/.test(c)?'รหัสผ่านต้องมีอย่างน้อย 6 ตัว':/invalid-email/.test(c)?'อีเมลไม่ถูกต้อง':/permission/.test(c)?'ไม่มีสิทธิ์ (ตรวจกฎ Firestore ว่าใช้กฎล่าสุดจากโปรแกรม POS)':/network|unavailable/.test(c)?'ต่ออินเทอร์เน็ตไม่ได้':c}
+
+/* ---------- ค่าตั้งค่าร้าน (จากลิงก์ #c=... หรือวางเอง) ---------- */
+function parseCfg(t){const g=k=>{const m=String(t||'').match(new RegExp(k+'["\']?\\s*:\\s*["\']([^"\']+)["\']'));return m?m[1]:''};
+  const c={apiKey:g('apiKey'),authDomain:g('authDomain'),projectId:g('projectId'),appId:g('appId')};if(!c.authDomain&&c.projectId)c.authDomain=c.projectId+'.firebaseapp.com';return c.apiKey&&c.projectId?c:null}
+function cfgFromHash(){const m=location.hash.match(/[#&]c=([^&]+)/);if(!m)return null;try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));history.replaceState(null,'',location.pathname+location.search);return c&&c.apiKey&&c.projectId?c:null}catch(e){return null}}
+
+async function boot(){
+  if(window.__OWNER_FAKE){B=fakeBackend()}
+  else{let cfg=cfgFromHash()||lsGet('owner.cfg',null);if(cfg)lsSet('owner.cfg',cfg);if(!cfg){show('vCfg');return}
+    try{B=await fireBackend(cfg)}catch(e){show('vCfg');$('#cfgErr').textContent='โหลดระบบออนไลน์ไม่ได้ — ตรวจอินเทอร์เน็ต';return}
+    $('#loginProj').textContent='ร้าน: '+cfg.projectId}
+  B.auth.onAuthStateChanged(u=>{u?afterLogin(u):show('vLogin')})}
+$('#cfgGo').onclick=()=>{const c=parseCfg($('#cfgIn').value);if(!c)return $('#cfgErr').textContent='วาง firebaseConfig ให้ครบ (ต้องมี apiKey และ projectId)';lsSet('owner.cfg',c);location.reload()};
+$('#lgCfg').onclick=()=>{lsSet('owner.cfg',null);location.reload()};
+$('#lgGo').onclick=async()=>{const m=$('#lgMail').value.trim(),p=$('#lgPass').value;if(!m||!p)return $('#lgErr').textContent='ใส่อีเมลและรหัสผ่าน';$('#lgErr').textContent='กำลังเข้าสู่ระบบ…';
+  try{const c=await B.auth.signInWithEmailAndPassword(m,p);$('#lgPass').value='';afterLogin(c.user)}catch(e){$('#lgErr').textContent=errTxt(e)}};
+$('#lgPass').onkeydown=e=>{if(e.key==='Enter')$('#lgGo').click()};
+$('#lgForgot').onclick=async()=>{const m=$('#lgMail').value.trim();if(!m)return $('#lgErr').textContent='ใส่อีเมลก่อน แล้วกด "ลืมรหัสผ่าน"';try{await B.auth.sendPasswordResetEmail(m);$('#lgErr').textContent='ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลแล้ว'}catch(e){$('#lgErr').textContent=errTxt(e)}};
+const logout=async()=>{unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];await B.auth.signOut();ME=null;location.reload()};
+$('#outBtn').onclick=logout;$('#claimOut').onclick=logout;
+
+async function afterLogin(u){
+  let me=null;try{const s=await B.fs.doc('owners/'+u.uid).get();me=s.exists?s.data():null}catch(e){}
+  if(!me){let claimed=true;try{claimed=(await B.fs.doc('ownerClaim/main').get()).exists}catch(e){}
+    show('vClaim');$('#claimGo').hidden=claimed;
+    $('#claimTxt').innerHTML=claimed?`บัญชี <b>${esc(u.email)}</b> ยังไม่ได้รับสิทธิ์ดูข้อมูลร้าน<br>ให้เจ้าของร้านเข้าหน้านี้ แล้วเพิ่มอีเมลนี้ที่แท็บ <b>ผู้ดูแล</b>`:`ร้านนี้ยังไม่มีบัญชีเจ้าของ ตั้ง <b>${esc(u.email)}</b> เป็นเจ้าของร้านเลยไหม?<br><span class="small mute">ตั้งได้ครั้งเดียว บัญชีแรกที่กดจะเป็นเจ้าของ แล้วเพิ่มผู้จัดการคนอื่นได้ภายหลัง</span>`;
+    $('#claimGo').onclick=async()=>{try{await B.claim(u.uid,{email:u.email,name:u.email.split('@')[0],role:'owner',branches:['*'],at:Date.now()});afterLogin(u)}catch(e){$('#claimErr').textContent=errTxt(e)}};return}
+  ME={...me,uid:u.uid,email:u.email};show('vMain');$('#whoTag').textContent=(ME.name||ME.email)+' · '+(isBoss()?'เจ้าของ':'ผู้จัดการ');
+  $$('.only-owner').forEach(x=>x.classList.toggle('hide',!isBoss()));$('#tabAdmins').classList.toggle('hide',!isBoss());
+  $('#dayIn').value=day;watchAll()}
+
+/* ---------- โหลดข้อมูล ---------- */
+function watchAll(){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];
+  unsub.push(B.fs.doc('config/settings').onSnapshot(s=>{SET=s.exists?s.data()||{}:{};BRS=[{id:'',name:SET.mainBranch||'สาขาหลัก'},...(SET.branches||[])];$('#shopName').textContent=SET.name||'ร้าน';drawBr();drawShop();drawSales();drawVoid();drawStaff();drawReq()},()=>{}));
+  const since=Date.now()-7*864e5;
+  unsub.push(B.fs.collection('approvals').where('at','>=',since).onSnapshot(s=>{reqs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);drawReq()},e=>toast('อ่านคำขอไม่ได้: '+errTxt(e))));
+  watchDay()}
+function watchDay(){(watchDay.un||[]).forEach(f=>{try{f()}catch(e){}});const un=[];
+  un.push(B.fs.collection('days/'+day+'/batches').onSnapshot(s=>{orders=[];s.docs.forEach(d=>(d.data().orders||[]).forEach(o=>orders.push({...o,device:o.device||d.id})));orders.sort((a,b)=>(b.time||0)-(a.time||0));drawSales();drawVoid();drawStaff()},e=>toast('อ่านยอดขายไม่ได้: '+errTxt(e))));
+  un.push(B.fs.collection('auditlog').where('day','==',day).onSnapshot(s=>{audits=s.docs.map(d=>({id:d.id,...d.data()}));drawVoid()},()=>{}));
+  un.push(B.fs.collection('att').where('day','==',day).onSnapshot(s=>{atts=s.docs.map(d=>({id:d.id,...d.data()}));drawStaff()},()=>{}));
+  watchDay.un=un}
+$('#dayIn').onchange=()=>{day=$('#dayIn').value||today();watchDay()};
+
+/* ---------- สาขา ---------- */
+function drawBr(){const list=myBranches(),chips=(list.length>1?[{id:'*',name:'ทุกสาขา'}]:[]).concat(list);if(!chips.some(b=>b.id===sel))sel=chips[0]?chips[0].id:'*';
+  $('#brChips').innerHTML=chips.map(b=>`<button class="chip" data-b="${esc(b.id)}" aria-pressed="${b.id===sel}">${esc(b.name)}</button>`).join('');
+  $('#adBr').innerHTML=[{id:'*',name:'ทุกสาขา'},...BRS].map(b=>`<button class="chip" data-ab="${esc(b.id)}" aria-pressed="${b.id==='*'}">${esc(b.name)}</button>`).join('');
+  $('#brList').innerHTML=BRS.map(b=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(b.name)}</span><span class="small mute">${b.id?esc(b.id):'สาขาหลัก'}</span></div>`).join('')}
+$('#brChips').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;sel=b.dataset.b;drawBr();drawSales();drawVoid();drawStaff();drawReq()};
+$('#brAdd').onclick=async()=>{const n=$('#brNew').value.trim();if(!n)return toast('ใส่ชื่อสาขาก่อน');if(BRS.some(b=>b.name===n))return toast('มีสาขาชื่อนี้แล้ว');
+  const id='b'+Date.now().toString(36).slice(-5);try{await B.fs.doc('config/settings').update({branches:[...(SET.branches||[]),{id,name:n}]});$('#brNew').value='';toast('เพิ่มสาขาแล้ว — ตั้งเครื่องของสาขานั้นที่โปรแกรม POS: ตั้งค่าร้าน → สาขา')}catch(e){toast('บันทึกไม่ได้: '+errTxt(e))}};
+
+/* ---------- ยอดขาย ---------- */
+function drawSales(){if(!$('#kpis'))return;const L=orders.filter(o=>inSel(o.branch)),ok=L.filter(o=>!o.void),vd=L.filter(o=>o.void);
+  const sum=ok.reduce((a,o)=>a+(+o.total||0),0),n=ok.length;
+  $('#kpis').innerHTML=[['ยอดขายสุทธิ','฿'+money(sum)],['จำนวนบิล',n],['เฉลี่ยต่อบิล','฿'+money(n?sum/n:0)],['ยกเลิก',`${vd.length} ใบ · ฿${money(vd.reduce((a,o)=>a+(+o.total||0),0))}`]].map(([k,v])=>`<div class="kpi"><span>${k}</span><b class="num">${v}</b></div>`).join('');
+  const hr=Array(24).fill(0);ok.forEach(o=>{hr[new Date(o.time||0).getHours()]+=+o.total||0});const mx=Math.max(1,...hr),from=Math.min(8,...hr.map((v,i)=>v?i:24)),to=Math.max(20,...hr.map((v,i)=>v?i:0));
+  $('#hrs').innerHTML=hr.slice(from,to+1).map((v,i)=>`<div style="height:${Math.round(v/mx*100)}%" title="${from+i}:00 · ฿${money(v)}"><span>${from+i}</span></div>`).join('');
+  const pm={};ok.forEach(o=>{const m=(o.pay&&o.pay.method)||'other';pm[m]=(pm[m]||0)+(+o.total||0)});
+  $('#pays').innerHTML=Object.keys(pm).length?Object.entries(pm).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div style="margin:8px 0"><div class="row"><span>${esc(PAYS[m]||m)}</span><span class="sp"></span><b class="num">฿${money(v)}</b></div><div class="bar" style="width:${Math.round(v/sum*100)}%"></div></div>`).join(''):'<p class="mute small">ยังไม่มียอดขาย</p>';
+  const it={};ok.forEach(o=>(o.items||[]).forEach(i=>{const k=i.name;it[k]=it[k]||{q:0,v:0};it[k].q+=+i.qty||0;it[k].v+=(+i.price||0)*(+i.qty||0)}));const top=Object.entries(it).sort((a,b)=>b[1].v-a[1].v).slice(0,10);
+  $('#tops').innerHTML=top.length?`<table><tbody>${top.map(([k,x])=>`<tr><td>${esc(k)}</td><td class="r num">${x.q}</td><td class="r num">฿${money(x.v)}</td></tr>`).join('')}</tbody></table>`:'<p class="mute small">ยังไม่มีรายการ</p>';
+  $('#bills').innerHTML=L.slice(0,30).map(o=>`<tr><td class="num">${hm(o.time||0)}</td><td>${esc(o.no||'')}${o.table?' · '+esc(o.table):''}</td><td>${esc(brName(o.branch))}</td><td>${esc(o.staff||'')}</td><td>${esc(PAYS[o.pay&&o.pay.method]||'')}</td><td class="r num">${o.void?'<span class="badge red">ยกเลิก</span> ':''}฿${money(o.total)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">ยังไม่มีบิล</td></tr>'}
+
+/* ---------- ยกเลิก / ลบบิล ---------- */
+function drawVoid(){if(!$('#voidList'))return;const rows=[];
+  orders.filter(o=>o.void&&inSel(o.branch)).forEach(o=>rows.push({at:o.voidAt||o.time,branch:o.branch,kind:'void',bill:`คิว ${o.no||''}`,why:o.voidReason||'',by:o.voidBy||'',total:o.total}));
+  audits.filter(a=>a.kind!=='void'&&inSel(a.branch)).forEach(a=>rows.push({at:a.at,branch:a.branch,kind:a.kind,bill:(a.bills||[]).map(b=>(b.no?'คิว '+b.no:'')+(b.table?' โต๊ะ '+b.table:'')).filter(Boolean).join(', ')||`${(a.bills||[]).length} ใบ`,why:a.why||'',by:a.by||'',total:a.total,staff:a.staff}));
+  rows.sort((a,b)=>b.at-a.at);const cnt=k=>rows.filter(r=>r.kind===k);
+  $('#voidKpis').innerHTML=[['ยกเลิกใบเสร็จ','void'],['ลบบิล','delete'],['ยกเลิกบิลที่พักไว้','cancelOpen']].map(([t,k])=>`<div class="kpi"><span>${t}</span><b class="num">${cnt(k).length} · ฿${money(cnt(k).reduce((a,r)=>a+(+r.total||0),0))}</b></div>`).join('');
+  $('#voidList').innerHTML=rows.map(r=>`<tr><td class="num">${hm(r.at||0)}</td><td>${esc(brName(r.branch))}</td><td><span class="badge ${r.kind==='void'?'red':r.kind==='delete'?'amber':''}">${esc(KIND[r.kind]||r.kind)}</span></td><td>${esc(r.bill)}</td><td>${esc(r.why)}</td><td>${esc(r.by)}</td><td class="r num">฿${money(r.total)}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">ไม่มีการยกเลิกหรือลบบิลในวันนี้</td></tr>'}
+
+/* ---------- พนักงาน ---------- */
+function drawStaff(){if(!$('#staffList'))return;const names=[...new Set([...String(SET.staff||'').split(',').map(s=>s.trim()).filter(Boolean),...atts.filter(a=>inSel(a.branch)).map(a=>a.name),...orders.filter(o=>inSel(o.branch)&&o.staff).map(o=>o.staff)])];
+  const P=SET.staffPerms||{},lbl=n=>{const p=P[n];if(!p)return'<span class="mute small">ค่าเริ่มต้น</span>';const a=p.filter(x=>x[0]==='a').map(x=>PERM[x.slice(2)]||x),b=p.filter(x=>x[0]==='b').length;return(a.length?a.map(x=>`<span class="badge amber">${esc(x)}</span>`).join(' '):'')+(b?` <span class="badge">หลังร้าน ${b} หน้า</span>`:'')||'<span class="mute small">ขายอย่างเดียว</span>'};
+  $('#staffList').innerHTML=names.map(n=>{const A=atts.filter(a=>a.name===n&&inSel(a.branch)).sort((a,b)=>a.time-b.time),fi=A.find(a=>a.type==='in'),lo=[...A].reverse().find(a=>a.type==='out'),s=orders.filter(o=>o.staff===n&&!o.void&&inSel(o.branch)).reduce((a,o)=>a+(+o.total||0),0);
+    return`<tr><td><b>${esc(n)}</b></td><td>${lbl(n)}</td><td class="num">${fi?hm(fi.time)+(fi.branch?' <span class="small mute">'+esc(brName(fi.branch))+'</span>':''):'<span class="mute">—</span>'}</td><td class="num">${lo?hm(lo.time):fi?'<span class="badge green">ทำงานอยู่</span>':'<span class="mute">—</span>'}</td><td class="r num">฿${money(s)}</td></tr>`}).join('')||'<tr><td colspan="5" class="mute">ยังไม่มีรายชื่อพนักงาน</td></tr>'}
+
+/* ---------- ร้าน & สิทธิ์ยกเลิก ---------- */
+let vdDraft=null,vdReveal=false;
+function drawShop(){const s=SET;$('#shopInfo').innerHTML=[['ชื่อร้าน',s.name],['ที่อยู่',s.addr],['เลขผู้เสียภาษี',s.tax],['VAT',s.vatMode==='inc'?'รวมในราคา':s.vatMode==='add'?'บวกเพิ่ม':'ไม่คิด'],['ค่าบริการ',s.svc?s.svc+'%':'ไม่คิด'],['สาขา',BRS.length+' สาขา']].map(([k,v])=>`<div class="row" style="padding:4px 0"><span class="mute" style="min-width:120px">${k}</span><span>${esc(v||'—')}</span></div>`).join('');
+  if(!vdDraft||!$('#vdList').contains(document.activeElement)){vdDraft=JSON.parse(JSON.stringify(s.voiders||[]));drawVd()}}
+function drawVd(){const own=isBoss();$('#vdList').innerHTML=vdDraft.length?vdDraft.map((v,i)=>`<div class="row" style="margin-bottom:6px"><input data-vn="${i}" value="${esc(v.name)}" placeholder="ชื่อ" maxlength="30" style="flex:2;min-width:120px" ${own?'':'disabled'}><input data-vc="${i}" value="${own&&vdReveal?esc(v.code):''}" placeholder="${own&&!vdReveal?'••••':'รหัส 4–8 หลัก'}" inputmode="numeric" maxlength="8" autocomplete="off" style="flex:1;min-width:110px;text-align:center" ${own?'':'disabled'}>${own?`<button class="gh" data-vx="${i}" aria-label="ลบ" style="color:var(--red)">✕</button>`:''}</div>`).join(''):'<p class="mute small">ยังไม่มีผู้มีสิทธิ์ (ใช้ PIN หลังร้านแทนได้)</p>'}
+$('#vdList').addEventListener('input',e=>{const t=e.target;if(t.dataset.vn!=null)vdDraft[+t.dataset.vn].name=t.value;if(t.dataset.vc!=null){t.value=t.value.replace(/\D/g,'');vdDraft[+t.dataset.vc].code=t.value;vdDraft[+t.dataset.vc].dirty=1}});
+$('#vdList').addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(!b)return;vdDraft.splice(+b.dataset.vx,1);drawVd()});
+$('#vdAdd').onclick=()=>{vdDraft.push({name:'',code:'',dirty:1});vdReveal=true;drawVd();const l=$$('#vdList [data-vn]');l[l.length-1].focus()};
+$('#vdShow').onclick=()=>{vdReveal=!vdReveal;$('#vdShow').textContent=vdReveal?'ซ่อนรหัส':'แสดงรหัส';drawVd()};
+$('#vdSave').onclick=async()=>{const old=SET.voiders||[],list=vdDraft.map((v,i)=>({name:String(v.name).trim(),code:String(v.code||'').trim()})).filter(v=>v.name||v.code);
+  if(list.some(v=>!v.name||!/^\d{4,8}$/.test(v.code)))return $('#vdErr').textContent='ทุกคนต้องมีชื่อ และรหัสเป็นตัวเลข 4–8 หลัก';
+  if(new Set(list.map(v=>v.code)).size!==list.length)return $('#vdErr').textContent='รหัสซ้ำกัน';
+  if(SET.pin&&list.some(v=>v.code===String(SET.pin)))return $('#vdErr').textContent='รหัสต้องไม่ซ้ำกับ PIN หลังร้าน';
+  $('#vdErr').textContent='';try{await B.fs.doc('config/settings').update({voiders:list});vdDraft=null;toast('บันทึกสิทธิ์แล้ว — ทุกเครื่องใช้รหัสใหม่ทันที')}catch(e){$('#vdErr').textContent='บันทึกไม่ได้: '+errTxt(e)}};
+
+/* ---------- คำขออนุมัติ ---------- */
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime);o.start();o.stop(a.currentTime+.25)}catch(e){}}
+function drawReq(){if(!$('#reqList'))return;const mine=reqs.filter(r=>canSee(r.branch)),pend=mine.filter(r=>r.status==='pending'&&inSel(r.branch)),allPend=mine.filter(r=>r.status==='pending');
+  for(const r of allPend)if(!seenReq.has(r.id)){seenReq.add(r.id);if(!firstReq){beep();try{if(window.Notification&&Notification.permission==='granted')new Notification('ขออนุมัติ: '+(PERM[r.perm]||r.perm),{body:`${r.title}\n${brName(r.branch)}${r.staff?' · '+r.staff:''}`})}catch(e){}toast('มีคำขออนุมัติใหม่')}}
+  firstReq=false;
+  const n=allPend.length;$('#bellN').textContent=n;$('#bellN').classList.toggle('hide',!n);$('#reqCnt').textContent=n;$('#reqCnt').classList.toggle('hide',!n);document.title=(n?`(${n}) `:'')+'หน้าเจ้าของร้าน · POS';
+  $('#reqList').innerHTML=pend.length?pend.map(r=>`<div class="req"><div class="row"><span class="badge amber">${esc(PERM[r.perm]||r.perm)}</span><span class="small mute">${hm(r.at)} · ${esc(r.branchName||brName(r.branch))}${r.staff?' · '+esc(r.staff):''}</span></div><h4>${esc(r.title)}</h4>${r.detail?`<p class="small" style="margin:0 0 8px">เหตุผล: ${esc(r.detail)}</p>`:''}<div class="row"><input data-rn="${esc(r.id)}" placeholder="หมายเหตุ (ไม่บังคับ)" style="flex:1;min-width:160px"><button class="gh" data-rd="${esc(r.id)}" style="color:var(--red)">ไม่อนุมัติ</button><button class="ok" data-ra="${esc(r.id)}">อนุมัติ</button></div></div>`).join(''):'<p class="mute">ไม่มีคำขอรออนุมัติ</p>';
+  const st={approved:['green','อนุมัติ'],denied:['red','ไม่อนุมัติ'],cancelled:['','ยกเลิกคำขอ'],pending:['amber','รออนุมัติ']};
+  $('#reqHist').innerHTML=mine.filter(r=>inSel(r.branch)).slice(0,60).map(r=>`<tr><td class="num">${new Date(r.at).toLocaleDateString('th-TH',{day:'numeric',month:'short'})} ${hm(r.at)}</td><td>${esc(r.branchName||brName(r.branch))}</td><td>${esc(r.title)}${r.staff?' <span class="small mute">· '+esc(r.staff)+'</span>':''}</td><td><span class="badge ${(st[r.status]||[''])[0]}">${esc((st[r.status]||['',r.status])[1])}</span>${r.by?' <span class="small mute">'+esc(r.by)+'</span>':''}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">ยังไม่มีคำขอ</td></tr>'}
+$('#reqList').addEventListener('click',async e=>{const a=e.target.closest('[data-ra]'),d=e.target.closest('[data-rd]');if(!a&&!d)return;const id=(a||d).dataset.ra||(a||d).dataset.rd,r=reqs.find(x=>x.id===id);if(!r)return;
+  if(r.status!=='pending')return toast('คำขอนี้ไม่รออนุมัติแล้ว');(a||d).disabled=true;
+  const note=($(`[data-rn="${CSS.escape(id)}"]`)||{}).value||'';
+  try{await B.fs.doc('approvals/'+id).update({status:a?'approved':'denied',by:ME.name||ME.email,byUid:ME.uid,note:note.slice(0,120),doneAt:Date.now()});toast(a?'อนุมัติแล้ว — หน้าร้านทำรายการต่อได้':'ไม่อนุมัติแล้ว')}catch(err){(a||d).disabled=false;toast('บันทึกไม่ได้: '+errTxt(err))}});
+$('#bellBtn').onclick=()=>tab('req');
+$('#notifBtn').onclick=async()=>{if(!window.Notification)return toast('เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน');const p=await Notification.requestPermission();toast(p==='granted'?'เปิดการแจ้งเตือนแล้ว (ต้องเปิดหน้านี้ค้างไว้)':'ไม่ได้อนุญาตการแจ้งเตือน');beep()};
+
+/* ---------- ผู้ดูแล ---------- */
+let admUn=null;
+function drawAdmins(){if(!isBoss())return;if(admUn)return;admUn=B.fs.collection('owners').onSnapshot(s=>{const L=s.docs.map(d=>({uid:d.id,...d.data()}));
+  $('#admList').innerHTML=L.map(a=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>${esc(a.name||a.email)}</b> <span class="badge ${a.role==='owner'?'green':''}">${a.role==='owner'?'เจ้าของ':'ผู้จัดการ'}</span><div class="small mute">${esc(a.email||'')} · ${(a.branches||[]).includes('*')?'ทุกสาขา':(a.branches||[]).map(brName).map(esc).join(', ')||'ยังไม่ได้เลือกสาขา'}</div></div>${a.uid!==ME.uid?`<button class="gh small" data-adel="${esc(a.uid)}" style="color:var(--red)">ลบสิทธิ์</button>`:'<span class="small mute">คุณ</span>'}</div>`).join('')},e=>{$('#admList').textContent='อ่านรายชื่อไม่ได้: '+errTxt(e)});unsub.push(admUn)}
+$('#admList').addEventListener('click',async e=>{const b=e.target.closest('[data-adel]');if(!b)return;if(!confirm('ลบสิทธิ์ของบัญชีนี้? (บัญชียังอยู่ แต่จะเข้าดูข้อมูลร้านไม่ได้)'))return;try{await B.fs.doc('owners/'+b.dataset.adel).delete();toast('ลบสิทธิ์แล้ว')}catch(err){toast(errTxt(err))}});
+$('#adRole').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;$$('#adRole [data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('#adBr').onclick=e=>{const b=e.target.closest('[data-ab]');if(!b)return;if(b.dataset.ab==='*'){$$('#adBr [data-ab]').forEach(x=>x.setAttribute('aria-pressed',x===b))}else{$('#adBr [data-ab="*"]').setAttribute('aria-pressed','false');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}};
+$('#adGo').onclick=async()=>{const name=$('#adName').value.trim(),mail=$('#adMail').value.trim().toLowerCase(),pw=$('#adPass').value,role=$('#adRole [aria-pressed=true]').dataset.r,brs=$$('#adBr [aria-pressed=true]').map(b=>b.dataset.ab);
+  if(!name||!mail||pw.length<6)return $('#adErr').textContent='ใส่ชื่อ อีเมล และรหัสผ่านอย่างน้อย 6 ตัว';if(role==='manager'&&!brs.length)return $('#adErr').textContent='เลือกสาขาที่ดูแลอย่างน้อย 1 สาขา';
+  $('#adErr').textContent='กำลังสร้างบัญชี…';$('#adGo').disabled=true;
+  try{const uid=await B.createUser(mail,pw);await B.fs.doc('owners/'+uid).set({email:mail,name,role,branches:role==='owner'?['*']:brs,at:Date.now(),by:ME.email});
+    $('#adErr').textContent='';['#adName','#adMail','#adPass'].forEach(s=>$(s).value='');toast(`สร้างบัญชี ${mail} แล้ว — ส่งอีเมลและรหัสผ่านให้ผู้ดูแล (เปลี่ยนรหัสได้ที่ "ลืมรหัสผ่าน")`)}
+  catch(e){$('#adErr').textContent=errTxt(e)+(/email-already/.test(String(e&&e.code))?' — ถ้าเป็นบัญชีพนักงานเดิม ให้ใช้อีเมลอื่น':'')}finally{$('#adGo').disabled=false}};
+
+/* ---------- แท็บ ---------- */
+function tab(t){$$('#tabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('section[data-p]').forEach(s=>s.classList.toggle('hide',s.dataset.p!==t));if(t==='admins')drawAdmins()}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
+boot();
+</script>
+</body>
+</html>

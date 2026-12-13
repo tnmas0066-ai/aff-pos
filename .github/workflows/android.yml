@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: android-app
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,7 +35,7 @@ jobs:
       - name: Publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk BarRaksPOS.apk
+          cp android/app/build/outputs/apk/release/app-release.apk POS.apk
           gh release delete android-latest -y --cleanup-tag || true
-          gh release create android-latest BarRaksPOS.apk --title "แอป Bar Raks POS (Android) #${{ github.run_number }}" \
-            --notes "ดาวน์โหลด BarRaksPOS.apk แล้วติดตั้งบนเครื่อง POS · พิมพ์เข้าเครื่องพิมพ์ในตัว Sunmi ได้ตรง · build ${{ github.run_number }}"
+          gh release create android-latest POS.apk --title "แอป POS (Android) #${{ github.run_number }}" \
+            --notes "ดาวน์โหลด POS.apk แล้วติดตั้งบนเครื่อง POS · พิมพ์เข้าเครื่องพิมพ์ในตัว Sunmi ได้ตรง · build ${{ github.run_number }}"

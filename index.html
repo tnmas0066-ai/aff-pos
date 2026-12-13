@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-15a">
+<meta name="build" content="2026-12-15b">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -626,8 +626,6 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
   <p class="small mute" id="zMsg"></p>
   <h3 style="margin-top:18px">แบบที่ 2: ระบบออนไลน์ (Firebase)</h3>
   <p id="fbStat" class="small"></p>
-  <div class="card" id="ownBox" hidden style="margin:8px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>หน้าเจ้าของร้าน (ดูยอดออนไลน์)</b><p class="small mute" style="margin:4px 0 8px">ดูยอดขายทุกสาขา พนักงาน ประวัติยกเลิกบิล ตั้งรหัสผู้มีสิทธิ์ และกดอนุมัติคำขอจากหน้าร้านได้จากมือถือ · ลิงก์นี้มีค่าตั้งค่า Firebase ของร้าน ส่งให้เฉพาะเจ้าของ / ผู้จัดการ</p>
-   <a id="ownLink" target="_blank" rel="noopener" style="background:var(--acc);color:var(--accInk);font-weight:700;display:inline-block;padding:10px 16px;border-radius:10px;text-decoration:none">เปิดหน้าเจ้าของร้าน</a> <button type="button" class="gh" id="ownCopy">คัดลอกลิงก์</button></div><img id="ownQR" alt="QR หน้าเจ้าของร้าน" width="120" height="120" hidden style="image-rendering:pixelated;background:#fff;border-radius:8px"></div>
   <p class="mute small">เชื่อมฐานข้อมูลออนไลน์ฟรีของ Google เพื่อให้ <b>ทุกเครื่องเห็นข้อมูลเดียวกัน</b> (เครื่องขาย · จอครัว · แท็บเล็ต) และให้ <b>ลูกค้าสแกน QR ที่โต๊ะเพื่อสั่งอาหาร</b> จากมือถือได้ ถ้าเน็ตหลุดยังขายต่อได้ ข้อมูลจะส่งขึ้นเมื่อเน็ตกลับมา</p>
   <details><summary><b>วิธีตั้งค่า (ทำครั้งเดียว ~10 นาที)</b></summary><ol class="small">
    <li>เข้า <b>console.firebase.google.com</b> → Create project (ตั้งชื่ออะไรก็ได้ ปิด Google Analytics ได้)</li>
@@ -642,6 +640,14 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
   <div class="two" style="margin-top:0"><div><label for="fbMail">อีเมลพนักงาน</label><input id="fbMail" type="email" autocomplete="username"></div><div><label for="fbPass">รหัสผ่าน</label><input id="fbPass" type="password" autocomplete="current-password"></div></div>
   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="pri" id="fbGo">เชื่อมต่อ</button><button type="button" class="gh" id="fbUp" hidden>อัปโหลดข้อมูลจากเครื่องนี้ขึ้นออนไลน์</button><span class="sp"></span><button type="button" class="gh" id="fbOff" hidden>ยกเลิกการเชื่อมต่อ</button></div>
   <p class="small" id="fbMsg"></p>
+ </div>
+ <div class="card" style="margin-top:12px" data-sec="owner">
+  <h3>หน้าเจ้าของร้าน (ดูยอดออนไลน์)</h3>
+  <p class="small mute" style="margin:4px 0 10px">เปิดจากมือถือหรือคอมที่ไหนก็ได้: ดูยอดขายทุกสาขา พนักงาน เวลาเข้างาน ประวัติยกเลิก/ลบบิล ตั้งรหัสผู้มีสิทธิ์ยกเลิก และกดอนุมัติคำขอจากหน้าร้าน</p>
+  <div id="ownWarn" class="card" style="margin:0 0 10px;border-color:var(--acc)"><b>ยังไม่ได้เชื่อมระบบออนไลน์</b><p class="small" style="margin:4px 0 8px">หน้าเจ้าของร้านดึงข้อมูลจากระบบออนไลน์ (Firebase ของ Google ใช้ฟรี) — ตอนนี้ข้อมูลเก็บอยู่แค่ในเครื่องนี้ จึงยังดูจากที่อื่นไม่ได้ เชื่อมครั้งเดียว ทุกเครื่องและหน้าเจ้าของร้านจะเห็นข้อมูลเดียวกัน</p><button type="button" class="pri" id="ownGoOnline">ตั้งค่าระบบออนไลน์</button></div>
+  <div id="ownBox" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><p class="small" id="ownSt" style="margin:0 0 8px"></p>
+   <a id="ownLink" target="_blank" rel="noopener" style="background:var(--acc);color:var(--accInk);font-weight:700;display:inline-block;padding:12px 20px;border-radius:12px;text-decoration:none">เปิดหน้าเจ้าของร้าน</a> <button type="button" class="gh" id="ownCopy">คัดลอกลิงก์</button>
+   <p class="small mute" style="margin:8px 0 0">ลิงก์นี้มีค่าตั้งค่าระบบออนไลน์ของร้าน (ไม่มีรหัสผ่าน) ส่งให้เฉพาะเจ้าของ / ผู้จัดการ · เข้าครั้งแรกให้ล็อกอินด้วยบัญชีเจ้าของ แล้วกด "ตั้งบัญชีนี้เป็นเจ้าของร้าน"</p></div><img id="ownQR" alt="QR หน้าเจ้าของร้าน" width="132" height="132" hidden style="image-rendering:pixelated;background:#fff;border-radius:8px"></div>
  </div>
  <div class="card" style="margin-top:12px" data-sec="device">
   <h3>ข้อมูลและอุปกรณ์</h3>
@@ -2400,6 +2406,7 @@ makeHub('printer',[
   {key:'guide',title:'คู่มือตั้งค่า Xprinter',icon:'book',sub:()=>'ขั้นตอนต่อเครื่องพิมพ์ครั้งแรก'},
 ]);
 makeHub('settings',[
+  {key:'owner',title:'หน้าเจ้าของร้าน (ดูยอดออนไลน์)',icon:'chart',sub:()=>{try{ownLinkDraw()}catch(e){}return fbOn?'ดูยอด · อนุมัติคำขอจากมือถือ':'ต้องเชื่อมระบบออนไลน์ก่อน'}},
   {key:'theme',title:'ธีมและรูปแบบ',icon:'palette',sub:()=>`${(THEMES[S.settings.theme]||THEMES.espresso).n} · ${(FONTS[S.settings.font]||FONTS.plex).n.split(' (')[0]}${okImg(S.settings.logo)?' · มีโลโก้':''}`},
   {key:'shop',title:'ข้อมูลร้าน',icon:'store',sub:()=>`${S.settings.name}${S.settings.promptpay?' · พร้อมเพย์':''}`},
   {key:'tax',title:'ภาษีและค่าบริการ',icon:'percent',sub:()=>`${{none:'ไม่คิด VAT',incl:'VAT รวมในราคา',excl:'บวก VAT 7%'}[S.settings.vatMode]||''} · ค่าบริการ ${S.settings.svc||0}%`},
@@ -2463,11 +2470,15 @@ function fbStat(){try{zFill()}catch(e){}$('#lanStat').innerHTML=lanOn?`<b style=
   const c=(lsGet('pos.fb',null)||{}).cfg,u=FB&&FB.auth&&FB.auth.currentUser;
   $('#fbStat').innerHTML=fbOn?`<b style="color:#2f8f4e">● เชื่อมต่อแล้ว</b> โปรเจกต์ ${esc(c&&c.projectId)} · ล็อกอิน ${esc(u&&u.email||'')}`:c?`<b style="color:#c26a00">● ตั้งค่าไว้แล้วแต่ยังไม่ได้ล็อกอิน</b> (${esc(c.projectId)})`:'<b>● ยังไม่เชื่อม</b> — ข้อมูลเก็บในเครื่องนี้เท่านั้น';
   if(c&&!$('#fbCfg').value)$('#fbCfg').value=JSON.stringify(c,null,1);ownLinkDraw(c);$('#fbUp').hidden=!fbOn;$('#fbOff').hidden=!c}
-function ownUrl(c){if(!c)return '';const base=GH_URL||APP_URL||(/^https?:$/.test(location.protocol)?new URL('./',location.href).href:'');if(!base)return '';
+function ownBase(){return GH_URL||APP_URL||(/^https?:$/.test(location.protocol)?new URL('./',location.href).href:'')}
+function ownUrl(c){const base=ownBase();if(!base)return '';if(!c||!fbOn)return base+'owner.html';
   return base+'owner.html#c='+btoa(unescape(encodeURIComponent(JSON.stringify({apiKey:c.apiKey,authDomain:c.authDomain,projectId:c.projectId,appId:c.appId}))))}
-function ownLinkDraw(c){const box=$('#ownBox'),u=fbOn?ownUrl(c):'';if(!box)return;box.hidden=!u;box.style.display=u?'flex':'none';if(!u)return;$('#ownLink').href=u;
+function ownLinkDraw(c){const box=$('#ownBox');if(!box)return;c=c||(lsGet('pos.fb',null)||{}).cfg;const u=ownUrl(c);
+  $('#ownWarn').hidden=!!fbOn;$('#ownSt').innerHTML=fbOn?'<b style="color:#2f8f4e">● เชื่อมออนไลน์แล้ว</b> — กดปุ่มหรือสแกน QR ด้วยมือถือ ลิงก์จะพาเข้าร้านนี้อัตโนมัติ':'ยังเปิดดูหน้าตาได้ แต่จะยังไม่มีข้อมูลร้านจนกว่าจะเชื่อมระบบออนไลน์';
+  box.style.display=u?'flex':'none';if(!u)return;$('#ownLink').href=u;
   $('#ownCopy').onclick=async()=>{try{await navigator.clipboard.writeText(u);toast('คัดลอกลิงก์แล้ว — ส่งให้เฉพาะเจ้าของ / ผู้จัดการ')}catch(e){toast('คัดลอกไม่ได้')}};
-  if(window.qrcode){try{const q=qrcode(0,'L');q.addData(u);q.make();$('#ownQR').src=q.createDataURL(3,2);$('#ownQR').hidden=false}catch(e){}}}
+  $('#ownQR').hidden=true;if(window.qrcode){try{const q=qrcode(0,'L');q.addData(u);q.make();$('#ownQR').src=q.createDataURL(3,2);$('#ownQR').hidden=false}catch(e){}}}
+$('#ownGoOnline').onclick=()=>HUBS.settings.open('online');
 fbStat();
 $('#fbGo').onclick=async()=>{const m=$('#fbMsg'),cfg=parseCfg($('#fbCfg').value),mail=$('#fbMail').value.trim(),pw=$('#fbPass').value;
   if(!cfg){m.textContent='วาง firebaseConfig ให้ครบ (ต้องมี apiKey และ projectId)';return}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-14h">
+<meta name="build" content="2026-12-14i">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -643,6 +643,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
  </div>
  <div class="card" style="margin-top:12px" data-sec="device">
   <h3>ข้อมูลและอุปกรณ์</h3>
+  <p style="margin:4px 0 8px"><b>เวอร์ชันโปรแกรม:</b> <span id="verProg"></span><span id="verApp"></span></p>
   <p class="mute small" id="devInfo"></p>
   <div class="row"><button class="gh" id="btnBackup">คัดลอกข้อมูลสำรอง (JSON)</button></div>
  </div>
@@ -2392,7 +2393,7 @@ makeHub('settings',[
   {key:'pin',title:'รหัส PIN หลังร้าน',icon:'lock',sub:()=>S.settings.pin?'ตั้งแล้ว':'ยังไม่ตั้ง — ใครก็เข้าหลังร้านได้'},
   {key:'backup',title:'สำรอง / กู้คืนข้อมูล',icon:'backup',sub:()=>'บันทึกลงคอมหรือ USB'},
   {key:'online',title:'วง LAN / ออนไลน์ / QR สั่งอาหาร',icon:'route',sub:()=>lanOn?'วง LAN ร้าน · ทุกเครื่องซิงก์กัน':fbOn?'ออนไลน์ · ทุกเครื่องซิงก์กัน':'ยังไม่เชื่อม — ใช้ได้เฉพาะเครื่องนี้'},
-  {key:'device',title:'ข้อมูลเครื่อง',icon:'info',sub:()=>'รหัสเครื่องและข้อมูลสำรองแบบคัดลอก'},
+  {key:'device',title:'ข้อมูลเครื่อง / เวอร์ชัน',icon:'info',sub:()=>`โปรแกรม ${progVer()}${appVer()?` · แอป ${appVer()}`:''} · รหัสเครื่อง`},
 ]);
 
 const FB_RULES=`rules_version = '2';
@@ -2877,6 +2878,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-apadd]');i
   // เครื่องพิมพ์ที่เพิ่มในแอปส่วนใหญ่คือเครื่องพิมพ์สติ๊กเกอร์ → ใช้พิมพ์สติ๊กเกอร์
   if(m&&!/xp-?(58|80)|receipt|ใบเสร็จ/i.test(name)){m.lang='tspl';PR.route={...(PR.route||{}),st:key};if(PR.route.rc===key)PR.route.rc='sunmi';if(PR.route.k===key)PR.route.k='sunmi'}
   savePR();renderDevs();toast('เพิ่ม '+name+' แล้ว — กด "ทดสอบพิมพ์" ที่เครื่องนี้')});
+
+/* ---- เวอร์ชัน: โปรแกรม (meta build) และแอป Android (ถ้าเปิดในแอป) ---- */
+function progVer(){const m=document.querySelector('meta[name=build]');return m?m.content:'?'}
+function appVer(){try{return hasSunmi&&SB.version?String(SB.version()):''}catch(e){return ''}}
+(function(){const p=$('#verProg'),a=$('#verApp');if(p)p.textContent=progVer();if(a)a.textContent=appVer()?' · แอป Android '+appVer():''})();
 }
 
 </script>

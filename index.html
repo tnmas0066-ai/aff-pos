@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-14b">
+<meta name="build" content="2026-12-14d">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -473,7 +473,11 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
    <p class="mute small">ชนิดกระดาษ คุณภาพ ความเข้ม และการตัดกระดาษ ส่งไปที่เครื่องพิมพ์โดยตรงเมื่อพิมพ์ผ่าน "ค้นหาเครื่องพิมพ์" (Chrome) ถ้าพิมพ์ผ่านหน้าต่างพิมพ์ โปรแกรมจะปรับความเข้มของตัวหนังสือให้ ส่วนค่าอื่นให้ตั้งในหน้าต่างพิมพ์หรือไดรเวอร์</p>
    <div class="row" style="margin-top:12px"><button type="button" id="stTest">ทดสอบพิมพ์สติ๊กเกอร์</button></div>
   </div>
-  <div class="card" data-sec="guide"><h3>ตั้งค่า Xprinter ครั้งแรก</h3>
+  <div class="card" data-sec="diag"><style>.pdL{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.pdI{width:22px;flex:none}.pdL.bad b{color:var(--red)}.pdFix{margin-top:4px;padding:8px 10px;background:#fff4d6;border-radius:10px;font-size:14px;color:#4a3300}</style>
+  <h3 style="margin-top:0">ตรวจหาสาเหตุพิมพ์ไม่ออก</h3><p class="small mute">กดบนเครื่องที่ต่อเครื่องพิมพ์อยู่ ระบบจะเช็กทีละขั้นและบอกวิธีแก้ (จะพิมพ์หน้าทดสอบสั้น ๆ 1 แผ่น)</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="pri" id="pdGo">เริ่มตรวจ</button><button class="gh" id="pdUsb">ค้นหาเครื่องพิมพ์ USB (แสดงอุปกรณ์ทั้งหมด)</button><span class="sp"></span><button class="gh" id="pdCopy" hidden>คัดลอกผลตรวจ</button></div>
+  <div id="pdOut" style="margin-top:10px"></div></div>
+ <div class="card" data-sec="guide"><h3>ตั้งค่า Xprinter ครั้งแรก</h3>
    <ol class="steps small">
     <li>ต่อเครื่องพิมพ์ด้วย USB หรือ LAN แล้วติดตั้งไดรเวอร์ Xprinter สำหรับ Mac / Windows</li>
     <li>เพิ่มเครื่องพิมพ์ในการตั้งค่าเครื่องพิมพ์ของคอมพิวเตอร์ และตั้งขนาดกระดาษ 80 มม. (หรือ 58 มม.)</li>
@@ -520,14 +524,17 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
  .atBig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.atBig button{min-height:72px;font-size:20px;font-weight:700;border-radius:14px}
  .atIn{background:#2e9c5d;color:#fff;border:0}.atOut{background:#c0392b;color:#fff;border:0}
  .atTbl td,.atTbl th{padding:7px 6px}
+ .atCal{border-collapse:collapse;font-size:12px;min-width:100%}.atCal th,.atCal td{border:1px solid var(--line);padding:4px 3px;text-align:center;white-space:nowrap}.atCal th:first-child,.atCal td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);font-weight:700;padding:4px 8px}
+ .atCal .w{background:#e9f8ef;color:#1f6b3d}.atCal .off{background:#f4f1ee;color:#a39a91}.atCal .miss{background:#fde8e6;color:#b3261e}.atCal .fut{color:#ccc}.atCal td small{display:block;font-size:10px;line-height:1.2}
  </style>
  <div class="row"><h2 style="margin:0">เข้างาน / ออกงาน</h2><span class="sp"></span><span class="small mute" id="atBr"></span></div>
  <div class="atClock"><b id="atTime">--:--</b><span id="atDate"></span></div>
  <div class="atGrid" id="atGrid"></div>
  <p class="small mute" id="atHint" style="margin-top:10px">แตะชื่อตัวเอง แล้วกด เข้างาน หรือ ออกงาน · เพิ่มชื่อพนักงานได้ที่ หลังร้าน → ตั้งค่าร้าน → พนักงาน</p>
  <div id="atAdmin" hidden>
-  <div class="card" style="margin-top:14px"><div class="row" style="gap:8px;flex-wrap:wrap"><h3 style="margin:0">สรุปเวลาทำงาน</h3><span class="sp"></span><input type="month" id="atMonth" style="width:auto" aria-label="เดือน"><select id="atStaff" style="width:auto" aria-label="พนักงาน"></select><button class="gh" id="atCsv">ดาวน์โหลด CSV</button><button class="gh" id="atAdd">+ เพิ่มเวลาเอง</button></div>
+  <div class="card" style="margin-top:14px"><div class="row" style="gap:8px;flex-wrap:wrap"><h3 style="margin:0">สรุปเวลาทำงาน</h3><span class="sp"></span><input type="month" id="atMonth" style="width:auto" aria-label="เดือน"><select id="atStaff" style="width:auto" aria-label="พนักงาน"></select><button class="pri" id="atXlsx">ดาวน์โหลด Excel</button><button class="gh" id="atCsv">CSV</button><button class="gh" id="atAdd">+ เพิ่มเวลาเอง</button></div>
    <div class="kpis" id="atKpi"></div>
+   <div class="scroll" id="atGridM" style="margin:10px 0"></div>
    <div class="scroll"><table class="atTbl stack"><thead><tr><th>วันที่</th><th>พนักงาน</th><th>เข้า</th><th>ออก</th><th class="r">ชั่วโมง</th><th></th></tr></thead><tbody id="atBody"></tbody></table></div></div>
   <div class="card" style="margin-top:12px"><h3 style="margin-top:0">รหัสเข้างานของพนักงาน</h3><p class="small mute">ตั้งรหัส 4–6 หลักให้แต่ละคน กันการลงเวลาแทนกัน (เว้นว่าง = ไม่ต้องใส่รหัส)</p><div id="atPins"></div><div class="row"><span class="sp"></span><span class="small mute" id="atPinMsg"></span><button class="pri" id="atPinSave">บันทึกรหัส</button></div></div>
  </div>
@@ -566,7 +573,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
   </div>
   <div data-sec="tax"><div class="two" style="margin-top:0"><div><label for="sVatMode">ภาษีมูลค่าเพิ่ม</label><select id="sVatMode"><option value="none">ไม่คิด VAT</option><option value="incl">รวม VAT 7% ในราคาแล้ว</option><option value="excl">บวก VAT 7% เพิ่ม</option></select></div><div><label for="sSvc">ค่าบริการ (%)</label><input id="sSvc" type="number" min="0" max="30" step="0.5"></div></div></div>
   <div data-sec="points"><div class="two" style="margin-top:0"><div><label for="sPer">ยอดซื้อกี่บาท ได้ 1 แต้ม</label><input id="sPer" type="number" min="1" step="1"></div><div><label for="sVal">1 แต้ม ลดได้กี่บาท</label><input id="sVal" type="number" min="0" step="0.1"></div></div></div>
-  <div data-sec="staff"><label for="sStaff">รายชื่อพนักงาน (คั่นด้วยจุลภาค)</label><input id="sStaff" placeholder="เช่น เจ้าของร้าน, น้องมิ้น, พี่บอย"></div>
+  <div data-sec="staff"><input id="sStaff" type="hidden"><p class="mute small" style="margin-top:0">เพิ่มพนักงานได้หลายคน · ตั้งรหัส (PIN) ส่วนตัว ใช้ตอนเปลี่ยนชื่อที่หน้าขาย ลงเวลาเข้างาน และอนุมัติงานตามสิทธิ์ · กด "สิทธิ์" เพื่อกำหนดว่าแต่ละคนทำอะไรได้</p><div id="stfList"></div><button type="button" class="gh" id="stfAdd" style="margin-top:6px">+ เพิ่มพนักงาน</button></div>
   <div data-sec="theme">
    <label>ธีมสำเร็จรูป</label><div class="themes" id="thList"></div>
    <div class="two" style="margin-top:0">
@@ -906,11 +913,12 @@ function ask(msg,okLabel='ยืนยัน',danger=false){return new Promise(r
 /* ---------- two apps: POS (หน้าขาย) and Admin (หลังร้าน) ---------- */
 let app='pos',idleT,wantAdmin=location.hash==='#admin';
 const staffMode=()=>app!=='admin';
+let appViews=null,appWho='';const isOwner=()=>app==='admin'&&!appViews;
 const MGR_VIEWS=['report','menu','settings','bills','costs'];
 function applyMode(){
   const ad=app==='admin';document.body.classList.toggle('admin',ad);
-  $('#modeTag').textContent=ad?'หลังร้าน':'หน้าขาย';$('#btnSwitch').textContent=ad?'ไปหน้าขาย':'หลังร้าน (Admin)';
-  $$('#tabs button').forEach(x=>x.hidden=!(x.dataset.app==='both'||x.dataset.app===app));
+  $('#modeTag').textContent=ad?(appViews?'หลังร้าน · '+appWho:'หลังร้าน'):'หน้าขาย';$('#btnSwitch').textContent=ad?'ไปหน้าขาย':'หลังร้าน (Admin)';
+  $$('#tabs button').forEach(x=>x.hidden=!(x.dataset.app==='both'||x.dataset.app===app)||(ad&&appViews&&MGR_VIEWS.includes(x.dataset.v)&&!appViews.includes(x.dataset.v)));try{applyStaffTabs()}catch(e){}
   $('#billsKpi').hidden=!ad;
   if(!ad){$('#repOut').innerHTML='';repRan=false;lastRep=[]}
   renderBills();renderMembers();
@@ -919,10 +927,13 @@ function setApp(a){
   if(a==='admin'&&app!=='admin'&&S.settings.pin){pinPrompt(()=>enter('admin'));return}
   enter(a);
 }
-function enter(a){app=a;const h=a==='admin'?'#admin':'#pos';if(location.hash!==h){try{location.hash=h}catch(e){}}applyMode();show(a==='admin'?'report':'sell');bump()}
+function enter(a){app=a;if(a!=='admin'){appViews=null;appWho=''}const h=a==='admin'?'#admin':'#pos';if(location.hash!==h){try{location.hash=h}catch(e){}}applyMode();show(a==='admin'?'report':'sell');bump()}
 function pinPrompt(ok){
-  openDlg(`<h3>ใส่ PIN เพื่อเข้าหน้า Admin</h3><input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:24px;text-align:center;letter-spacing:.4em"><p class="small" id="pinErr" style="color:var(--red)"></p><div class="foot"><button class="gh" id="pinX">ยกเลิก</button><button class="pri" id="pinOk">เข้าหน้า Admin</button></div>`);
-  const go=()=>{if($('#pinIn').value===String(S.settings.pin)){closeDlg();ok()}else{$('#pinErr').textContent='PIN ไม่ถูกต้อง';$('#pinIn').value=''}};
+  openDlg(`<h3>ใส่ PIN เพื่อเข้าหน้า Admin</h3><p class="small mute" style="margin-top:-4px">เจ้าของใช้ PIN หลังร้าน · พนักงานที่ได้รับสิทธิ์ใช้รหัสของตัวเอง</p><input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:24px;text-align:center;letter-spacing:.4em"><p class="small" id="pinErr" style="color:var(--red)"></p><div class="foot"><button class="gh" id="pinX">ยกเลิก</button><button class="pri" id="pinOk">เข้าหน้า Admin</button></div>`);
+  const go=()=>{const v=$('#pinIn').value;if(v===String(S.settings.pin)){appViews=null;appWho='';closeDlg();ok();return}
+    const P=S.settings.staffPerms||{},pins=S.settings.staffPins||{},n=Object.keys(pins).find(k=>pins[k]&&String(pins[k])===v&&(P[k]||[]).some(p=>p.startsWith('b:')));
+    if(n){appViews=(P[n]||[]).filter(p=>p.startsWith('b:')).map(p=>p.slice(2));appWho=n;closeDlg();ok();return}
+    $('#pinErr').textContent='PIN ไม่ถูกต้อง หรือพนักงานคนนี้ไม่มีสิทธิ์เข้าหลังร้าน';$('#pinIn').value=''};
   $('#pinX').onclick=()=>{closeDlg();if(location.hash==='#admin'){try{location.hash='#pos'}catch(e){}}};$('#pinOk').onclick=go;$('#pinIn').onkeydown=e=>{if(e.key==='Enter')go()}}
 function bump(){clearTimeout(idleT);if(app==='admin'&&S.settings.pin)idleT=setTimeout(()=>{enter('pos');toast('ออกจากหน้า Admin อัตโนมัติ (ไม่ได้ใช้งาน 10 นาที)')},10*60*1000)}
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(app==='admin')bump()},{passive:true}));
@@ -950,7 +961,7 @@ function makeHub(view,items){
   HUBS[view]={home,open};home();
 }
 /* ---------- tabs ---------- */
-function show(v){if(HUBS[v]&&!$('#v-'+v).classList.contains('on'))HUBS[v].home();if(staffMode()&&MGR_VIEWS.includes(v))v='sell';if(!staffMode()&&v==='sell')v='report';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v==='report')runReport();if(v==='costs')try{renderBuys()}catch(e){}if(v==='stock')try{renderStock();setTimeout(()=>{const i=$('#stCode');if(i&&!ov.classList.contains('on')&&matchMedia('(pointer:fine)').matches)i.focus()},50)}catch(e){}else try{camStop()}catch(e){}if(v==='att')try{renderAtt()}catch(e){}}
+function show(v){if(staffMode()&&MGR_VIEWS.includes(v))v='sell';if(staffMode()&&!canTab(v))v='sell';if(!staffMode()&&appViews&&MGR_VIEWS.includes(v)&&!appViews.includes(v))v=appViews[0]||'att';if(HUBS[v]&&!$('#v-'+v).classList.contains('on'))HUBS[v].home();if(!staffMode()&&v==='sell')v=appViews?(appViews[0]||'att'):'report';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v==='report')runReport();if(v==='costs')try{renderBuys()}catch(e){}if(v==='stock')try{renderStock();setTimeout(()=>{const i=$('#stCode');if(i&&!ov.classList.contains('on')&&matchMedia('(pointer:fine)').matches)i.focus()},50)}catch(e){}else try{camStop()}catch(e){}if(v==='att')try{renderAtt()}catch(e){}}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 
 /* ---------- sell: menu grid ---------- */
@@ -1073,7 +1084,7 @@ function szPick(line,p){const z={d:szD(p)},base=r2(+p.price+(line.opts||[]).redu
     b.addEventListener('pointerdown',()=>{lp=false;b.style.transform='scale(.96)';t=setTimeout(()=>{lp=true;stop();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}szEdit(b.dataset.sz,line,p)},600)});
     ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));b.oncontextmenu=e=>e.preventDefault();
     b.onclick=()=>{if(lp){lp=false;return}set(b.dataset.sz)}});$('#szNone').onclick=()=>set(null);$('#szX').onclick=closeDlg}
-async function szEdit(k,line,p){const by=await authAsk(`แก้ราคาขนาด "${SZ[k]}"`,'ถัดไป');if(!by)return szPick(line,p);
+async function szEdit(k,line,p){const by=await authAsk(`แก้ราคาขนาด "${SZ[k]}"`,'ถัดไป','price');if(!by)return szPick(line,p);
   const z={d:szD(p)},cat=p.cat||'อื่น ๆ',base=r2(+p.price+(line.opts||[]).reduce((a,o)=>a+(+o.p||0),0));
   openDlg(`<h3>แก้ราคาขนาด "${SZ[k]}" · หมวด${esc(cat)}</h3><label for="szEv">บวก/ลบจากราคาเมนูปกติ (บาท) เช่น -5 หรือ 10</label><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">${[-5,-1,1,5].map(d=>`<button type="button" class="gh" data-ed="${d}" style="min-height:40px">${d>0?'+':''}${d}</button>`).join('')}<input id="szEv" type="number" step="1" inputmode="numeric" value="${z.d[k]}" style="width:110px;text-align:right;font-size:20px;font-weight:700"></div>
    <p style="margin:10px 0 4px">${esc(p.name)} ขนาด${SZ[k]} = <b id="szEp"></b></p><p class="small mute">ราคานี้ใช้กับทุกเมนูในหมวด "${esc(cat)}" (หมวดอื่นไม่เปลี่ยน) · อนุมัติโดย ${esc(by)}</p><div class="foot"><button class="gh" id="szEx">ยกเลิก</button><button class="pri" id="szEo">บันทึกราคา</button></div>`);
@@ -1156,7 +1167,7 @@ $('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!
     const n=$('#nIn'),done=async()=>{const note=n.value.trim(),np=r2(Math.max(0,+px.value||0));
       if(px.value===''||np===r2(i.price)){i.note=note;dlg.classList.remove('wide');closeDlg();renderCart();return}
       dlg.classList.remove('wide');closeDlg();
-      const by=await authAsk(`ปรับราคา ${i.name}\n฿${money(i.price)} → ฿${money(np)} ต่อชิ้น`,'ยืนยันปรับราคา');
+      const by=await authAsk(`ปรับราคา ${i.name}\n฿${money(i.price)} → ฿${money(np)} ต่อชิ้น`,'ยืนยันปรับราคา','price');
       i.note=note;if(by){if(np===r2(base))delete i.adj;else i.adj={from:base,by,time:Date.now()};i.price=np;toast(`ปรับราคาแล้ว (อนุมัติโดย ${by})`)}else toast('ไม่ได้ปรับราคา (บันทึกโน้ตแล้ว)');renderCart()};
     dlg.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{const v=n.value.trim();n.value=(v?v+(/[,\s]$/.test(v)?' ':', '):'')+x.dataset.q;n.focus()});
     kbd($('#nKb'),n,done);n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done()}});
@@ -1164,7 +1175,7 @@ $('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   renderCart()});
 $('#typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cart.type=b.dataset.t;renderCart()}});
 $('#table').addEventListener('input',e=>{cart.table=e.target.value;saveCart()});
-$('#cashier').addEventListener('change',e=>lsSet('pos.cashier',e.target.value));
+$('#cashier').addEventListener('change',e=>cashierChange(e.target));
 $('#btnClear').onclick=async()=>{if(!cart.items.length&&!cart.openId){cart=blank();renderCart();return}if(await ask(cart.openId?'ล้างหน้าจอ (บิลที่พักไว้ยังอยู่)':'ล้างรายการทั้งหมดในบิลนี้?','ล้างบิล',true)){cart=blank();renderCart()}};
 $('#btnDisc').onclick=()=>{openDlg(`<h3>ส่วนลดท้ายบิล</h3><div class="seg" id="dT"><button data-t="amt" aria-pressed="${cart.disc.type==='amt'}">บาท</button><button data-t="pct" aria-pressed="${cart.disc.type==='pct'}">%</button></div><label for="dV">จำนวน</label><input id="dV" type="number" min="0" step="0.01" value="${+cart.disc.val||''}"><div class="foot"><button class="gh" id="dX">ไม่มีส่วนลด</button><button class="pri" id="dOk">ใช้ส่วนลด</button></div>`);
   let tp=cart.disc.type;$('#dT').onclick=e=>{const b=e.target.closest('button');if(!b)return;tp=b.dataset.t;$$('#dT button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
@@ -1602,11 +1613,12 @@ $('#vdList').addEventListener('click',e=>{const b=e.target.closest('[data-del]')
 $('#vdAdd').onclick=()=>{vdDraft.push({name:'',code:''});drawVd();const ins=$$('#vdList input[data-f=name]');ins[ins.length-1].focus()};
 /* void a receipt with an authorised code */
 const VREASONS=['สั่งผิด','ลูกค้ายกเลิก','คิดเงินผิด','ชำระผิดช่องทาง','อื่น ๆ'];
-function authBy(code){code=String(code||'').trim();if(!code)return null;const v=(S.settings.voiders||[]).find(x=>x.code&&x.code===code);if(v)return v.name||'ผู้มีสิทธิ์';if(S.settings.pin&&code===String(S.settings.pin))return'ผู้จัดการ (PIN)';return null}
-function authAsk(title,okLabel){return new Promise(res=>{
-  if(!(S.settings.voiders||[]).some(v=>v.code)&&!S.settings.pin){openDlg(`<h3>ยังไม่ได้ตั้งผู้มีสิทธิ์</h3><p>การลบบิลและการปรับราคาต้องใช้รหัสผู้มีสิทธิ์ ให้ผู้จัดการเข้า <b>หลังร้าน → ตั้งค่าร้าน</b> แล้วตั้ง <b>รหัส PIN หลังร้าน</b> หรือเพิ่มชื่อใน <b>สิทธิ์ยกเลิกใบเสร็จ</b> ก่อน</p><div class="foot"><button class="pri" id="aaNo">ตกลง</button></div>`);$('#aaNo').onclick=()=>{closeDlg();res(null)};return}
+function authBy(code,perm){code=String(code||'').trim();if(!code)return null;const v=(S.settings.voiders||[]).find(x=>x.code&&x.code===code);if(v)return v.name||'ผู้มีสิทธิ์';if(S.settings.pin&&code===String(S.settings.pin))return'ผู้จัดการ (PIN)';
+  if(perm){const P=S.settings.staffPerms||{},pins=S.settings.staffPins||{};for(const n in pins)if(pins[n]&&String(pins[n])===code&&(P[n]||[]).includes('a:'+perm))return n}return null}
+function authAsk(title,okLabel,perm){return new Promise(res=>{
+  if(!(S.settings.voiders||[]).some(v=>v.code)&&!S.settings.pin&&!(perm&&Object.keys(S.settings.staffPerms||{}).some(n=>(S.settings.staffPerms[n]||[]).includes('a:'+perm)&&(S.settings.staffPins||{})[n]))){openDlg(`<h3>ยังไม่ได้ตั้งผู้มีสิทธิ์</h3><p>การลบบิลและการปรับราคาต้องใช้รหัสผู้มีสิทธิ์ ให้ผู้จัดการเข้า <b>หลังร้าน → ตั้งค่าร้าน</b> แล้วตั้ง <b>รหัส PIN หลังร้าน</b> หรือเพิ่มชื่อใน <b>สิทธิ์ยกเลิกใบเสร็จ</b> ก่อน</p><div class="foot"><button class="pri" id="aaNo">ตกลง</button></div>`);$('#aaNo').onclick=()=>{closeDlg();res(null)};return}
   openDlg(`<h3 style="white-space:pre-line">${esc(title)}</h3><label for="aaCode">รหัสผู้มีสิทธิ์ (หรือ PIN หลังร้าน)</label><input id="aaCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:22px;letter-spacing:.3em;text-align:center"><p class="small" id="aaErr" style="color:var(--red)"></p><div class="foot"><button class="gh" id="aaX">ยกเลิก</button><button class="dan" id="aaOk">${esc(okLabel||'ยืนยัน')}</button></div>`);
-  let tries=0;const go=()=>{const by=authBy($('#aaCode').value);if(!by){tries++;$('#aaErr').textContent=tries>=5?'ใส่ผิดหลายครั้ง ลองใหม่ภายหลัง':'รหัสไม่ถูกต้อง หรือไม่มีสิทธิ์';$('#aaCode').value='';if(tries>=5){closeDlg();res(null)}return}closeDlg();res(by)};
+  let tries=0;const go=()=>{const by=authBy($('#aaCode').value,perm);if(!by){tries++;$('#aaErr').textContent=tries>=5?'ใส่ผิดหลายครั้ง ลองใหม่ภายหลัง':'รหัสไม่ถูกต้อง หรือไม่มีสิทธิ์';$('#aaCode').value='';if(tries>=5){closeDlg();res(null)}return}closeDlg();res(by)};
   $('#aaX').onclick=()=>{closeDlg();res(null)};$('#aaOk').onclick=go;$('#aaCode').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{try{$('#aaCode').focus()}catch(e){}},50)})}
 function voidFlow(o,after){
   if(o.void)return toast('บิลนี้ยกเลิกไปแล้ว');
@@ -1615,7 +1627,7 @@ function voidFlow(o,after){
   openDlg(`<h3>ยกเลิกใบเสร็จ คิว ${esc(o.no)} · ฿${money(o.total)}</h3><label>เหตุผล</label><div class="vchips" id="vRs">${VREASONS.map(r=>`<button type="button" class="gh" data-r="${r}" aria-pressed="false">${r}</button>`).join('')}</div><input id="vNote" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)" style="margin-top:8px"><label for="vCode">รหัสผู้มีสิทธิ์ยกเลิก</label><input id="vCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:22px;letter-spacing:.3em;text-align:center"><p class="small" id="vErr" style="color:var(--red)"></p><p class="mute small">แต้มสมาชิกจะถูกคืน · บิลยังอยู่ในรายงานแบบ "ยกเลิก" พร้อมชื่อผู้อนุมัติ</p><div class="foot"><button class="gh" id="vX">ไม่ยกเลิก</button><button class="dan" id="vOk">ยืนยันยกเลิกใบเสร็จ</button></div>`);
   $('#vRs').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;reason=b.dataset.r;$$('#vRs button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   $('#vX').onclick=closeDlg;
-  const go=async()=>{if(!reason)return $('#vErr').textContent='เลือกเหตุผลก่อน';const by=authBy($('#vCode').value);if(!by){$('#vErr').textContent='รหัสไม่ถูกต้อง หรือไม่มีสิทธิ์ยกเลิก';$('#vCode').value='';return}
+  const go=async()=>{if(!reason)return $('#vErr').textContent='เลือกเหตุผลก่อน';const by=authBy($('#vCode').value,'void');if(!by){$('#vErr').textContent='รหัสไม่ถูกต้อง หรือไม่มีสิทธิ์ยกเลิก';$('#vCode').value='';return}
     const why=reason+($('#vNote').value.trim()?' — '+$('#vNote').value.trim():'');$('#vOk').disabled=true;
     if(await doVoid(o,by,why)){closeDlg();toast(`ยกเลิกใบเสร็จคิว ${o.no} แล้ว (อนุมัติโดย ${by})`);after&&after()}else $('#vOk').disabled=false};
   $('#vOk').onclick=go;$('#vCode').onkeydown=e=>{if(e.key==='Enter')go()}}
@@ -1783,8 +1795,8 @@ async function probe(key){const m=(PR.devs||[]).find(d=>d.key===key),h=DIR[key];
   $('#pbC').onclick=closeDlg;$('#pbD').onclick=()=>{PR.route=PR.route||{};for(const r in PR.route)if(PR.route[r]===key)PR.route[r]='';PR.noPair=true;savePR();renderDevs();closeDlg();toast('เปลี่ยนเป็นพิมพ์ผ่านหน้าต่างพิมพ์แล้ว')}}
 function failDialog(kind){return new Promise(res=>{const e=lastErr||{};
   const tip={offline:`ยังไม่ได้เชื่อมต่อ ${esc(e.name||'')} ในแท็บนี้ — เสียบสาย/เปิดเครื่องพิมพ์ แล้วกด "เชื่อมต่อใหม่"`,noep:'อุปกรณ์ที่เลือกไม่มีช่องส่งข้อมูลแบบเครื่องพิมพ์ — อาจเลือกผิดเครื่อง (เช่น ฮับ เมาส์ หรือเครื่องอื่น) ให้กด "เชื่อมต่อใหม่" แล้วเลือกเครื่องที่ชื่อ Printer / Xprinter / POS',busy:'เครื่องพิมพ์ถูกโปรแกรมอื่นจองอยู่ — ปิดแท็บโปรแกรมที่เปิดซ้ำ (รวมถึงหน้าต่าง Chrome อื่น) ถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง ถ้ายังไม่ได้ ให้ปิด Chrome ทั้งหมดแล้วเปิดใหม่',security:'หน้านี้ไม่อนุญาตให้ใช้ USB — เปิดเว็บด้วย Chrome โดยตรง',other:'ลองถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง'}[e.why]||'';
-  openDlg(`<h3>พิมพ์ตรงไม่สำเร็จ</h3><p>${tip}</p>${e.info?`<details><summary class="small mute">ข้อมูลอุปกรณ์ (ส่งให้ช่างดูได้)</summary><p class="small" style="word-break:break-all">${esc(e.info)}</p></details>`:''}${e.msg&&e.why==='other'?`<p class="small mute">${esc(e.msg)}</p>`:''}<p class="small mute">ระบบยังไม่ส่งงานไปเครื่องพิมพ์อื่น เพื่อไม่ให้พิมพ์ผิดเครื่องหรือเสียกระดาษ</p><div class="foot"><button class="gh" id="fdD" style="margin-right:auto">ใช้หน้าต่างพิมพ์ครั้งนี้</button><button class="gh" id="fdX">ปิด</button><button class="gh" id="fdR">เชื่อมต่อใหม่</button><button class="pri" id="fdA">ลองอีกครั้ง</button></div>`);
-  $('#fdX').onclick=()=>{closeDlg();res('cancel')};$('#fdD').onclick=()=>{closeDlg();res('dialog')};$('#fdA').onclick=()=>{closeDlg();res('retry')};
+  openDlg(`<h3>พิมพ์ตรงไม่สำเร็จ</h3><p>${tip}</p>${e.info?`<details><summary class="small mute">ข้อมูลอุปกรณ์ (ส่งให้ช่างดูได้)</summary><p class="small" style="word-break:break-all">${esc(e.info)}</p></details>`:''}${e.msg&&e.why==='other'?`<p class="small mute">${esc(e.msg)}</p>`:''}<p class="small mute">ระบบยังไม่ส่งงานไปเครื่องพิมพ์อื่น เพื่อไม่ให้พิมพ์ผิดเครื่องหรือเสียกระดาษ</p><div class="foot"><button class="gh" id="fdG" style="margin-right:auto">ตรวจหาสาเหตุ</button><button class="gh" id="fdD">ใช้หน้าต่างพิมพ์ครั้งนี้</button><button class="gh" id="fdX">ปิด</button><button class="gh" id="fdR">เชื่อมต่อใหม่</button><button class="pri" id="fdA">ลองอีกครั้ง</button></div>`);
+  $('#fdX').onclick=()=>{closeDlg();res('cancel')};$('#fdG').onclick=()=>{closeDlg();res('cancel');try{show('printer');HUBS.printer.open('diag');setTimeout(prDiag,300)}catch(e){}};$('#fdD').onclick=()=>{closeDlg();res('dialog')};$('#fdA').onclick=()=>{closeDlg();res('retry')};
   $('#fdR').onclick=async()=>{const before={...(PR.route||{})};const k=e.kind==='bt'?await findBT():await findUSB();if(!k)return;PR.route={...before,[kind]:k};savePR();renderDevs();closeDlg();res('retry')}})}
 function qrDevOpts(devs,cur){return`<option value="@rc" ${cur==='@rc'?'selected':''}>เครื่องเดียวกับใบเสร็จ</option><option value="" ${cur===''?'selected':''}>หน้าต่างพิมพ์ของเครื่อง (เลือกเครื่องเอง)</option>${devs.filter(x=>x.lang!=='tspl').map(x=>`<option value="${esc(x.key)}" ${x.key===cur?'selected':''}>${esc(x.name)} · ${x.kind==='bt'?'บลูทูธ':'USB'}</option>`).join('')}`}
 function qrRouteRow(devs,route){const cur=route.qr===undefined?'@rc':route.qr,k=qrDevKey(),d=devs.find(x=>x.key===k),on=d&&DIR[k]&&(DIR[k].usb||DIR[k].bt);
@@ -1884,7 +1896,7 @@ async function delBills(day,ids){
   for(const o of removed){const k=(S.kds||[]).find(x=>x.oid===o.id||x.id===o.id);if(k)try{await queue(()=>db.doc('kds/'+k.id).delete())}catch(e){}}
   if(bOther&&bOther.d===day)bOther=null;renderBills();try{runReport()}catch(e){}return removed}
 async function askDel(day,list){if(!list.length)return toast('ไม่มีบิลให้ลบ');const sum=list.filter(o=>!o.void).reduce((a,o)=>a+o.total,0);
-  const by=await authAsk(`ลบบิล ${list.length} ใบ (ยอดรวม ฿${money(sum)}) ของวันที่ ${day} ถาวร?\nลบแล้วยอดขายและรายงานจะไม่นับบิลเหล่านี้ (กู้คืนได้จากไฟล์สำรองเท่านั้น)`,'ลบถาวร');if(!by)return;
+  const by=await authAsk(`ลบบิล ${list.length} ใบ (ยอดรวม ฿${money(sum)}) ของวันที่ ${day} ถาวร?\nลบแล้วยอดขายและรายงานจะไม่นับบิลเหล่านี้ (กู้คืนได้จากไฟล์สำรองเท่านั้น)`,'ลบถาวร','void');if(!by)return;
   const r=await delBills(day,new Set(list.map(o=>o.id)));toast(`ลบบิลแล้ว ${r.length} ใบ (อนุมัติโดย ${by})`)}
 $('#billsDate').onchange=()=>{bOther=null;renderBills()};
 $('#billsDelDay').onclick=()=>askDel(billDay(),billList());
@@ -1893,7 +1905,7 @@ $('#billsBody').addEventListener('change',e=>{if(!e.target.matches('[data-sel]')
 function renderOpenList(){const el=$('#openList');if(!el)return;const l=S.open||[];
   el.innerHTML=l.length?l.map(o=>{const it=o.items||[],t=it.reduce((a,i)=>a+(+i.price||0)*(+i.qty||0),0);return`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);gap:8px"><div style="flex:1"><b>${esc(o.table?'โต๊ะ '+o.table:o.name||o.no||'บิลพัก')}</b> <span class="small mute">${o.time?hm(o.time):''}</span><div class="small mute">${it.map(i=>esc(i.name)+' ×'+i.qty).join(', ')||'ไม่มีรายการ'}</div></div><b class="num">฿${money(t)}</b><button class="gh" data-odel="${esc(o.id)}" style="color:var(--red)">ลบ</button></div>`}).join(''):'<p class="mute">ไม่มีบิลค้าง</p>'}
 $('#openList').addEventListener('click',async e=>{const b=e.target.closest('[data-odel]');if(!b)return;const o=(S.open||[]).find(x=>x.id===b.dataset.odel);if(!o)return;
-  if(!(await authAsk(`ลบบิลค้าง ${o.table?'โต๊ะ '+o.table:''} ถาวร? (ยังไม่ได้ชำระ จึงไม่มีผลกับยอดขาย)`,'ลบ')))return;if(cart.openId===o.id){cart=blank();renderCart()}
+  if(!(await authAsk(`ลบบิลค้าง ${o.table?'โต๊ะ '+o.table:''} ถาวร? (ยังไม่ได้ชำระ จึงไม่มีผลกับยอดขาย)`,'ลบ','void')))return;if(cart.openId===o.id){cart=blank();renderCart()}
   await queue(()=>db.doc('open/'+o.id).delete());if(o.qt)try{qtClose(o.qt,'cancel')}catch(e){}toast('ลบบิลค้างแล้ว')});
 /* ---------- โหมดทดลองใช้ ---------- */
 if(TRAIN){document.documentElement.classList.add('train');$('#trainBar').hidden=false}
@@ -2217,17 +2229,18 @@ $('#tLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 $('#tLogoDel').onclick=()=>{tDraft.logo='';$('#tLogoPrev').hidden=true;$('#tLogoDel').hidden=true;applyTheme(themeForm())};
 async function toSquare(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const N=200,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,N,N);const sc=Math.max(N/im.naturalWidth,N/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;g.drawImage(im,(N-w)/2,(N-h)/2,w,h);return c.toDataURL('image/jpeg',.8)}finally{URL.revokeObjectURL(url)}}
 function applySettings(){const s=S.settings;applyTheme(s);if(!$('#setForm').contains(document.activeElement))fillTheme(s);$('#shopName').textContent=s.name;try{renderBrUI()}catch(e){}document.title=/\bpos\b/i.test(s.name)?s.name:s.name+' POS';
-  if(!$('#setForm').contains(document.activeElement)){$('#sName').value=s.name;$('#sAddr').value=s.addr;$('#sTax').value=s.tax;$('#sVatMode').value=s.vatMode;$('#sSvc').value=s.svc;$('#sPer').value=s.pointPer;$('#sVal').value=s.pointVal;$('#sPromptPay').value=s.promptpay;$('#sFoot').value=s.foot;$('#sStaff').value=s.staff;$('#sPin').value=s.pin||'';drawSz(s.size);nqDraft=noteQ().slice();drawNq();brDraft=JSON.parse(JSON.stringify(s.branches||[]));$('#brMain').value=s.mainBranch||'';drawBr();$('#rTitle').value=s.rcTitle||'';rlDraft=s.rcLogo||'';$('#rlSize').value=s.rcLogoSize||'25';$('#rlAlign').value=s.rcLogoAlign||'c';drawRl();fillQR(s.rcQR||{});$('#rHead').value=s.rcHead||'';const sh={...DEF.rcShow,...(s.rcShow||{})};if(s.logoRc&&!(s.rcShow&&'logo' in s.rcShow))sh.logo=true;$$('[data-show]').forEach(c=>c.checked=!!sh[c.dataset.show]);vdDraft=JSON.parse(JSON.stringify(s.voiders||[]));drawVd();drawRcPrev()}
+  if(!$('#setForm').contains(document.activeElement)){$('#sName').value=s.name;$('#sAddr').value=s.addr;$('#sTax').value=s.tax;$('#sVatMode').value=s.vatMode;$('#sSvc').value=s.svc;$('#sPer').value=s.pointPer;$('#sVal').value=s.pointVal;$('#sPromptPay').value=s.promptpay;$('#sFoot').value=s.foot;$('#sStaff').value=s.staff;if(!stfDirty){stfLoad();drawStf()}$('#sPin').value=s.pin||'';drawSz(s.size);nqDraft=noteQ().slice();drawNq();brDraft=JSON.parse(JSON.stringify(s.branches||[]));$('#brMain').value=s.mainBranch||'';drawBr();$('#rTitle').value=s.rcTitle||'';rlDraft=s.rcLogo||'';$('#rlSize').value=s.rcLogoSize||'25';$('#rlAlign').value=s.rcLogoAlign||'c';drawRl();fillQR(s.rcQR||{});$('#rHead').value=s.rcHead||'';const sh={...DEF.rcShow,...(s.rcShow||{})};if(s.logoRc&&!(s.rcShow&&'logo' in s.rcShow))sh.logo=true;$$('[data-show]').forEach(c=>c.checked=!!sh[c.dataset.show]);vdDraft=JSON.parse(JSON.stringify(s.voiders||[]));drawVd();drawRcPrev()}
   if(wantAdmin){wantAdmin=false;setApp('admin')}else applyMode();
   const sl=staffList(),cur=lsGet('pos.cashier','');$('#cashier').innerHTML=sl.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
   $('#rStaff').innerHTML='<option value="">พนักงานทั้งหมด</option>'+sl.map(n=>`<option>${esc(n)}</option>`).join('');
   renderCart();renderMembers()}
 $('#setForm').addEventListener('submit',async e=>{e.preventDefault();if(!S.loaded.s)return toast('รอโหลดการตั้งค่าก่อน');
-  const body={name:$('#sName').value.trim()||DEF.name,addr:$('#sAddr').value.trim(),tax:$('#sTax').value.trim(),vatMode:$('#sVatMode').value,svc:Math.max(0,+$('#sSvc').value||0),pointPer:Math.max(1,+$('#sPer').value||DEF.pointPer),pointVal:Math.max(0,+$('#sVal').value||0),promptpay:$('#sPromptPay').value.trim(),foot:$('#sFoot').value.trim(),staff:$('#sStaff').value.trim()||DEF.staff,...themeForm(),rcTitle:$('#rTitle').value.trim(),rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm(),rcHead:$('#rHead').value.trim(),rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),voiders:vdDraft.map(v=>({name:v.name.trim(),code:String(v.code||'').trim()})).filter(v=>v.name||v.code),pin:$('#sPin').value.replace(/\D/g,'').slice(0,6),size:{on:$('#szOn').checked,d:{S:+$('#szS').value||0,M:+$('#szM').value||0,L:+$('#szL').value||0},cats:$$('#szCats [data-szc]:checked').map(x=>x.value),byCat:szByCatForm()},noteQ:nqDraft.slice(),branches:brDraft.map(b=>({id:b.id,name:String(b.name||'').trim()})).filter(b=>b.name),mainBranch:$('#brMain').value.trim()};
+  const body={name:$('#sName').value.trim()||DEF.name,addr:$('#sAddr').value.trim(),tax:$('#sTax').value.trim(),vatMode:$('#sVatMode').value,svc:Math.max(0,+$('#sSvc').value||0),pointPer:Math.max(1,+$('#sPer').value||DEF.pointPer),pointVal:Math.max(0,+$('#sVal').value||0),promptpay:$('#sPromptPay').value.trim(),foot:$('#sFoot').value.trim(),staff:$('#sStaff').value.trim()||DEF.staff,...themeForm(),rcTitle:$('#rTitle').value.trim(),rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm(),rcHead:$('#rHead').value.trim(),rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),voiders:vdDraft.map(v=>({name:v.name.trim(),code:String(v.code||'').trim()})).filter(v=>v.name||v.code),pin:$('#sPin').value.replace(/\D/g,'').slice(0,6),size:{on:$('#szOn').checked,d:{S:+$('#szS').value||0,M:+$('#szM').value||0,L:+$('#szL').value||0},cats:$$('#szCats [data-szc]:checked').map(x=>x.value),byCat:szByCatForm()},noteQ:nqDraft.slice(),...stfBody(),branches:brDraft.map(b=>({id:b.id,name:String(b.name||'').trim()})).filter(b=>b.name),mainBranch:$('#brMain').value.trim()};
   if(body.pin&&body.pin.length<4){$('#setMsg').textContent='PIN ต้องมี 4–6 หลัก';return}
+  {const bad=stfCheck(body);if(bad){$('#setMsg').textContent=bad;return}}
   if(body.voiders.some(v=>v.code.length<4||!v.name)){$('#setMsg').textContent='ผู้มีสิทธิ์ยกเลิกต้องมีชื่อ และรหัส 4–8 หลัก';return}
   if(new Set(body.voiders.map(v=>v.code)).size!==body.voiders.length){$('#setMsg').textContent='รหัสผู้มีสิทธิ์ซ้ำกัน';return}
-  await queue(()=>db.doc('config/settings').set({...S.settings,...body}));$('#setMsg').textContent='บันทึกแล้ว '+hm(Date.now());document.activeElement.blur();applySettings()});
+  stfDirty=false;await queue(()=>db.doc('config/settings').set({...S.settings,...body}));$('#setMsg').textContent='บันทึกแล้ว '+hm(Date.now());document.activeElement.blur();applySettings()});
 $('#devInfo').textContent=`รหัสเครื่องนี้: ${device}`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function buildBackup(n,prog){const days={};
@@ -2348,6 +2361,7 @@ makeHub('printer',[
   {key:'k',title:'ใบสั่งครัว',icon:'kitchen',sub:()=>`${PR.kOn?'เปิด':'ปิด'} · ${paperMM('k').w} มม. · เข้ม ${PR.kDark}/5${PR.kAuto?' · พิมพ์อัตโนมัติ':''}`},
   {key:'st',title:'สติ๊กเกอร์ติดแก้ว',icon:'label',sub:()=>`${stickerMM().join(' × ')} มม. · เข้ม ${PR.stDark}/15 · ${{off:'กดพิมพ์เอง',kitchen:'อัตโนมัติตอนส่งครัว',pay:'อัตโนมัติตอนรับเงิน'}[PR.stAuto]||''}`},
   {key:'thisdev',title:'เครื่องนี้',icon:'device',sub:()=>`${PR.name||'ยังไม่ตั้งชื่อ'} · ${PR.method==='auto'?'อัตโนมัติ':PR.method==='file'?'บันทึกเป็นไฟล์':'หน้าต่างพิมพ์'}`},
+  {key:'diag',title:'ตรวจหาสาเหตุพิมพ์ไม่ออก',icon:'shield',sub:()=>'เช็กทีละขั้น พร้อมวิธีแก้'},
   {key:'guide',title:'คู่มือตั้งค่า Xprinter',icon:'book',sub:()=>'ขั้นตอนต่อเครื่องพิมพ์ครั้งแรก'},
 ]);
 makeHub('settings',[
@@ -2474,11 +2488,11 @@ function stockUnknown(code){const opts=[...S.stock].sort((a,b)=>String(a.name).l
    ${opts.length?`<label for="suSel">หรือผูกรหัสนี้กับสินค้าที่มีอยู่</label><div class="row" style="gap:8px;flex-wrap:wrap"><select id="suSel" style="flex:1">${opts.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select><button class="gh" id="suLinkBox">เป็นรหัสกล่อง</button><button class="gh" id="suLinkPc">เป็นรหัสชิ้น</button></div>`:''}
    <div class="foot"><button class="gh" id="suX">ยกเลิก</button></div>`);
   $('#suX').onclick=closeDlg;$('#suBox').onclick=()=>stockForm(null,{boxCode:code});$('#suPiece').onclick=()=>stockForm(null,{pieceCode:code});
-  const link=async f=>{const it=S.stock.find(x=>x.id===$('#suSel').value);if(!it)return;if(staffMode()&&!(await authAsk(`ผูกรหัสกับ ${it.name}`,'ยืนยัน')))return;await queue(()=>db.doc('stock/'+it.id).update({[f]:code,updated:Date.now()}));closeDlg();toast(`ผูกรหัส${f==='boxCode'?'กล่อง':'ชิ้น'}กับ ${it.name} แล้ว`)};
+  const link=async f=>{const it=S.stock.find(x=>x.id===$('#suSel').value);if(!it)return;if(!isOwner()&&!(await authAsk(`ผูกรหัสกับ ${it.name}`,'ยืนยัน','stock')))return;await queue(()=>db.doc('stock/'+it.id).update({[f]:code,updated:Date.now()}));closeDlg();toast(`ผูกรหัส${f==='boxCode'?'กล่อง':'ชิ้น'}กับ ${it.name} แล้ว`)};
   if($('#suLinkBox')){$('#suLinkBox').onclick=()=>link('boxCode');$('#suLinkPc').onclick=()=>link('pieceCode')}}
 
 /* ---- เพิ่ม / แก้ไขสินค้า (ถามรหัสชิ้นหลังสแกนกล่อง) ---- */
-async function stockForm(it,pre){pre=pre||{};if(it&&staffMode()&&!(await authAsk(`แก้ไขสินค้า ${it.name}`,'ถัดไป')))return;const v=it||{name:'',unit:'ชิ้น',perBox:'',boxCode:pre.boxCode||'',pieceCode:pre.pieceCode||'',min:'',boxCost:''};
+async function stockForm(it,pre){pre=pre||{};if(it&&!isOwner()&&!(await authAsk(`แก้ไขสินค้า ${it.name}`,'ถัดไป','stock')))return;const v=it||{name:'',unit:'ชิ้น',perBox:'',boxCode:pre.boxCode||'',pieceCode:pre.pieceCode||'',min:'',boxCost:''};
   const askPiece=!it&&pre.boxCode;
   openDlg(`<h3>${it?'แก้ไขสินค้าในสต๊อก':'ลงทะเบียนสินค้าใหม่'}</h3>
    <label for="sfN">ชื่อสินค้า</label><input id="sfN" value="${esc(v.name)}" placeholder="เช่น นมสด 1 ลิตร, ไซรัปคาราเมล, แก้ว 16oz" maxlength="60">
@@ -2564,13 +2578,13 @@ $('#stCountBox').addEventListener('input',e=>{const i=e.target.closest('[data-cn
 $('#stCountBox').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b)return;const id=b.closest('tr').dataset.cid;stCount[id]=Math.max(0,(+stCount[id]||0)+(b.dataset.cm==='+'?1:-1));countSave();renderCount()});
 async function countCommit(){const items=S.stock.filter(it=>stCount[it.id]!=null).map(it=>({sid:it.id,name:it.name,sys:+it.qty||0,counted:stCount[it.id]}));
   if(!items.length)return toast('ยังไม่ได้ใส่จำนวนที่นับ');const df=items.filter(i=>i.counted!==i.sys);let by=stWho();
-  if(df.length){const a=await authAsk(`ปรับสต๊อกตามที่นับ ${df.length} รายการ\n${df.slice(0,5).map(i=>`${i.name}: ${i.sys} → ${i.counted}`).join('\n')}${df.length>5?'\n…':''}`,'ยืนยันปรับสต๊อก');if(!a)return;by=a}
+  if(df.length){const a=await authAsk(`ปรับสต๊อกตามที่นับ ${df.length} รายการ\n${df.slice(0,5).map(i=>`${i.name}: ${i.sys} → ${i.counted}`).join('\n')}${df.length>5?'\n…':''}`,'ยืนยันปรับสต๊อก','stock');if(!a)return;by=a}
   for(const i of df){const it=S.stock.find(x=>x.id===i.sid);if(!it)continue;await stSetQty(it,i.counted);await stLog(it,i.counted-i.sys,'count',{by})}
   await queue(()=>db.doc('stockcount/'+uid()).set({time:Date.now(),day:today(),by,items}));
   countEnd();toast(df.length?`บันทึกผลนับแล้ว · ปรับ ${df.length} รายการ`:'บันทึกผลนับแล้ว · ตรงกับระบบทุกรายการ')}
 /* ---------- เข้างาน / ออกงาน ---------- */
 /* att/<id> {name,type:'in'|'out',time,day,device,branch?,manual?,by?} · รหัสเข้างาน: config/settings.staffPins {ชื่อ:รหัส} */
-S.att=[];let atTimer=null,atMonthRows=[];
+S.att=[];let atTimer=null,atMonthRows=[],atLast=null;
 function attSubscribe(){db.collection('att').where('day','>=',addDays(today(),-1)).onSnapshot(s=>{S.att=s.docs.map(d=>({id:d.id,...d.data()}));renderAtt()},()=>{})}
 const atPins=()=>S.settings.staffPins||{};
 function atOpen(name){const t=S.att.filter(a=>a.name===name).sort((a,b)=>a.time-b.time),last=t[t.length-1];return last&&last.type==='in'&&Date.now()-last.time<20*3600e3?last:null}
@@ -2579,7 +2593,7 @@ function atTick(){const d=new Date();if($('#atTime'))$('#atTime').textContent=hm
 function renderAtt(){if(!$('#atGrid'))return;atTick();clearInterval(atTimer);if($('#v-att').classList.contains('on'))atTimer=setInterval(()=>{if(!$('#v-att').classList.contains('on'))return clearInterval(atTimer);atTick()},1000);
   $('#atBr').textContent=multiBr()?brName(BR):'';const names=staffList();
   $('#atGrid').innerHTML=names.length?names.map(n=>{const o=atOpen(n);return`<button class="atBtn ${o?'on':''}" data-at="${esc(n)}">${esc(n)}<small>${o?'ทำงานอยู่ ตั้งแต่ '+hm(o.time):'ยังไม่เข้างาน'}</small></button>`}).join(''):'<p class="mute">ยังไม่มีรายชื่อพนักงาน — เพิ่มได้ที่ หลังร้าน → ตั้งค่าร้าน → พนักงาน</p>';
-  const adm=!staffMode();$('#atAdmin').hidden=!adm;if(adm){renderAtPins();atLoadMonth()}}
+  const adm=isOwner();$('#atAdmin').hidden=!adm;if(adm){renderAtPins();atLoadMonth()}}
 $('#atGrid').addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(b)atDlg(b.dataset.at)});
 function atDlg(name){const o=atOpen(name),pin=atPins()[name];
   openDlg(`<h3>${esc(name)}</h3><p class="mute">${o?`เข้างานแล้วตั้งแต่ ${hm(o.time)} (${atHrs(Date.now()-o.time)} ชม.)`:'ยังไม่ได้เข้างาน'}</p>
@@ -2604,11 +2618,18 @@ function atSessions(rows){const by={},out=[];[...rows].sort((a,b)=>a.time-b.time
 async function atLoadMonth(){const m=$('#atMonth').value||(($('#atMonth').value=today().slice(0,7)));const[y,mm]=m.split('-').map(Number),last=new Date(y,mm,0).getDate();
   try{const s=await db.collection('att').where('day','>=',m+'-01').where('day','<=',m+'-'+String(last).padStart(2,'0')).get();atMonthRows=s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){atMonthRows=S.att.filter(a=>String(a.day).startsWith(m))}
   const ids=new Set(atMonthRows.map(a=>a.id));S.att.forEach(a=>{if(String(a.day).startsWith(m)&&!ids.has(a.id))atMonthRows.push(a)});renderAtMonth()}
+function atMonthInfo(m){const[y,mm]=m.split('-').map(Number),dim=new Date(y,mm,0).getDate(),t=today(),cur=t.slice(0,7);
+  const upto=m<cur?dim:m===cur?+t.slice(8):0;return{y,mm,dim,upto,days:Array.from({length:dim},(_,i)=>m+'-'+String(i+1).padStart(2,'0'))}}
+function atStats(ss,names,m){const I=atMonthInfo(m),st={};names.forEach(n=>st[n]={ms:0,work:new Set(),miss:0,byDay:{}});
+  ss.forEach(x=>{const s=st[x.name]=st[x.name]||{ms:0,work:new Set(),miss:0,byDay:{}};const d=x.day;(s.byDay[d]=s.byDay[d]||[]).push(x);s.work.add(d);if(x.inR&&x.outR)s.ms+=x.outR.time-x.inR.time;else if(!(x.inR&&!x.outR&&d===today()))s.miss++});
+  for(const n in st){const s=st[n];s.off=I.days.slice(0,I.upto).filter(d=>!s.work.has(d));s.first={};s.last={};for(const d in s.byDay){const L=s.byDay[d].slice().sort((a,b)=>((a.inR||a.outR).time)-((b.inR||b.outR).time));const fi=L.find(x=>x.inR),lo=L.slice().reverse().find(x=>x.outR);s.first[d]=fi?fi.inR.time:null;s.last[d]=lo?lo.outR.time:null}}
+  return{I,st}}
 function renderAtMonth(){const sel=$('#atStaff'),cur=sel.value,names=[...new Set([...staffList(),...atMonthRows.map(a=>a.name)])];
   sel.innerHTML='<option value="">ทุกคน</option>'+names.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
   const rows=atMonthRows.filter(a=>!sel.value||a.name===sel.value),ss=atSessions(rows),tot={};
-  ss.forEach(x=>{const t=tot[x.name]=tot[x.name]||{ms:0,days:new Set(),miss:0};if(x.inR&&x.outR){t.ms+=x.outR.time-x.inR.time;t.days.add(x.day)}else t.miss++});
-  $('#atKpi').innerHTML=Object.keys(tot).length?Object.entries(tot).map(([n,t])=>`<div class="kpi"><span>${esc(n)}</span><b class="num">${atHrs(t.ms)} ชม.</b><em class="mute">${t.days.size} วัน${t.miss?` · ลงเวลาไม่ครบ ${t.miss}`:''}</em></div>`).join(''):'';
+  const m=$('#atMonth').value||today().slice(0,7),who=sel.value?[sel.value]:[...new Set([...staffList(),...rows.map(a=>a.name)])],A=atStats(ss,who,m);atLast={m,ss,names:who,A};
+  $('#atKpi').innerHTML=who.map(n=>{const s=A.st[n];return`<div class="kpi"><span>${esc(n)}</span><b class="num">${atHrs(s.ms)} ชม.</b><em class="mute">ทำงาน ${s.work.size} วัน · หยุด ${s.off.length} วัน${s.miss?` · ลงเวลาไม่ครบ ${s.miss}`:''}</em></div>`}).join('');
+  $('#atGridM').innerHTML=who.length?`<table class="atCal"><thead><tr><th>พนักงาน</th>${A.I.days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}<th>ทำงาน</th><th>หยุด</th><th>ชม.</th></tr></thead><tbody>${who.map(n=>{const s=A.st[n];return`<tr><td>${esc(n)}</td>${A.I.days.map((d,i)=>{if(i>=A.I.upto&&!s.work.has(d))return'<td class="fut">·</td>';if(!s.work.has(d))return'<td class="off">หยุด</td>';const fi=s.first[d],lo=s.last[d];return`<td class="${fi&&lo?'w':'miss'}">${fi?hm(fi):'?'}<small>${lo?hm(lo):d===today()?'…':'?'}</small></td>`}).join('')}<td><b>${s.work.size}</b></td><td>${s.off.length}</td><td>${atHrs(s.ms)}</td></tr>`}).join('')}</tbody></table><p class="small mute" style="margin:4px 0 0">ช่องสีเขียว = เวลาเข้า (บน) / ออก (ล่าง) · หยุด = ไม่ได้ลงเวลาเข้างานวันนั้น · สีแดง = ลงเวลาไม่ครบ</p>`:'';
   const cell=r=>r?`${hm(r.time)}${r.manual?' <small class="mute">(แก้ไข)</small>':''}${multiBr()&&r.branch!==undefined?` <small class="mute">${esc(brName(r.branch))}</small>`:''}`:'<span style="color:var(--red)">ไม่ได้ลง</span>';
   $('#atBody').innerHTML=ss.length?ss.map(x=>`<tr><td data-l="วันที่">${esc(x.day)}</td><td data-l="พนักงาน"><b>${esc(x.name)}</b></td><td data-l="เข้า">${cell(x.inR)}</td><td data-l="ออก">${x.outR?cell(x.outR):x.inR&&x.day===today()?'<span class="mute">ทำงานอยู่</span>':cell(null)}</td><td class="r num" data-l="ชั่วโมง">${x.inR&&x.outR?atHrs(x.outR.time-x.inR.time):'—'}</td><td class="r"><button class="gh" data-atdel="${esc([x.inR&&x.inR.id,x.outR&&x.outR.id].filter(Boolean).join(','))}" style="color:var(--red);min-height:34px">ลบ</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">ไม่มีข้อมูลเดือนนี้</td></tr>'}
 $('#atMonth').onchange=atLoadMonth;$('#atStaff').onchange=renderAtMonth;
@@ -2622,6 +2643,15 @@ $('#atAdd').onclick=()=>{const names=staffList();if(!names.length)return toast('
     const ts=t=>new Date(d+'T'+t+':00').getTime();if(ti&&to&&ts(to)<=ts(ti))return $('#amErr').textContent='เวลาออกต้องหลังเวลาเข้า';
     closeDlg();for(const [type,t] of [['in',ti],['out',to]])if(t)await queue(()=>db.doc('att/'+uid()).set({name:n,type,time:ts(t),day:d,device,manual:true,...(BR?{branch:BR}:{})}));
     $('#atMonth').value=d.slice(0,7);toast('บันทึกเวลาแล้ว');atLoadMonth()}};
+$('#atXlsx').onclick=async()=>{if(!atLast)return toast('ยังไม่มีข้อมูล');let X;try{X=await loadXLSX()}catch(e){return toast('โหลดตัวสร้างไฟล์ Excel ไม่ได้ ตรวจสอบอินเทอร์เน็ต')}
+  const{m,ss,names,A}=atLast,th=new Date(A.I.y,A.I.mm-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'}),hrs=ms=>+(ms/3600e3).toFixed(2);
+  const wb=X.utils.book_new(),add=(ws,name,cols)=>{ws['!cols']=cols.map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,name)};
+  add(X.utils.aoa_to_sheet([[`สรุปเวลาทำงาน ${th}`+(S.settings.name?' · '+S.settings.name:'')],[],['พนักงาน','วันทำงาน','วันหยุด','ชั่วโมงรวม','เฉลี่ย ชม./วัน','ลงเวลาไม่ครบ','วันที่หยุด'],...names.map(n=>{const s=A.st[n];return[n,s.work.size,s.off.length,hrs(s.ms),s.work.size?+(s.ms/3600e3/s.work.size).toFixed(2):0,s.miss,s.off.map(d=>+d.slice(8)).join(', ')]})]),'สรุป',[16,10,10,12,14,14,40]);
+  const grid=[['พนักงาน',...A.I.days.map(d=>+d.slice(8)),'ทำงาน','หยุด','ชั่วโมง']];names.forEach(n=>{const s=A.st[n];grid.push([n,...A.I.days.map((d,i)=>!s.work.has(d)?(i<A.I.upto?'หยุด':''):`${s.first[d]?hm(s.first[d]):'?'}-${s.last[d]?hm(s.last[d]):'?'}`),s.work.size,s.off.length,hrs(s.ms)])});
+  add(X.utils.aoa_to_sheet(grid),'ตารางรายวัน',[14,...A.I.days.map(()=>11),8,8,9]);
+  const det=ss.slice().reverse().map(x=>({'วันที่':x.day,'พนักงาน':x.name,'เข้างาน':x.inR?hm(x.inR.time):'','ออกงาน':x.outR?hm(x.outR.time):'','ชั่วโมง':x.inR&&x.outR?hrs(x.outR.time-x.inR.time):'','สาขา':brName((x.inR||x.outR).branch||''),'หมายเหตุ':(x.inR&&x.inR.manual)||(x.outR&&x.outR.manual)?'แก้ไขเอง':!x.outR?'ไม่ได้ลงออก':!x.inR?'ไม่ได้ลงเข้า':''}));
+  add(X.utils.json_to_sheet(det.length?det:[{'วันที่':'ไม่มีข้อมูล'}]),'รายละเอียด',[12,16,10,10,9,14,14]);
+  const buf=X.write(wb,{bookType:'xlsx',type:'array'});await saveFile({filename:`${S.settings.name||'POS'}-เวลาทำงาน-${m}.xlsx`,data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});toast('ดาวน์โหลด Excel แล้ว')};
 $('#atCsv').onclick=()=>{const ss=atSessions(atMonthRows.filter(a=>!$('#atStaff').value||a.name===$('#atStaff').value)).reverse(),q=v=>{v=String(v!=null?v:'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[['วันที่','พนักงาน','เข้างาน','ออกงาน','ชั่วโมง','สาขา','หมายเหตุ'],...ss.map(x=>[x.day,x.name,x.inR?hm(x.inR.time):'',x.outR?hm(x.outR.time):'',x.inR&&x.outR?((x.outR.time-x.inR.time)/3600e3).toFixed(2):'',brName((x.inR||x.outR).branch||''),(x.inR&&x.inR.manual)||(x.outR&&x.outR.manual)?'แก้ไขเอง':''])];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download=`${S.settings.name||'POS'}-เวลาทำงาน-${$('#atMonth').value}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
@@ -2629,6 +2659,105 @@ function renderAtPins(){const el=$('#atPins');if(el.contains(document.activeElem
   el.innerHTML=staffList().length?staffList().map(n=>`<div class="row" style="gap:8px;margin-bottom:6px"><span style="flex:1">${esc(n)}</span><input data-apin="${esc(n)}" value="${esc(p[n]||'')}" inputmode="numeric" maxlength="6" placeholder="ไม่มีรหัส" style="width:140px;text-align:center" autocomplete="off"></div>`).join(''):'<p class="mute small">ยังไม่มีรายชื่อพนักงาน</p>'}
 $('#atPinSave').onclick=async()=>{const p={};let bad='';$$('#atPins [data-apin]').forEach(i=>{const v=i.value.replace(/\D/g,'');if(v&&v.length<4)bad=i.dataset.apin;if(v)p[i.dataset.apin]=v});
   if(bad)return $('#atPinMsg').textContent=`รหัสของ ${bad} ต้องมี 4–6 หลัก`;S.settings={...S.settings,staffPins:p};await queue(()=>db.doc('config/settings').update({staffPins:p}));$('#atPinMsg').textContent='บันทึกแล้ว '+hm(Date.now());document.activeElement.blur()};
+/* ---------- ตรวจหาสาเหตุพิมพ์ไม่ออก (เช็กทีละขั้น บอกวิธีแก้ คัดลอกผลส่งให้ช่างได้) ---------- */
+let pdLines=[];
+function pdDraw(){const ic={ok:'✅',bad:'❌',warn:'⚠️',info:'ℹ️',run:'⏳'};
+  $('#pdOut').innerHTML=pdLines.map(l=>`<div class="pdL ${l.s}"><span class="pdI">${ic[l.s]||''}</span><div><b>${esc(l.t)}</b>${l.d?`<div class="small mute">${esc(l.d)}</div>`:''}${l.fix?`<div class="pdFix">วิธีแก้: ${l.fix}</div>`:''}</div></div>`).join('');
+  $('#pdCopy').hidden=!pdLines.length}
+const pdAdd=(s,t,d,fix)=>{pdLines.push({s,t,d:d||'',fix:fix||''});pdDraw();return pdLines.length-1};
+const pdSet=(i,s,t,d,fix)=>{pdLines[i]={s,t,d:d||'',fix:fix||''};pdDraw()};
+async function prDiag(){if(prDiag.busy)return;prDiag.busy=true;pdLines=[];$('#pdGo').disabled=true;
+  try{
+    const cv=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1];
+    pdAdd('info','เครื่องนี้',`${isAndroid?'Android':/Mac/.test(navigator.platform)?'Mac':/Win/.test(navigator.platform)?'Windows':navigator.platform} · ${cv?'Chrome '+cv:'ไม่ใช่ Chrome'} · ${location.protocol}//${location.host||'ไฟล์ในเครื่อง'}`);
+    const rk=(PR.route||{}).rc,kk=(PR.route||{}).k,dev=k=>(PR.devs||[]).find(d=>d.key===k),rd=dev(rk);
+    if(!rk&&!kk){pdAdd('bad','ยังไม่ได้กำหนดว่าจะพิมพ์ที่เครื่องพิมพ์ไหน','ใบเสร็จและใบสั่งครัวจะไปใช้หน้าต่างพิมพ์ของระบบ ซึ่งบนเครื่อง POS Android มักไม่มีอะไรเกิดขึ้น','ไปที่ <b>เครื่องพิมพ์ → ค้นหาเครื่องพิมพ์</b> เลือกเครื่อง แล้วไปที่ <b>กำหนดเครื่องพิมพ์</b> ตั้งให้พิมพ์ใบเสร็จ');}
+    else pdAdd('ok','กำหนดเครื่องพิมพ์แล้ว',`ใบเสร็จ: ${rd?rd.name:'—'} · ใบครัว: ${dev(kk)?dev(kk).name:'—'}`);
+    if(!PR.rcOn)pdAdd('warn','ปิดการพิมพ์ใบเสร็จไว้','',`เปิดได้ที่ <b>เครื่องพิมพ์ → ใบเสร็จ</b>`);
+    const target=rd||dev(kk);
+    if(target&&target.key==='rawbt'){
+      pdAdd(isAndroid?'ok':'bad','ใช้แอป RawBT',isAndroid?'':'RawBT ใช้ได้เฉพาะ Android',isAndroid?'':'เลือกเครื่องพิมพ์ USB แทน');
+      const i=pdAdd('run','ส่งหน้าทดสอบไปที่แอป RawBT…');
+      try{await sendRawBT(pdBytes());pdSet(i,'ok','ส่งไปที่ RawBT แล้ว','ถ้าไม่มีอะไรเด้งขึ้นเลย แปลว่ายังไม่ได้ติดตั้งแอป RawBT','ติดตั้ง <b>RawBT</b> จาก Play Store → เปิดแอป → Settings → Connection method เลือก <b>USB</b> → เลือกเครื่องพิมพ์ → กด Test ในแอปให้พิมพ์ออกก่อน')}
+      catch(e){pdSet(i,'bad','ส่งไป RawBT ไม่ได้',String(e&&e.message||e))}
+      return pdAsk(target)}
+    if(!window.isSecureContext){pdAdd('bad','เปิดผ่านลิงก์ http ทำให้ Chrome ปิดการใช้ USB',location.href,`เปิดโปรแกรมจากลิงก์ <b>${esc(GH_URL||'https://…')}</b> (https) หรือใช้แอป RawBT`);return}
+    if(!hasUSB){pdAdd('bad','เบราว์เซอร์นี้ต่อ USB ตรงไม่ได้ (ไม่มี WebUSB)','',isAndroid?'ใช้ <b>Google Chrome</b> (ไม่ใช่เบราว์เซอร์ในตัวเครื่อง) หรือใช้แอป <b>RawBT</b>: เครื่องพิมพ์ → ค้นหาเครื่องพิมพ์ → RawBT':'ใช้ Google Chrome หรือ Microsoft Edge');return}
+    pdAdd('ok','Chrome ใช้ USB ได้');
+    let list=[];try{list=await navigator.usb.getDevices()}catch(e){}
+    pdAdd(list.length?'ok':'bad',list.length?`อนุญาต USB แล้ว ${list.length} อุปกรณ์`:'ยังไม่มีอุปกรณ์ USB ที่อนุญาต',list.map(d=>(d.productName||d.manufacturerName||'?')+(d.opened?' (เปิดอยู่)':'')).join(', '),list.length?'':'กด <b>ค้นหาเครื่องพิมพ์ USB</b> ด้านล่าง แล้วเลือกเครื่องพิมพ์ (ถ้าไม่เห็นในรายการ ลองปุ่ม "แสดงอุปกรณ์ทั้งหมด")');
+    if(!list.length)return;
+    let d=target&&target.kind==='usb'?list.find(x=>usbKey(x)===target.key):null;
+    if(target&&target.kind==='usb'&&!d){pdAdd('bad',`เครื่องพิมพ์ที่ตั้งไว้ (${target.name}) ไม่ได้เสียบอยู่ หรือเลือกผิดเครื่อง`,'','ตรวจสาย USB และไฟเครื่องพิมพ์ แล้วกด <b>ค้นหาเครื่องพิมพ์ USB</b> เลือกใหม่');d=list[0]}
+    if(!d)d=list[0];
+    pdAdd('info','ข้อมูลอุปกรณ์',usbInfo(d));
+    let i=pdAdd('run','เปิดเครื่องพิมพ์…'),ep;
+    try{if(d.opened){try{await withTO(d.close(),3000)}catch(e){}}await withTO(d.open(),6000,'เปิดไม่ทัน');pdSet(i,'ok','เปิดเครื่องพิมพ์ได้')}
+    catch(e){pdSet(i,'bad','เปิดเครื่องพิมพ์ไม่ได้',String(e&&e.message||e),pdBusyFix());return}
+    i=pdAdd('run','จองช่องส่งข้อมูล…');
+    try{ep=await withTO(usbEP(d),6000,'จองช่องไม่ทัน');pdSet(i,'ok',`จองช่องส่งข้อมูลได้ (ช่อง ${ep})`)}
+    catch(e){const m=String(e&&e.message||e);pdSet(i,'bad',m==='NOEP'?'อุปกรณ์นี้ไม่มีช่องส่งข้อมูลแบบเครื่องพิมพ์':'จองช่องส่งข้อมูลไม่ได้ — มีโปรแกรมอื่นใช้เครื่องพิมพ์อยู่',m==='NOEP'?'อาจเลือกผิดอุปกรณ์ (ฮับ/เมาส์/สแกนเนอร์)':m,m==='NOEP'?'กด <b>ค้นหาเครื่องพิมพ์ USB</b> แล้วเลือกเครื่องที่ชื่อ Printer / POS':pdBusyFix());return}
+    i=pdAdd('run','ส่งหน้าทดสอบ (ตัวอักษร)…');
+    try{const b=pdBytes();let r=await withTO(d.transferOut(ep,b),10000,'เครื่องพิมพ์ไม่ตอบสนอง');
+      if(r&&r.status==='stall'){try{await d.clearHalt('out',ep)}catch(e){}r=await withTO(d.transferOut(ep,b),10000,'เครื่องพิมพ์ไม่ตอบสนอง')}
+      pdSet(i,r&&r.status==='ok'?'ok':'warn',r&&r.status==='ok'?`ส่งข้อมูลถึงเครื่องพิมพ์แล้ว (${r.bytesWritten} ไบต์)`:'ส่งข้อมูลไม่ครบ',r&&r.status||'')}
+    catch(e){pdSet(i,'bad','ส่งข้อมูลไม่สำเร็จ',String(e&&e.message||e),'ถอดสาย USB แล้วเสียบใหม่ ปิดเปิดเครื่องพิมพ์ แล้วตรวจอีกครั้ง');return}
+    pdAsk(target||{key:usbKey(d),name:d.productName||'เครื่องพิมพ์'})}
+  finally{prDiag.busy=false;$('#pdGo').disabled=false}}
+function pdBusyFix(){return'1) ปิดแอปขายของเดิมของเครื่อง (เช่น แอป Wongnai POS / FoodStory) และแอปพิมพ์อื่น ๆ ที่อาจจองเครื่องพิมพ์ไว้<br>2) ปิดแท็บโปรแกรมนี้ที่เปิดซ้ำ<br>3) ถอดสาย USB แล้วเสียบใหม่ (ถ้าเครื่องถามว่าจะเปิดด้วยแอปไหน ให้เลือก <b>Chrome</b>)<br>4) ถ้ายังไม่ได้ ใช้แอป <b>RawBT</b> แทน: เครื่องพิมพ์ → ค้นหาเครื่องพิมพ์ → RawBT'}
+function pdBytes(){const t=s=>Array.from(s).map(c=>c.charCodeAt(0)&255);const d=new Date();
+  return new Uint8Array([0x1b,0x40,0x1b,0x61,1,0x1d,0x21,0x11,...t('TEST OK\n'),0x1d,0x21,0,...t('POS print test\n'+d.toISOString().slice(0,16).replace('T',' ')+'\n\n\n\n'),0x1d,0x56,66,0])}
+function pdAsk(dev){const i=pdAdd('info','มีกระดาษออกมาไหม? (ควรเห็นคำว่า TEST OK)');
+  const box=document.createElement('div');box.className='row';box.style.cssText='gap:8px;margin:8px 0 0 30px;flex-wrap:wrap';
+  box.innerHTML='<button class="pri" id="pdYes">ออก อ่านได้</button><button class="gh" id="pdNo">ไม่ออก / ตัวอักษรแปลก</button>';$('#pdOut').appendChild(box);
+  $('#pdYes').onclick=()=>{PR.okDev={...(PR.okDev||{}),[dev.key]:1};savePR();pdSet(i,'ok','เครื่องพิมพ์ใช้งานได้','ถ้าใบเสร็จยังไม่ออก ให้ตรวจว่า "กำหนดเครื่องพิมพ์" ตั้งใบเสร็จไว้ที่เครื่องนี้')};
+  $('#pdNo').onclick=()=>{pdSet(i,'bad','ส่งข้อมูลถึงแต่ไม่พิมพ์','เครื่องพิมพ์อาจใช้ภาษาอื่น (เช่น เครื่องพิมพ์ฉลาก TSPL) หรืออยู่ในโหมดอื่น',`กด <b>ลองภาษาเครื่องพิมพ์</b> ให้ระบบลองทีละแบบ หรือใช้แอป <b>RawBT</b>`);
+    const b=document.createElement('button');b.className='gh';b.textContent='ลองภาษาเครื่องพิมพ์';b.style.marginLeft='30px';b.onclick=()=>{try{probe(dev.key)}catch(e){toast('เปิดตัวช่วยไม่ได้')}};$('#pdOut').appendChild(b)}}
+$('#pdGo').onclick=prDiag;
+$('#pdUsb').onclick=async()=>{const k=await findUSB(true);if(k){PR.route={...(PR.route||{}),rc:(PR.route||{}).rc||k,k:(PR.route||{}).k||k};savePR();renderDevs();toast('เชื่อมต่อแล้ว — กด "เริ่มตรวจ" อีกครั้ง')}};
+$('#pdCopy').onclick=async()=>{const txt=pdLines.map(l=>`${{ok:'[OK]',bad:'[X]',warn:'[!]',info:'[i]',run:'[..]'}[l.s]} ${l.t}${l.d?' — '+l.d:''}`).join('\n');try{await navigator.clipboard.writeText(txt);toast('คัดลอกผลตรวจแล้ว')}catch(e){toast('คัดลอกไม่ได้ — ถ่ายภาพหน้าจอแทน')}};
+/* ---------- พนักงานหลายคน + สิทธิ์รายคน ----------
+   config/settings: staff ('ชื่อ, ชื่อ') · staffPins {ชื่อ:รหัส} · staffPerms {ชื่อ:['v:kitchen','a:void','b:report',…]}
+   ไม่มี staffPerms ของคนนั้น = ค่าเริ่มต้น (เห็นทุกแท็บในหน้าขาย ไม่มีสิทธิ์อนุมัติ ไม่เข้าหลังร้าน) */
+const PERMS=[
+  {g:'แท็บที่เห็นในหน้าขาย',p:'v',items:[['kitchen','ห้องครัว'],['tables','โต๊ะ'],['stock','สต๊อก'],['members','สมาชิก'],['printer','เครื่องพิมพ์']]},
+  {g:'อนุมัติได้เอง (ใช้รหัสของตัวเอง)',p:'a',items:[['void','ยกเลิก / ลบบิล'],['price','ปรับราคา และราคาขนาดแก้ว'],['stock','แก้ไขสินค้า และปรับยอดสต๊อก']]},
+  {g:'เข้าหลังร้านได้ (ใส่รหัสของตัวเองแทน PIN)',p:'b',items:[['report','สรุปยอดขาย'],['bills','บิลวันนี้'],['costs','ต้นทุน / ซื้อของ'],['menu','เมนูสินค้า']]}];
+const permsOf=n=>{const P=S.settings.staffPerms||{};return Object.prototype.hasOwnProperty.call(P,n)?P[n]||[]:null};
+const curStaff=()=>lsGet('pos.cashier','')||($('#cashier')&&$('#cashier').value)||'';
+function canTab(v){if(!['kitchen','tables','stock','members','printer'].includes(v))return true;const p=permsOf(curStaff());return!p||p.includes('v:'+v)}
+function applyStaffTabs(){if(!staffMode())return;$$('#tabs button').forEach(b=>{if(b.dataset.app==='both'&&!canTab(b.dataset.v))b.hidden=true;else if(b.dataset.app==='both')b.hidden=false});
+  const on=$('.view.on');if(on&&!canTab(on.id.slice(2)))show('sell')}
+function staffPinAsk(name,ok,cancel){const pin=(S.settings.staffPins||{})[name];if(!pin)return ok();
+  openDlg(`<h3>${esc(name)}</h3><label for="spIn">รหัสพนักงาน</label><input id="spIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:22px;letter-spacing:.3em;text-align:center"><p class="small" id="spErr" style="color:var(--red)"></p><div class="foot"><button class="gh" id="spX">ยกเลิก</button><button class="pri" id="spOk">ตกลง</button></div>`);
+  const go=()=>{if($('#spIn').value===String(pin)){closeDlg();ok()}else{$('#spErr').textContent='รหัสไม่ถูกต้อง';$('#spIn').value=''}};
+  $('#spOk').onclick=go;$('#spIn').onkeydown=e=>{if(e.key==='Enter')go()};$('#spX').onclick=()=>{closeDlg();cancel&&cancel()}}
+function cashierChange(sel){const n=sel.value,prev=lsGet('pos.cashier','');if(n===prev)return;
+  if(!(S.settings.staffPins||{})[n]){lsSet('pos.cashier',n);applyStaffTabs();return}
+  sel.value=prev;staffPinAsk(n,()=>{sel.value=n;lsSet('pos.cashier',n);applyStaffTabs();toast('พนักงาน: '+n)},()=>{sel.value=prev})}
+
+/* ---- ตั้งค่า: รายชื่อ + รหัส + สิทธิ์ ---- */
+let stfDraft=[],stfDirty=false;
+function stfLoad(){const pins=S.settings.staffPins||{},P=S.settings.staffPerms||{};stfDraft=staffList().map(n=>({name:n,pin:pins[n]||'',perms:Object.prototype.hasOwnProperty.call(P,n)?(P[n]||[]).slice():null}))}
+const stfSync=()=>{$('#sStaff').value=stfDraft.map(x=>x.name.trim()).filter(Boolean).join(', ');stfDirty=true};
+function stfPermLabel(x){if(!x.perms)return'สิทธิ์: ค่าเริ่มต้น';const a=x.perms.filter(p=>p[0]==='a').length,b=x.perms.filter(p=>p[0]==='b').length;return`สิทธิ์: ${x.perms.filter(p=>p[0]==='v').length} แท็บ${a?` · อนุมัติ ${a}`:''}${b?` · หลังร้าน ${b}`:''}`}
+function drawStf(){const el=$('#stfList');if(!el)return;
+  el.innerHTML=stfDraft.length?stfDraft.map((x,i)=>`<div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:wrap"><input data-sn="${i}" value="${esc(x.name)}" placeholder="ชื่อพนักงาน" maxlength="30" style="flex:2;min-width:140px"><input data-sp="${i}" value="${esc(x.pin)}" placeholder="รหัส 4–6 หลัก" inputmode="numeric" maxlength="6" autocomplete="off" style="flex:1;min-width:110px;text-align:center"><button type="button" class="gh" data-sr="${i}" style="white-space:nowrap">${esc(stfPermLabel(x))}</button><button type="button" class="gh" data-sx="${i}" aria-label="ลบพนักงาน" style="color:var(--red)">✕</button></div>`).join(''):'<p class="mute small">ยังไม่มีพนักงาน</p>'}
+$('#stfAdd').onclick=()=>{stfDraft.push({name:'',pin:'',perms:null});stfSync();drawStf();const i=$$('#stfList [data-sn]');i[i.length-1].focus()};
+$('#stfList').addEventListener('input',e=>{const t=e.target;if(t.dataset.sn!=null){stfDraft[+t.dataset.sn].name=t.value;stfSync()}if(t.dataset.sp!=null){t.value=t.value.replace(/\D/g,'');stfDraft[+t.dataset.sp].pin=t.value;stfDirty=true}});
+$('#stfList').addEventListener('click',async e=>{const x=e.target.closest('[data-sx]'),r=e.target.closest('[data-sr]');
+  if(x){const it=stfDraft[+x.dataset.sx];if(it.name.trim()&&!(await ask(`ลบ ${it.name} ออกจากรายชื่อพนักงาน? (ประวัติการขายและเวลาทำงานยังอยู่)`,'ลบ',true)))return;stfDraft.splice(+x.dataset.sx,1);stfSync();drawStf()}
+  if(r)stfPermDlg(+r.dataset.sr)});
+function stfPermDlg(i){const x=stfDraft[i],cur=x.perms||PERMS[0].items.map(([k])=>'v:'+k);
+  openDlg(`<h3>สิทธิ์ของ ${esc(x.name||'พนักงาน')}</h3>${PERMS.map(G=>`<p style="margin:12px 0 4px"><b>${G.g}</b></p>${G.items.map(([k,l])=>`<label class="chk" style="margin:2px 0"><input type="checkbox" data-pk="${G.p}:${k}" ${cur.includes(G.p+':'+k)?'checked':''}> ${esc(l)}</label>`).join('')}`).join('')}
+   ${x.pin?'':'<p class="small" style="color:var(--red)">ต้องตั้งรหัสของพนักงานคนนี้ก่อน สิทธิ์อนุมัติและเข้าหลังร้านจึงจะใช้ได้</p>'}<p class="small mute">หน้า "ขาย" และ "เข้างาน" เห็นได้ทุกคน · ตั้งค่าร้านเข้าได้เฉพาะเจ้าของ (PIN หลังร้าน)</p>
+   <div class="foot"><button class="gh" id="pmReset" style="margin-right:auto">ค่าเริ่มต้น</button><button class="gh" id="pmX">ยกเลิก</button><button class="pri" id="pmOk">ตกลง</button></div>`);
+  $('#pmX').onclick=closeDlg;$('#pmReset').onclick=()=>{x.perms=null;stfDirty=true;closeDlg();drawStf();toast('กด "บันทึก" เพื่อใช้สิทธิ์ใหม่')};
+  $('#pmOk').onclick=()=>{x.perms=$$('#dlg [data-pk]:checked').map(c=>c.dataset.pk);stfDirty=true;closeDlg();drawStf();toast('กด "บันทึก" เพื่อใช้สิทธิ์ใหม่')}}
+function stfBody(){const pins={},perms={};stfDraft.forEach(x=>{const n=x.name.trim();if(!n)return;if(x.pin)pins[n]=x.pin;if(x.perms)perms[n]=x.perms});return{staffPins:pins,staffPerms:perms}}
+function stfCheck(body){const names=stfDraft.map(x=>x.name.trim()).filter(Boolean);if(new Set(names).size!==names.length)return'ชื่อพนักงานซ้ำกัน';
+  const pins=Object.entries(body.staffPins);for(const [n,p] of pins)if(p.length<4)return`รหัสของ ${n} ต้องมี 4–6 หลัก`;
+  const vals=pins.map(x=>x[1]);if(new Set(vals).size!==vals.length)return'รหัสพนักงานซ้ำกัน';if(body.pin&&vals.includes(String(body.pin)))return'รหัสพนักงานต้องไม่ซ้ำกับ PIN หลังร้าน';return''}
 }
 
 </script>

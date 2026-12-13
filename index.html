@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-14d">
+<meta name="build" content="2026-12-14e">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -395,6 +395,9 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
  @media(max-width:600px){.rt{grid-template-columns:1fr auto}.rt .rl{grid-column:1/-1}.rt .rs{grid-column:1/-1}}
  </style>
  <div class="card hubOnly" id="prFrameNote" hidden style="margin-top:12px;border:2px solid var(--red)"><b>หน้านี้เปิดผ่าน Claude — ระบบไม่ให้เปิดหน้าต่างพิมพ์โดยตรง</b><p class="small" style="margin:6px 0 0">เมื่อกดพิมพ์ โปรแกรมจะดาวน์โหลด<b>ไฟล์พิมพ์</b>ให้ เปิดไฟล์นั้นแล้วหน้าต่างพิมพ์จะขึ้นเอง ถ้าต้องการกดแล้วพิมพ์ทันที ให้เปิดเว็บ <a class="appLink" href="#" target="_blank" rel="noopener">ของร้าน</a> ด้วย Chrome หรือ Safari</p></div>
+ <div class="card" data-sec="wizard"><style>.wzOpts{display:grid;gap:8px;margin:8px 0}.wzOpt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;min-height:56px}.wzOpt b{font-size:16px}.wzOpt span{font-size:13px;color:var(--mute,#777)}.wzOpt:hover{border-color:var(--accent,#c58a2b)}.wzBox ol{padding-left:20px}</style>
+  <h3 style="margin-top:0">ตัวช่วยตั้งค่าเครื่องพิมพ์</h3><p class="small mute">ตอบ 2 คำถาม แล้วระบบจะลองพิมพ์ทีละวิธีจนกว่ากระดาษจะออก จากนั้นบันทึกวิธีที่ใช้ได้ไว้ให้อัตโนมัติ</p>
+  <button class="pri" id="wzStart" style="font-size:17px;padding:12px 22px">เริ่มตั้งค่าเครื่องพิมพ์</button></div>
  <div class="card routes" id="routes" data-sec="routes">
   <h3>กำหนดเครื่องพิมพ์</h3>
   <p class="mute small" style="margin:4px 0 6px">เลือกว่าแต่ละงานจะพิมพ์ออกเครื่องไหน เครื่องที่ค้นหาเจอจะพิมพ์ออกทันที ถ้าเลือก "หน้าต่างพิมพ์" ให้ใส่ชื่อเครื่องไว้ โปรแกรมจะเตือนให้เลือกเครื่องนั้นทุกครั้ง</p>
@@ -1795,8 +1798,8 @@ async function probe(key){const m=(PR.devs||[]).find(d=>d.key===key),h=DIR[key];
   $('#pbC').onclick=closeDlg;$('#pbD').onclick=()=>{PR.route=PR.route||{};for(const r in PR.route)if(PR.route[r]===key)PR.route[r]='';PR.noPair=true;savePR();renderDevs();closeDlg();toast('เปลี่ยนเป็นพิมพ์ผ่านหน้าต่างพิมพ์แล้ว')}}
 function failDialog(kind){return new Promise(res=>{const e=lastErr||{};
   const tip={offline:`ยังไม่ได้เชื่อมต่อ ${esc(e.name||'')} ในแท็บนี้ — เสียบสาย/เปิดเครื่องพิมพ์ แล้วกด "เชื่อมต่อใหม่"`,noep:'อุปกรณ์ที่เลือกไม่มีช่องส่งข้อมูลแบบเครื่องพิมพ์ — อาจเลือกผิดเครื่อง (เช่น ฮับ เมาส์ หรือเครื่องอื่น) ให้กด "เชื่อมต่อใหม่" แล้วเลือกเครื่องที่ชื่อ Printer / Xprinter / POS',busy:'เครื่องพิมพ์ถูกโปรแกรมอื่นจองอยู่ — ปิดแท็บโปรแกรมที่เปิดซ้ำ (รวมถึงหน้าต่าง Chrome อื่น) ถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง ถ้ายังไม่ได้ ให้ปิด Chrome ทั้งหมดแล้วเปิดใหม่',security:'หน้านี้ไม่อนุญาตให้ใช้ USB — เปิดเว็บด้วย Chrome โดยตรง',other:'ลองถอดสาย USB แล้วเสียบใหม่ แล้วลองอีกครั้ง'}[e.why]||'';
-  openDlg(`<h3>พิมพ์ตรงไม่สำเร็จ</h3><p>${tip}</p>${e.info?`<details><summary class="small mute">ข้อมูลอุปกรณ์ (ส่งให้ช่างดูได้)</summary><p class="small" style="word-break:break-all">${esc(e.info)}</p></details>`:''}${e.msg&&e.why==='other'?`<p class="small mute">${esc(e.msg)}</p>`:''}<p class="small mute">ระบบยังไม่ส่งงานไปเครื่องพิมพ์อื่น เพื่อไม่ให้พิมพ์ผิดเครื่องหรือเสียกระดาษ</p><div class="foot"><button class="gh" id="fdG" style="margin-right:auto">ตรวจหาสาเหตุ</button><button class="gh" id="fdD">ใช้หน้าต่างพิมพ์ครั้งนี้</button><button class="gh" id="fdX">ปิด</button><button class="gh" id="fdR">เชื่อมต่อใหม่</button><button class="pri" id="fdA">ลองอีกครั้ง</button></div>`);
-  $('#fdX').onclick=()=>{closeDlg();res('cancel')};$('#fdG').onclick=()=>{closeDlg();res('cancel');try{show('printer');HUBS.printer.open('diag');setTimeout(prDiag,300)}catch(e){}};$('#fdD').onclick=()=>{closeDlg();res('dialog')};$('#fdA').onclick=()=>{closeDlg();res('retry')};
+  openDlg(`<h3>พิมพ์ตรงไม่สำเร็จ</h3><p>${tip}</p>${e.info?`<details><summary class="small mute">ข้อมูลอุปกรณ์ (ส่งให้ช่างดูได้)</summary><p class="small" style="word-break:break-all">${esc(e.info)}</p></details>`:''}${e.msg&&e.why==='other'?`<p class="small mute">${esc(e.msg)}</p>`:''}<p class="small mute">ระบบยังไม่ส่งงานไปเครื่องพิมพ์อื่น เพื่อไม่ให้พิมพ์ผิดเครื่องหรือเสียกระดาษ</p><div class="foot"><button class="gh" id="fdG" style="margin-right:auto">ตัวช่วยตั้งค่า</button><button class="gh" id="fdD">ใช้หน้าต่างพิมพ์ครั้งนี้</button><button class="gh" id="fdX">ปิด</button><button class="gh" id="fdR">เชื่อมต่อใหม่</button><button class="pri" id="fdA">ลองอีกครั้ง</button></div>`);
+  $('#fdX').onclick=()=>{closeDlg();res('cancel')};$('#fdG').onclick=()=>{closeDlg();res('cancel');try{show('printer');HUBS.printer.open('wizard');setTimeout(wzStart,200)}catch(e){}};$('#fdD').onclick=()=>{closeDlg();res('dialog')};$('#fdA').onclick=()=>{closeDlg();res('retry')};
   $('#fdR').onclick=async()=>{const before={...(PR.route||{})};const k=e.kind==='bt'?await findBT():await findUSB();if(!k)return;PR.route={...before,[kind]:k};savePR();renderDevs();closeDlg();res('retry')}})}
 function qrDevOpts(devs,cur){return`<option value="@rc" ${cur==='@rc'?'selected':''}>เครื่องเดียวกับใบเสร็จ</option><option value="" ${cur===''?'selected':''}>หน้าต่างพิมพ์ของเครื่อง (เลือกเครื่องเอง)</option>${devs.filter(x=>x.lang!=='tspl').map(x=>`<option value="${esc(x.key)}" ${x.key===cur?'selected':''}>${esc(x.name)} · ${x.kind==='bt'?'บลูทูธ':'USB'}</option>`).join('')}`}
 function qrRouteRow(devs,route){const cur=route.qr===undefined?'@rc':route.qr,k=qrDevKey(),d=devs.find(x=>x.key===k),on=d&&DIR[k]&&(DIR[k].usb||DIR[k].bt);
@@ -1859,11 +1862,14 @@ async function printStickers(o,items,force){
   const body=list.map((i,k)=>`<div class="stk"><div class="t"><span class="no">คิว ${esc(o.no||'-')}</span><span>${k+1}/${list.length}</span></div><div><div class="n">${esc(i.name)}</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}</div><div class="b"><span>${PR.stShop&&!small?esc(S.settings.name)+' · ':''}${esc(o.table||TYPES[o.type]||'')}</span><span>${hm(o.time||Date.now())}</span></div></div>`).join('');
   await printPages('sticker-'+(o.no||''),css,body,'st');
 }
-async function printSlip(html,name,kind='rc',force){
-  if(!PR[kind+'On']&&!force){toast(kind==='k'?'ปิดการพิมพ์ใบสั่งครัวไว้ (ดูที่เมนูเครื่องพิมพ์)':'ปิดการพิมพ์ใบเสร็จไว้ (ดูที่เมนูเครื่องพิมพ์)');return}
-  const paper=PR[kind+'Paper'],fs=FS[PR[kind+'Font']]||13,n=kind==='rc'?Math.max(1,Math.min(3,+PR.rcCopies||1)):1;
+function slipParts(html,kind,copies){
+  const paper=PR[kind+'Paper'],fs=FS[PR[kind+'Font']]||13,n=copies||(kind==='rc'?Math.max(1,Math.min(3,+PR.rcCopies||1)):1);
   const body=Array.from({length:n},()=>`<div class="slipBox">${html}</div>`).join('<div style="break-after:page"></div>');
   const css=`.slipBox{font:var(--fs)/1.35 "IBM Plex Sans Thai",sans-serif;padding:8px;color:#000;background:#fff}.slipBox h4{font:700 calc(var(--fs) * 1.3) Prompt;text-align:center;margin:0}.slipBox .c{text-align:center}.slipBox hr{border:0;border-top:1px dashed #000;margin:6px 0}.slipBox table{width:100%;border-collapse:collapse}.slipBox td{padding:1px 0;font-size:var(--fs);border:0}.slipBox .k{font-size:calc(var(--fs) * 1.4);font-weight:700}${slipCSS(kind,fs)}`;
+  return{css,body}}
+async function printSlip(html,name,kind='rc',force){
+  if(!PR[kind+'On']&&!force){toast(kind==='k'?'ปิดการพิมพ์ใบสั่งครัวไว้ (ดูที่เมนูเครื่องพิมพ์)':'ปิดการพิมพ์ใบเสร็จไว้ (ดูที่เมนูเครื่องพิมพ์)');return}
+  const{css,body}=slipParts(html,kind);
   await printPages(name,css,body,kind);
 }
 
@@ -2355,6 +2361,7 @@ $('#btnBackup').onclick=async()=>{const data={exported:new Date().toISOString(),
 
 const rname=r=>{const k=(PR.route||{})[r],d=(PR.devs||[]).find(x=>x.key===k);return d?d.name:'หน้าต่างพิมพ์'};
 makeHub('printer',[
+  {key:'wizard',title:'ตัวช่วยตั้งค่าเครื่องพิมพ์ (ง่ายที่สุด)',icon:'search',sub:()=>PR.wizard?'ตั้งค่าแล้ว · กดเพื่อตั้งใหม่':'ตอบ 2 คำถาม ระบบลองพิมพ์ให้ทีละวิธี'},
   {key:'routes',title:'กำหนดเครื่องพิมพ์',icon:'route',sub:()=>`ใบเสร็จ: ${rname('rc')} · ครัว: ${rname('k')} · สติ๊กเกอร์: ${rname('st')}`},
   {key:'finder',title:'ค้นหาเครื่องพิมพ์',icon:'search',sub:()=>`${(PR.devs||[]).length} เครื่องที่บันทึกไว้ · USB / บลูทูธ`},
   {key:'rc',title:'ใบเสร็จ',icon:'receipt',sub:()=>`${PR.rcOn?'เปิด':'ปิด'} · ${paperMM('rc').w} มม. · เข้ม ${PR.rcDark}/5 · ${PR.rcCopies} สำเนา${PR.rcAuto?' · พิมพ์อัตโนมัติ':''}`},
@@ -2758,6 +2765,69 @@ function stfBody(){const pins={},perms={};stfDraft.forEach(x=>{const n=x.name.tr
 function stfCheck(body){const names=stfDraft.map(x=>x.name.trim()).filter(Boolean);if(new Set(names).size!==names.length)return'ชื่อพนักงานซ้ำกัน';
   const pins=Object.entries(body.staffPins);for(const [n,p] of pins)if(p.length<4)return`รหัสของ ${n} ต้องมี 4–6 หลัก`;
   const vals=pins.map(x=>x[1]);if(new Set(vals).size!==vals.length)return'รหัสพนักงานซ้ำกัน';if(body.pin&&vals.includes(String(body.pin)))return'รหัสพนักงานต้องไม่ซ้ำกับ PIN หลังร้าน';return''}
+/* ---------- ตัวช่วยตั้งค่าเครื่องพิมพ์ (ถามทีละข้อ ลองทีละวิธี จนกว่ากระดาษจะออก แล้วบันทึกให้เอง) ---------- */
+const WZ_TYPES=[
+  {k:'builtin',t:'เครื่องพิมพ์ในตัวเครื่อง POS',d:'เครื่องขายของแบบจอสัมผัสที่มีช่องกระดาษในตัว (Sunmi, Wongnai POS, iMin ฯลฯ)'},
+  {k:'usb',t:'เครื่องพิมพ์แยก ต่อสาย USB',d:'เช่น Xprinter ต่อกับคอมหรือแท็บเล็ต'},
+  {k:'bt',t:'เครื่องพิมพ์บลูทูธ',d:'เครื่องพิมพ์พกพาหรือแบบไร้สาย'},
+  {k:'any',t:'ไม่แน่ใจ',d:'ให้ระบบลองทุกวิธีที่เครื่องนี้ทำได้'}];
+const WZ_ORDER={builtin:['sys','rawbt','usb'],usb:['usb','rawbt','sys'],bt:['bt','rawbt','sys'],any:['sys','rawbt','usb','bt']};
+const WZ_M={
+  sys:{t:'หน้าต่างพิมพ์ของเครื่อง',ok:()=>true,
+    how:()=>`<p>ระบบจะเปิด<b>หน้าต่างพิมพ์</b>ของเครื่อง ให้เลือก<b>เครื่องพิมพ์ในตัว / ชื่อเครื่องพิมพ์ของร้าน</b> แล้วกดพิมพ์</p><p class="small mute">ถ้าในหน้าต่างมีแต่ "บันทึกเป็น PDF" หรือ "RawBT" แปลว่าเครื่องนี้ไม่มีบริการพิมพ์ของผู้ผลิต ให้กด "ไม่ออก" แล้วไปวิธีถัดไป</p>`},
+  rawbt:{t:'แอป RawBT (สำหรับ Android)',ok:()=>isAndroid,
+    how:()=>`<p>ใช้แอปฟรี <b>RawBT</b> ส่งงานไปเครื่องพิมพ์</p><ol class="small"><li>ยังไม่มีแอป? <a href="https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter" target="_blank" rel="noopener">ติดตั้ง RawBT จาก Play Store</a></li><li>เปิด RawBT → <b>ADD PRINTER</b> → เลือกเครื่องพิมพ์ (USB / Bluetooth ชื่อ <b>InnerPrinter</b> สำหรับเครื่องพิมพ์ในตัว) → <b>ESC/POS general</b> → CONNECT</li><li>หน้า Settings ของ RawBT: แตะวงกลมหน้าเครื่องพิมพ์จริงให้มี ✓ (<b>ไม่ใช่ Emulator</b>) และติ๊ก <b>Start printing automatically</b></li></ol><p class="small mute">ถ้าเด้งถามว่าจะเปิดด้วยแอปไหน ให้เลือก RawBT → "ทุกครั้ง"</p>`},
+  usb:{t:'ต่อ USB ตรงจาก Chrome',ok:()=>hasUSB&&window.isSecureContext,
+    how:()=>`<p>กด "ทดสอบพิมพ์" แล้วจะมีรายการอุปกรณ์ USB ขึ้นมา ให้เลือกเครื่องที่ชื่อ <b>Printer / POS</b> แล้วกด<b>เชื่อมต่อ</b></p><p class="small mute">ถ้ามีแอปอื่นใช้เครื่องพิมพ์อยู่ (เช่น แอปขายของเดิม) ให้ปิดแอปนั้นก่อน</p>`},
+  bt:{t:'บลูทูธจาก Chrome',ok:()=>hasBT&&window.isSecureContext,
+    how:()=>`<p>เปิดบลูทูธและเปิดเครื่องพิมพ์ แล้วกด "ทดสอบพิมพ์" เลือกชื่อเครื่องพิมพ์จากรายการ</p><p class="small mute">เครื่องพิมพ์บลูทูธรุ่นเก่าบางรุ่น Chrome มองไม่เห็น ถ้าไม่เจอให้ใช้วิธี RawBT</p>`}};
+let wz=null;
+const wzTestHTML=()=>receiptHTML({no:'ทดสอบ',type:'dine',table:'',staff:'',time:Date.now(),items:[{name:'ทดสอบพิมพ์ ✓',price:0,qty:1,note:'ถ้าอ่านข้อความนี้ได้ แปลว่าพิมพ์ได้แล้ว'}],sub:0,disc:0,redeem:0,redeemPts:0,svc:0,vat:0,total:0,pay:{method:'cash',received:0,change:0},member:null,earned:0});
+function wzDraw(html){openDlg(`<div class="wzBox"><div class="row" style="align-items:center"><h3 style="margin:0">ตัวช่วยตั้งค่าเครื่องพิมพ์</h3><span class="sp"></span><button class="gh" id="wzX" aria-label="ปิด">✕</button></div>${html}</div>`);$('#wzX').onclick=()=>wzEnd(false)}
+function wzStart(){wz={type:'',list:[],i:0,tried:[],keep:{route:{...(PR.route||{})},method:PR.method,rcOn:PR.rcOn,kOn:PR.kOn}};
+  wzDraw(`<p>เครื่องพิมพ์ของร้านเป็นแบบไหน?</p><div class="wzOpts">${WZ_TYPES.map(o=>`<button class="wzOpt" data-wt="${o.k}"><b>${o.t}</b><span>${o.d}</span></button>`).join('')}</div>`);
+  $$('[data-wt]').forEach(b=>b.onclick=()=>{wz.type=b.dataset.wt;wzPaper()})}
+function wzPaper(){wzDraw(`<p>กระดาษใบเสร็จกว้างเท่าไหร่?</p><div class="wzOpts"><button class="wzOpt" data-wp="58"><b>แคบ 58 มม.</b><span>ม้วนเล็ก กว้างประมาณ 2 นิ้ว</span></button><button class="wzOpt" data-wp="80"><b>กว้าง 80 มม.</b><span>ม้วนใหญ่ กว้างประมาณ 3 นิ้ว</span></button><button class="wzOpt" data-wp="?"><b>ไม่แน่ใจ</b><span>ใช้ 58 มม. ไว้ก่อน (พิมพ์ได้ทั้งสองแบบ)</span></button></div>`);
+  $$('[data-wp]').forEach(b=>b.onclick=()=>{const p=b.dataset.wp==='80'?'80':'58';PR.rcPaper=p;PR.kPaper=p;PR.rcOn=true;PR.kOn=true;savePR();try{fillPr()}catch(e){}
+    wz.list=WZ_ORDER[wz.type].filter(k=>WZ_M[k].ok());wz.i=0;wzStep()})}
+function wzStep(){if(wz.i>=wz.list.length)return wzFail();const k=wz.list[wz.i],m=WZ_M[k];
+  wzDraw(`<p class="small mute">วิธีที่ ${wz.i+1} จาก ${wz.list.length}</p><h4 style="margin:4px 0 8px">${m.t}</h4>${m.how()}<div class="foot"><button class="gh" id="wzSkip">ข้ามวิธีนี้</button><button class="pri" id="wzGo">ทดสอบพิมพ์</button></div>`);
+  $('#wzSkip').onclick=()=>{wz.tried.push({k,r:'ข้าม'});wz.i++;wzStep()};
+  $('#wzGo').onclick=()=>wzRun(k)}
+async function wzRun(k){const{css,body}=slipParts(wzTestHTML(),'rc',1);let r='ok',err='';
+  try{
+    if(k==='sys'){PR.route={...PR.route,rc:'',k:''};PR.method='print';savePR();
+      $('#slip').innerHTML=`<style>${css}</style>${body}`;let opened=false;const bp=()=>{opened=true};addEventListener('beforeprint',bp);
+      try{window.print()}catch(e){}await sleep(500);removeEventListener('beforeprint',bp);if(!opened){r='fail';err='หน้าต่างพิมพ์ไม่เปิด'}}
+    else{let key='';
+      if(k==='rawbt'){DIR.rawbt={usb:RAWDEV};addDev('rawbt','rawbt','เครื่องพิมพ์ในตัว (RawBT)',{usb:RAWDEV});key='rawbt'}
+      else if(k==='usb')key=await findUSB(true)||'';
+      else if(k==='bt')key=await findBT()||'';
+      if(!key){r='fail';err='ยังไม่ได้เลือกเครื่องพิมพ์'}
+      else{const m=(PR.devs||[]).find(d=>d.key===key);if(m)m.lang='escpos';PR.route={...PR.route,rc:key,k:key};PR.method=wz.keep.method==='file'?'auto':wz.keep.method||'auto';savePR();
+        r=await directPrint('rc',css,body);if(r!=='ok'){err=(lastErr&&(lastErr.msg||lastErr.why))||'ส่งงานไม่สำเร็จ';r='fail'}}}
+  }catch(e){r='fail';err=String(e&&e.message||e)}
+  wz.cur={k,err};
+  if(r!=='ok')return wzAsk(true);
+  wzAsk(false)}
+function wzAsk(sendFailed){const{k,err}=wz.cur;
+  wzDraw(sendFailed?`<p style="color:var(--red)"><b>ส่งงานพิมพ์ไม่สำเร็จ</b></p><p class="small">${esc(err)}</p><div class="foot"><button class="gh" id="wzAgain">ลองอีกครั้ง</button><button class="pri" id="wzNext">ไปวิธีถัดไป</button></div>`
+    :`<p><b>มีกระดาษออกมา และอ่านคำว่า "ทดสอบพิมพ์" ได้ไหม?</b></p><div class="wzOpts"><button class="wzOpt" id="wzYes"><b>✅ ออกแล้ว อ่านได้</b><span>บันทึกวิธีนี้ไว้ใช้ทุกครั้ง</span></button><button class="wzOpt" id="wzNo"><b>❌ ไม่ออก / อ่านไม่ได้</b><span>ลองวิธีถัดไป</span></button></div><p class="small mute">ถ้ายังไม่ขึ้นอะไร รอสัก 5 วินาที หรือกด <a href="#" id="wzAgain">ส่งอีกครั้ง</a></p>`);
+  const next=()=>{wz.tried.push({k,r:sendFailed?'ส่งไม่สำเร็จ: '+err:'ส่งแล้วแต่ไม่ออก'});wz.i++;wzStep()};
+  const again=$('#wzAgain');if(again)again.onclick=e=>{e.preventDefault();wzRun(k)};
+  if(sendFailed){$('#wzNext').onclick=next;return}
+  $('#wzNo').onclick=next;
+  $('#wzYes').onclick=()=>{const key=k==='sys'?'':(PR.route||{}).rc;if(key)PR.okDev={...(PR.okDev||{}),[key]:1};PR.wizard={k,at:Date.now()};savePR();try{fillPr();renderDevs()}catch(e){}
+    wzDraw(`<p style="font-size:1.15em"><b>✅ ตั้งค่าเสร็จแล้ว</b></p><p>ใบเสร็จและใบสั่งครัวจะพิมพ์ด้วย <b>${WZ_M[k].t}</b> · กระดาษ ${PR.rcPaper} มม.</p>${k==='sys'?'<p class="small mute">ทุกครั้งที่พิมพ์จะเปิดหน้าต่างพิมพ์ เลือกเครื่องพิมพ์เดิมแล้วกดพิมพ์ (เครื่องส่วนใหญ่จำเครื่องที่เลือกล่าสุดไว้ให้)</p>':''}<p class="small mute">ปรับความเข้ม ขนาดตัวอักษร หรือจำนวนสำเนาได้ที่ เครื่องพิมพ์ → ใบเสร็จ</p><div class="foot"><button class="pri" id="wzDone">เสร็จ</button></div>`);
+    $('#wzDone').onclick=()=>wzEnd(true)}}
+function wzFail(){wzDraw(`<p><b>ลองครบทุกวิธีแล้ว แต่ยังพิมพ์ไม่ออก</b></p><ul class="small">${wz.tried.map(t=>`<li>${esc(WZ_M[t.k].t)}: ${esc(t.r)}</li>`).join('')||'<li>เครื่องนี้ไม่มีวิธีให้ลอง</li>'}</ul>
+  <p class="small">${wz.type==='builtin'?'เครื่องพิมพ์ในตัวบางรุ่นต้องใช้บริการพิมพ์ของผู้ผลิต ลองค้นหาในเครื่อง <b>การตั้งค่า → การพิมพ์ (Printing)</b> ว่ามีบริการพิมพ์ของยี่ห้อเครื่องไหม ถ้ามีให้เปิดใช้ แล้วเริ่มตัวช่วยใหม่ หรือสอบถามผู้ขายเครื่องว่าเครื่องพิมพ์ในตัวใช้ผ่าน <b>RawBT / InnerPrinter</b> ได้ไหม':'ตรวจสาย ไฟ และกระดาษของเครื่องพิมพ์ แล้วเริ่มตัวช่วยใหม่'}</p>
+  <div class="foot"><button class="gh" id="wzCopy">คัดลอกผล</button><button class="gh" id="wzDiag">ตรวจละเอียด</button><button class="pri" id="wzRe">เริ่มใหม่</button></div>`);
+  $('#wzCopy').onclick=async()=>{const t=`ตัวช่วยตั้งค่าเครื่องพิมพ์ · ${navigator.userAgent}\n`+wz.tried.map(x=>`${WZ_M[x.k].t}: ${x.r}`).join('\n');try{await navigator.clipboard.writeText(t);toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ — ถ่ายภาพหน้าจอแทน')}};
+  $('#wzDiag').onclick=()=>{wzEnd(false);try{show('printer');HUBS.printer.open('diag');setTimeout(prDiag,300)}catch(e){}};
+  $('#wzRe').onclick=()=>{wzEnd(false);wzStart()}}
+function wzEnd(ok){if(!ok&&wz){PR.route=wz.keep.route;PR.method=wz.keep.method;savePR();try{renderDevs()}catch(e){}}wz=null;closeDlg();try{HUBS.printer.home()}catch(e){}}
+$('#wzStart').onclick=wzStart;
 }
 
 </script>

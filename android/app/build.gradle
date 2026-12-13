@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+// เวอร์ชันแอป: ตัวเลขเพิ่มทุกครั้งที่ GitHub สร้างแอปใหม่ (ติดตั้งทับของเดิมได้ ข้อมูลไม่หาย)
+def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'com.barraks.pos'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.barraks.pos'
+        minSdk 21
+        targetSdk 34
+        versionCode runNo
+        versionName "1.0.${runNo}"
+    }
+    signingConfigs {
+        shop {
+            // กุญแจเซ็นแอปมาจาก GitHub Secret (POS_KEYSTORE_B64) ไม่อยู่ในโค้ด
+            storeFile file(System.getenv('POS_KEYSTORE') ?: 'none.jks')
+            storePassword System.getenv('POS_KEY_PASS') ?: ''
+            keyAlias 'pos'
+            keyPassword System.getenv('POS_KEY_PASS') ?: ''
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('POS_KEYSTORE') ? signingConfigs.shop : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'com.sunmi:printerlibrary:1.0.23'
+}

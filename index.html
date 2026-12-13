@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-14i">
+<meta name="build" content="2026-12-14j">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -644,6 +644,11 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
  <div class="card" style="margin-top:12px" data-sec="device">
   <h3>ข้อมูลและอุปกรณ์</h3>
   <p style="margin:4px 0 8px"><b>เวอร์ชันโปรแกรม:</b> <span id="verProg"></span><span id="verApp"></span></p>
+  <div class="card" id="appDl" style="margin:8px 0 12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+   <div style="flex:1;min-width:220px"><b>ดาวน์โหลดแอป POS (Android)</b><p class="small mute" style="margin:4px 0 10px">สำหรับเครื่อง POS Android / Sunmi: พิมพ์เข้าเครื่องพิมพ์ในตัวได้เลย ต่อเครื่องพิมพ์สติ๊กเกอร์ USB / บลูทูธได้ ติดตั้งทับแอปเดิมได้ ข้อมูลไม่หาย · สแกน QR ด้วยเครื่องที่จะติดตั้ง หรือกดปุ่มบนเครื่องนั้น</p>
+    <a id="appDlBtn" target="_blank" rel="noopener" style="background:var(--acc);color:var(--accInk);display:inline-block;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700">ดาวน์โหลดแอป</a> <span class="small mute" id="appDlUrl"></span></div>
+   <img id="appDlQR" alt="QR ดาวน์โหลดแอป" width="132" height="132" hidden style="image-rendering:pixelated;background:#fff;border-radius:8px">
+  </div>
   <p class="mute small" id="devInfo"></p>
   <div class="row"><button class="gh" id="btnBackup">คัดลอกข้อมูลสำรอง (JSON)</button></div>
  </div>
@@ -1841,7 +1846,7 @@ function renderDevs(){renderChip();
    $('#fSun').onclick=()=>{sunmiSetup(true);toast('ตั้งเครื่องพิมพ์ในตัวแล้ว');$('#rcTest').click()};
    if($('#fSunT'))$('#fSunT').onclick=()=>{const r=String(SB.textTest('TEST OK  POS\n'+new Date().toLocaleString('th-TH')));$('#fSunMsg').textContent=r==='ok'?'ส่งแล้ว — ถ้ากระดาษไม่ออก ตรวจว่ามีกระดาษและปิดฝาสนิท':'พิมพ์ไม่ได้: '+r.replace(/^err:/,'');$('#fSunMsg').style.color=r==='ok'?'':'var(--red)'};
    if($('#fAppScan'))$('#fAppScan').onclick=()=>{$('#fAppList').innerHTML=appScanHTML()};return}
-  if(noDirect&&isAndroid){$('#fGuide').innerHTML=`<div class="card" style="border:2px solid #e0a030;margin-top:10px"><b>เบราว์เซอร์นี้ต่อเครื่องพิมพ์เองไม่ได้</b><p class="small" style="margin:6px 0">${window.isSecureContext?'':'เปิดผ่านลิงก์ http (ไม่ปลอดภัย) Chrome จึงปิดการต่อ USB/บลูทูธ · '}เครื่อง POS Sunmi แนะนำให้ใช้<b>แอปร้าน</b> ซึ่งพิมพ์เข้าเครื่องพิมพ์ในตัวได้ทันที</p><a class="pri" style="display:inline-block;padding:10px 16px;border-radius:10px;text-decoration:none" href="${esc((GH_URL||APP_URL||'')+'app')}">ดาวน์โหลดแอปร้าน</a></div>`;return}
+  if(noDirect&&isAndroid){$('#fGuide').innerHTML=`<div class="card" style="border:2px solid #e0a030;margin-top:10px"><b>เบราว์เซอร์นี้ต่อเครื่องพิมพ์เองไม่ได้</b><p class="small" style="margin:6px 0">${window.isSecureContext?'':'เปิดผ่านลิงก์ http (ไม่ปลอดภัย) Chrome จึงปิดการต่อ USB/บลูทูธ · '}เครื่อง POS Sunmi แนะนำให้ใช้<b>แอปร้าน</b> ซึ่งพิมพ์เข้าเครื่องพิมพ์ในตัวได้ทันที</p><a style="background:var(--acc);color:var(--accInk);font-weight:600;display:inline-block;padding:10px 16px;border-radius:10px;text-decoration:none" href="${esc((GH_URL||APP_URL||'')+'app')}">ดาวน์โหลดแอปร้าน</a></div>`;return}
   $('#fGuide').innerHTML=(noDirect?`<p><b>เบราว์เซอร์นี้ (Safari / iPad) ค้นหาเครื่องพิมพ์เองไม่ได้</b> ใช้ขั้นตอนนี้แทน หรือเปิดโปรแกรมด้วย Google Chrome บนคอมเพื่อให้ค้นหาและพิมพ์ตรงได้</p>`:devs.length?'':`<p class="mute small">ยังไม่มีเครื่องพิมพ์ที่เชื่อมต่อ ถ้าไม่เชื่อมต่อ โปรแกรมจะใช้หน้าต่างพิมพ์ของเครื่องตามปกติ</p>`)
    +(noDirect?`<ol><li>เปิด <b>การตั้งค่าระบบ → เครื่องพิมพ์และสแกนเนอร์</b> แล้วกด + เพิ่ม Xprinter</li><li>ตั้ง <b>เครื่องพิมพ์ค่าเริ่มต้น</b> เป็น Xprinter ใบเสร็จ</li><li>กดปุ่มทดสอบด้านล่าง เลือกเครื่องในหน้าต่างพิมพ์ ตั้งขอบเป็น "ไม่มี" แล้วพิมพ์</li></ol><div class="row"><button class="gh" data-t="rc">ทดสอบใบเสร็จ</button><button class="gh" data-t="k">ทดสอบใบสั่งครัว</button><button class="gh" data-t="st">ทดสอบสติ๊กเกอร์</button></div>`:'');
 }
@@ -2393,7 +2398,7 @@ makeHub('settings',[
   {key:'pin',title:'รหัส PIN หลังร้าน',icon:'lock',sub:()=>S.settings.pin?'ตั้งแล้ว':'ยังไม่ตั้ง — ใครก็เข้าหลังร้านได้'},
   {key:'backup',title:'สำรอง / กู้คืนข้อมูล',icon:'backup',sub:()=>'บันทึกลงคอมหรือ USB'},
   {key:'online',title:'วง LAN / ออนไลน์ / QR สั่งอาหาร',icon:'route',sub:()=>lanOn?'วง LAN ร้าน · ทุกเครื่องซิงก์กัน':fbOn?'ออนไลน์ · ทุกเครื่องซิงก์กัน':'ยังไม่เชื่อม — ใช้ได้เฉพาะเครื่องนี้'},
-  {key:'device',title:'ข้อมูลเครื่อง / เวอร์ชัน',icon:'info',sub:()=>`โปรแกรม ${progVer()}${appVer()?` · แอป ${appVer()}`:''} · รหัสเครื่อง`},
+  {key:'device',title:'ข้อมูลเครื่อง / เวอร์ชัน',icon:'info',sub:()=>`โปรแกรม ${progVer()}${appVer()?` · แอป ${appVer()}`:''} · ดาวน์โหลดแอป Android`},
 ]);
 
 const FB_RULES=`rules_version = '2';
@@ -2883,6 +2888,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-apadd]');i
 function progVer(){const m=document.querySelector('meta[name=build]');return m?m.content:'?'}
 function appVer(){try{return hasSunmi&&SB.version?String(SB.version()):''}catch(e){return ''}}
 (function(){const p=$('#verProg'),a=$('#verApp');if(p)p.textContent=progVer();if(a)a.textContent=appVer()?' · แอป Android '+appVer():''})();
+function appDlUrl(){const b=GH_URL||APP_URL||'';if(b)return b+'app';try{return /^https?:$/.test(location.protocol)?new URL('app',location.href).href:''}catch(e){return ''}}
+function drawAppDl(){const u=appDlUrl(),box=$('#appDl');if(!box)return;box.style.display=u?'flex':'none';if(!u)return;$('#appDlBtn').href=u;$('#appDlUrl').textContent=u.replace(/^https?:\/\//,'');
+  const img=$('#appDlQR');if(window.qrcode){try{const q=qrcode(0,'M');q.addData(u);q.make();img.src=q.createDataURL(4,2);img.hidden=false}catch(e){}}else setTimeout(drawAppDl,2000)}
+drawAppDl();
 }
 
 </script>

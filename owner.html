@@ -106,7 +106,7 @@ const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.pa
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
 const show=v=>['vCfg','vLogin','vClaim','vMain'].forEach(x=>$('#'+x).classList.toggle('hide',x!==v));
 const PAYS={cash:'เงินสด',transfer:'โอน',qr:'QR / พร้อมเพย์',card:'บัตร',other:'อื่น ๆ'},PERM={void:'ยกเลิก / ลบบิล',price:'ปรับราคา',stock:'แก้สินค้า / สต๊อก'};
-const KIND={void:'ยกเลิกใบเสร็จ',delete:'ลบบิล',cancelOpen:'ยกเลิกบิลที่พักไว้'};
+const KIND={void:'ยกเลิกใบเสร็จ',delete:'ลบบิล',cancelOpen:'ยกเลิกบิลที่พักไว้',drawer:'เปิดลิ้นชัก (ไม่มีขาย)'};
 
 /* ---------- ที่เก็บข้อมูล: Firebase จริง หรือแบบจำลองในเครื่อง (ใช้ทดสอบ) ---------- */
 const FBV='10.12.2';

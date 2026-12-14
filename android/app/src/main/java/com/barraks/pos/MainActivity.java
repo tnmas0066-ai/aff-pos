@@ -247,6 +247,24 @@ public class MainActivity extends Activity {
             return sunmiRun(new SunmiAction() { public void run(SunmiPrinterService p, InnerResultCallback cb) throws Exception { p.sendRAWData(data, cb); } });
         }
 
+        /** เปิดลิ้นชักเก็บเงินที่ต่อกับเครื่อง Sunmi (ใช้คำสั่งของเครื่อง ถ้าไม่มีใช้ ESC p) — ไม่ตรวจกระดาษ เพราะกระดาษหมดก็ต้องเปิดลิ้นชักได้ */
+        @JavascriptInterface public String openDrawer() {
+            SunmiPrinterService p = printer;
+            if (p == null) {
+                if (!"none".equals(printerState)) bindPrinter();
+                return "none".equals(printerState) ? "unsupported" : "err:binding";
+            }
+            try {
+                java.lang.reflect.Method m = p.getClass().getMethod("openDrawer", InnerResultCallback.class);
+                m.invoke(p, (Object) null);
+                return "ok";
+            } catch (Throwable e) { /* รุ่นที่ไม่มีคำสั่งนี้ ใช้ ESC p แทน */ }
+            try {
+                p.sendRAWData(new byte[]{0x1b, 0x70, 0x00, 0x19, (byte) 0xfa}, null);
+                return "ok:raw";
+            } catch (Throwable e) { return "err:" + e.getMessage(); }
+        }
+
         /** พิมพ์ข้อความธรรมดาด้วยคำสั่งของ Sunmi เอง (ใช้ตรวจว่าเครื่องพิมพ์ทำงานไหม) */
         @JavascriptInterface public String textTest(final String text) {
             return sunmiRun(new SunmiAction() { public void run(SunmiPrinterService p, InnerResultCallback cb) throws Exception {

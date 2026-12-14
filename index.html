@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-15d">
+<meta name="build" content="2026-12-15e">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -245,6 +245,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 .tmpBar{display:flex;gap:6px;padding:0 max(2vw,10px) 8px}.tmpBar[hidden]{display:none}.tmpBar button{flex:1;max-width:160px;min-height:42px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}.tmpBar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1b1410}
 
 .cmSw i{display:block;width:22px;height:22px;border-radius:50%;background:var(--sw);border:2px dashed var(--line)}.cmSw[style*='#'] i{border-style:solid;border-color:#0002}.cmPal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 10px 50px}.cmPal button[data-pc]:not(.gh){width:34px;height:34px;min-height:0;border-radius:50%;border:2px solid #0002;padding:0}.cmPal button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.cmPal input[type=color]{width:40px;height:36px;padding:2px;border-radius:8px}
+.offHdr{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;font-weight:600;margin:6px 0 -2px}.offHdr::before,.offHdr::after{content:'';flex:1;height:1px;background:var(--line)}
 </style>
 <main class="view on" id="v-sell">
  <div class="sell">
@@ -1040,9 +1041,10 @@ $('#tmpBar').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;tmp=
 function renderGrid(){
   const base=S.products.filter(p=>(cat==='ทั้งหมด'||(p.cat||'อื่น ๆ')===cat)&&(!q||String(p.name).toLowerCase().includes(q))),hc=hotCatSet(),tm=base.map(p=>tempOf(p,hc)),showT=tm.includes('hot')&&tm.includes('cold')&&!mEdit;
   $('#tmpBar').hidden=!showT;$$('#tmpBar [data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===(showT?tmp:'all')));
-  const list=base.filter((p,i)=>!showT||tmp==='all'||tm[i]===tmp).sort(prodCmp);
+  const list0=base.filter((p,i)=>!showT||tmp==='all'||tm[i]===tmp).sort(prodCmp),list=mEdit?list0:[...list0.filter(p=>p.on!==false),...list0.filter(p=>p.on===false)],nOff=mEdit?0:list0.filter(p=>p.on===false).length,firstOff=nOff?list.length-nOff:-1;
+  /* ขายหน้าร้าน: เมนูที่หมดย้ายไปท้ายรายการอัตโนมัติ (ตอนแก้ไขเมนูยังเรียงตามลำดับเดิม) */
   const addTile='<button class="tile addT" id="addTile" style="--c:#8a7f76"><span class="n">+ เพิ่มเมนู</span><span class="small mute">เมนูใหม่</span></button>';
-  $('#grid').innerHTML=list.length?list.map(p=>`<button class="tile ${p.on===false?'off':''}" data-id="${esc(p.id)}" style="--c:${pColor(p)}" ${p.on===false&&!mEdit?'disabled':''}>${okImg(p.img)?`<img class="im" src="${p.img}" alt="">`:''}${LANG==='my'&&myName(p.name)?`<span class="n" data-noi18n>${esc(myName(p.name))}</span><span class="nTh" data-noi18n>${esc(p.name)}</span>`:`<span class="n">${esc(p.name)}</span>`}<span class="ft"><span class="p num">฿${money(p.price)}${p.on===false?' · หมด':''}</span>${optFor(p).length?'<span class="op">มีตัวเลือก</span>':''}</span></button>`).join('')+addTile:`<div class="empty" style="grid-column:1/-1">${!S.products.length?'ยังไม่มีเมนู':cat!=='ทั้งหมด'&&!q?'หมวดนี้ยังไม่มีเมนู':'ไม่พบเมนู'}</div>`+addTile;
+  $('#grid').innerHTML=list.length?list.map((p,i)=>(i===firstOff?`<div class="offHdr">หมดแล้ว · ${nOff} รายการ</div>`:'')+`<button class="tile ${p.on===false?'off':''}" data-id="${esc(p.id)}" style="--c:${pColor(p)}" ${p.on===false&&!mEdit?'disabled':''}>${okImg(p.img)?`<img class="im" src="${p.img}" alt="">`:''}${LANG==='my'&&myName(p.name)?`<span class="n" data-noi18n>${esc(myName(p.name))}</span><span class="nTh" data-noi18n>${esc(p.name)}</span>`:`<span class="n">${esc(p.name)}</span>`}<span class="ft"><span class="p num">฿${money(p.price)}${p.on===false?' · หมด':''}</span>${optFor(p).length?'<span class="op">มีตัวเลือก</span>':''}</span></button>`).join('')+addTile:`<div class="empty" style="grid-column:1/-1">${!S.products.length?'ยังไม่มีเมนู':cat!=='ทั้งหมด'&&!q?'หมวดนี้ยังไม่มีเมนู':'ไม่พบเมนู'}</div>`+addTile;
 }
 let mEdit=false,lpT=null,lpFired=false;
 $('#btnEditMenu').onclick=()=>{mEdit=!mEdit;$('#btnEditMenu').setAttribute('aria-pressed',mEdit);$('#btnEditMenu').textContent=mEdit?'เสร็จ':'แก้ไขเมนู';$('#editBar').hidden=!mEdit;$('#grid').classList.toggle('editing',mEdit);renderGrid()};

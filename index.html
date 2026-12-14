@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-15e">
+<meta name="build" content="2026-12-15f">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1931,7 +1931,7 @@ function renderBills(){
   if($('#billsDate')&&!$('#billsDate').value)$('#billsDate').value=today();
   $('#billsDay').textContent=TRAIN?'🧪 ข้อมูลทดลอง':'';
   $('#billsKpi').innerHTML=`<div class="kpi"><span>ยอดขาย${isT?'วันนี้':' '+d}</span><b class="num">฿${money(sum)}</b></div><div class="kpi"><span>จำนวนบิล</span><b class="num">${ok.length}</b></div><div class="kpi"><span>เฉลี่ยต่อบิล</span><b class="num">฿${money(ok.length?sum/ok.length:0)}</b></div><div class="kpi"><span>บิลที่ยกเลิก</span><b class="num">${os.length-ok.length}</b></div>`;
-  $('#billsBody').innerHTML=os.length?os.map(o=>`<tr><td><label class="chk" style="margin:0"><input type="checkbox" data-sel="${esc(o.id)}"> <b>${esc(o.no)}</b></label></td><td class="num">${hm(o.time)}</td><td>${esc(TYPES[o.type]||'')}${o.table?' · '+esc(o.table):''}</td><td class="small">${o.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</td><td>${esc(PAYS[o.pay.method]||'')}${o.void?` <span class="pill void">ยกเลิก</span>${o.voidReason?`<div class="small mute">${esc(o.voidReason)}${o.voidBy?' · '+esc(o.voidBy):''}</div>`:''}`:''}</td><td class="r num"><b>${money(o.total)}</b></td><td class="r"><div class="row" style="justify-content:flex-end"><button class="gh" data-re="${esc(o.id)}">ใบเสร็จ</button>${o.void||!isT?'':`<button class="gh" data-void="${esc(o.id)}" style="color:var(--red)">ยกเลิก</button>`}<button class="gh" data-del="${esc(o.id)}" style="color:var(--red)" title="ลบบิลนี้ถาวร (เช่น บิลทดสอบ)">ลบ</button></div></td></tr>`).join(''):`<tr><td colspan="7" class="empty">${isT&&!S.loaded.b||bOther&&bOther.loading?'กำลังโหลด…':'ไม่มีบิลในวันนี้'}</td></tr>`;
+  $('#billsBody').innerHTML=os.length?os.map(o=>`<tr><td><label class="chk" style="margin:0"><input type="checkbox" data-sel="${esc(o.id)}"> <b>${esc(o.no)}</b></label></td><td class="num">${hm(o.time)}</td><td>${esc(TYPES[o.type]||'')}${o.table?' · '+esc(o.table):''}${o.member?`<div class="small" style="color:var(--acc2,var(--ink))">👤 ${esc(o.member.name)}${o.earned?` · +${o.earned} แต้ม`:''}</div>`:''}</td><td class="small">${o.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</td><td>${esc(PAYS[o.pay.method]||'')}${o.void?` <span class="pill void">ยกเลิก</span>${o.voidReason?`<div class="small mute">${esc(o.voidReason)}${o.voidBy?' · '+esc(o.voidBy):''}</div>`:''}`:''}</td><td class="r num"><b>${money(o.total)}</b></td><td class="r"><div class="row" style="justify-content:flex-end"><button class="gh" data-re="${esc(o.id)}">ใบเสร็จ</button>${o.void?'':`<button class="gh" data-mem="${esc(o.id)}">${o.member?'เปลี่ยนสมาชิก':'+ สมาชิก'}</button>`}${o.void||!isT?'':`<button class="gh" data-void="${esc(o.id)}" style="color:var(--red)">ยกเลิก</button>`}<button class="gh" data-del="${esc(o.id)}" style="color:var(--red)" title="ลบบิลนี้ถาวร (เช่น บิลทดสอบ)">ลบ</button></div></td></tr>`).join(''):`<tr><td colspan="7" class="empty">${isT&&!S.loaded.b||bOther&&bOther.loading?'กำลังโหลด…':'ไม่มีบิลในวันนี้'}</td></tr>`;
   $('#billsDelSel').hidden=true;$('#billsDelDay').textContent=isT?'ลบบิลทั้งวันนี้':'ลบบิลทั้งวัน '+d;
 }
 async function delBills(day,ids){
@@ -1958,6 +1958,31 @@ async function cancelOpen(o){const n=(o.items||[]).length,t=(o.items||[]).reduce
   const by=await authAsk(`ยกเลิกบิลที่พักไว้ ${openLabel(o)} (${n} รายการ ฿${money(t)})?\nบิลนี้ยังไม่ได้ชำระ จึงไม่มีผลกับยอดขาย`,'ยกเลิกบิล','void');if(!by)return false;
   if(cart.openId===o.id){cart=blank();renderCart()}
   await queue(()=>db.doc('open/'+o.id).delete());audit('cancelOpen',by,[{id:o.id,no:o.no,table:o.table,total:t}],'ยกเลิกบิลที่พักไว้');if(o.qt)try{qtClose(o.qt,'cancel')}catch(e){}toast(`ยกเลิกบิล ${openLabel(o)} แล้ว · อนุมัติโดย ${by}`);return true}
+
+/* ---------- ใส่สมาชิกในบิลย้อนหลัง (ลูกค้าลืมแจ้งเบอร์) ---------- */
+function memPick(title,cb){openDlg(`<h3>${esc(title)}</h3><input id="mpq" type="search" inputmode="tel" placeholder="เบอร์โทรหรือชื่อ"><div id="mpr" style="margin-top:8px;max-height:40dvh;overflow:auto"></div><div class="foot"><button class="gh" id="mpX">ปิด</button><button id="mpNew">+ สมัครใหม่</button></div>`);
+  const draw=()=>{const q=$('#mpq').value.trim().toLowerCase();const r=S.members.filter(m=>!q||String(m.name).toLowerCase().includes(q)||String(m.phone).includes(q)).slice(0,30);
+    $('#mpr').innerHTML=r.length?r.map(m=>`<button class="gh" style="width:100%;justify-content:space-between;display:flex;margin-bottom:6px;align-items:center" data-id="${esc(m.id)}"><span>${esc(m.name)} <span class="mute small">${esc(m.phone)}</span></span><span class="num">${m.points||0} แต้ม</span></button>`).join(''):'<p class="mute">ไม่พบสมาชิก</p>'};
+  draw();$('#mpq').oninput=draw;$('#mpX').onclick=closeDlg;
+  $('#mpr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=S.members.find(x=>x.id===b.dataset.id);if(m)cb(m)};
+  $('#mpNew').onclick=()=>memberForm(null,m=>cb(m),$('#mpq').value)}
+async function billMember(o){
+  memPick(`ใส่สมาชิกในบิล คิว ${o.no} · ฿${money(o.total)}`,async m=>{
+    if(o.member&&o.member.id===m.id){closeDlg();return toast('บิลนี้เป็นของสมาชิกคนนี้อยู่แล้ว')}
+    const st=S.settings,earned=st.pointPer>0?Math.floor((+o.total||0)/st.pointPer):0,old=o.member,past=o.day!==today();
+    closeDlg();
+    if(!(await ask(`${old?`เปลี่ยนสมาชิกจาก ${old.name} เป็น`:'ใส่สมาชิก'} ${m.name} ในบิลคิว ${o.no} (${o.day}) · ได้ +${earned} แต้ม${old&&o.earned?` (หักแต้มคืนจาก ${old.name} ${o.earned} แต้ม)`:''}`,'ยืนยัน')))return;
+    const by=await authAsk(`${old?'เปลี่ยนสมาชิก':'ใส่สมาชิก'}ในบิลย้อนหลัง คิว ${o.no}\n${m.name} +${earned} แต้ม`,'ยืนยัน','void');if(!by)return;
+    try{const ref=db.doc(`days/${o.day}/batches/${o.device}`);let doneO=null;
+      await queue(async()=>{const s=await ref.get();if(!s.exists)throw new Error('ไม่พบบิล');const d=s.data();
+        d.orders=(d.orders||[]).map(x=>{if(x.id!==o.id)return x;doneO={...x};return{...x,member:{id:m.id,name:m.name,phone:m.phone},earned,memberAt:Date.now(),memberBy:by}});
+        if(!doneO)throw new Error('ไม่พบบิล');await ref.set(d);if(o.day===today()){if(o.device===device)S.myBatch=d;else S.batches[o.device]=d}});
+      if(doneO.void)return;
+      if(old){const om=S.members.find(x=>x.id===old.id);if(om)await queue(()=>db.doc('members/'+om.id).update({points:Math.max(0,(om.points||0)-(doneO.earned||0)+(doneO.redeemPts||0)),visits:Math.max(0,(om.visits||0)-1),spent:r2(Math.max(0,(om.spent||0)-(+o.total||0)))}))}
+      const nm=S.members.find(x=>x.id===m.id)||m;await queue(()=>db.doc('members/'+m.id).update({points:(nm.points||0)+earned-(old?0:(doneO.redeemPts||0)),visits:(nm.visits||0)+1,spent:r2((nm.spent||0)+(+o.total||0)),last:Math.max(nm.last||0,o.time||0)}));
+      toast(`ใส่สมาชิก ${m.name} แล้ว · +${earned} แต้ม`);if(o.day!==today())bOther=null;renderBills()}
+    catch(e){toast('บันทึกไม่ได้: '+(e.message||e))}})}
+function curStaffName(){try{return(typeof curStaff==='function'?curStaff():'')||''}catch(e){return''}}
 /* ---------- โหมดทดลองใช้ ---------- */
 if(TRAIN){document.documentElement.classList.add('train');$('#trainBar').hidden=false}
 $('#trainOn').onclick=async()=>{if(TRAIN)return toast('อยู่ในโหมดทดลองแล้ว');if(!(await ask('เริ่มโหมดทดลองบนเครื่องนี้?\nระบบจะคัดลอกเมนู โต๊ะ สมาชิก และการตั้งค่า ไปเป็นชุดทดลอง ขาย/พิมพ์ได้ตามปกติ แต่บิลจะไม่นับในยอดจริง','เริ่มทดลอง')))return;
@@ -1967,7 +1992,8 @@ $('#trainOn').onclick=async()=>{if(TRAIN)return toast('อยู่ในโห�
   lsSet('pos.train.db',docs);lsSet('pos.train.cart',null);lsSet('pos.train.outbox',[]);lsSet('pos.train',1);location.reload()};
 $('#trainOff').onclick=async()=>{if(!(await ask('ออกจากโหมดทดลอง? บิลทดลองทั้งหมดจะถูกล้างทิ้ง แล้วกลับไปใช้ข้อมูลจริง','ออกจากโหมดทดลอง')))return;
   ['pos.train','pos.train.db','pos.train.cart','pos.train.outbox'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()};
-$('#billsBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.re||b.dataset.void||b.dataset.del;const o=billList().find(x=>x.id===id);if(!o)return;
+$('#billsBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.re||b.dataset.void||b.dataset.del||b.dataset.mem;const o=billList().find(x=>x.id===id);if(!o)return;
+  if(b.dataset.mem){billMember(o);return}
   if(b.dataset.del){askDel(billDay(),[o]);return}
   if(b.dataset.re){showReceipt(o);return}
   voidFlow(o)});

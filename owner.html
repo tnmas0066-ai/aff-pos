@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1p
   <div class="card" style="padding:10px 12px"><div class="row"><span class="small mute">สาขา</span><div class="chips" id="brChips"></div><span class="sp"></span><input id="dayIn" type="date" style="width:auto"></div></div>
   <div class="tabs" role="tablist" id="tabs">
    <button role="tab" data-t="sales" aria-selected="true">ยอดขาย</button>
-   <button role="tab" data-t="cups">จำนวนแก้ว</button>
+   <button role="tab" data-t="cups">จำนวนที่ขาย</button>
    <button role="tab" data-t="req">คำขออนุมัติ<span class="cnt hide" id="reqCnt">0</span></button>
    <button role="tab" data-t="void">ยกเลิก / ลบบิล</button>
    <button role="tab" data-t="staff">พนักงาน</button>
@@ -70,11 +70,11 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1p
    <div class="row" style="align-items:stretch"><div class="card" style="flex:1;min-width:260px"><b>ช่องทางชำระเงิน</b><div id="pays"></div></div><div class="card" style="flex:2;min-width:300px"><b>เมนูขายดี</b><div id="tops"></div></div></div>
    <div class="card"><b>บิลล่าสุด</b><div style="overflow-x:auto"><table><thead><tr><th>เวลา</th><th>คิว</th><th>สาขา</th><th>พนักงาน</th><th>ชำระ</th><th class="r">ยอด</th></tr></thead><tbody id="bills"></tbody></table></div></div></section>
   <section data-p="cups" class="hide"><div class="card" style="padding:10px 12px"><div class="row"><span class="small mute">ช่วงเวลา</span><div class="chips" id="cupRange"><button class="chip" data-cr="day" aria-pressed="true">วันที่เลือก</button><button class="chip" data-cr="7" aria-pressed="false">7 วันล่าสุด</button><button class="chip" data-cr="month" aria-pressed="false">เดือนนี้</button></div><span class="sp"></span><span class="small mute" id="cupNote"></span></div></div>
-   <div class="card" style="padding:10px 12px"><div class="row" style="align-items:flex-start"><span class="small mute" style="padding-top:8px">นับเป็นแก้ว</span><div class="chips" id="cupCats" style="flex:1"></div></div><p class="small mute" style="margin:6px 0 0">กดเลือกหมวดที่เป็นเครื่องดื่ม · หมวดที่ไม่เลือก (เช่น ขนม ของทอด) นับเป็น "ชิ้น" แยกต่างหาก</p></div>
+   <div class="card" style="padding:10px 12px"><div class="row" style="align-items:flex-start"><span class="small mute" style="padding-top:8px">หน่วยนับ</span><div class="chips" id="cupCats" style="flex:1"></div></div><p class="small mute" style="margin:6px 0 0">หน่วยมาจากเมนูในโปรแกรม POS (แก้ไขเมนู → หน่วยนับ หรือ จัดการหมวด) · ถ้าไม่ได้ตั้ง: ขนม/ของทอด/อาหาร = ชิ้น นอกนั้น = แก้ว</p></div>
    <div class="kpis" id="cupKpis"></div>
-   <div class="card" style="margin-top:12px" id="cupHrBox"><b>จำนวนแก้วรายชั่วโมง</b><div class="hrs" id="cupHrs" style="margin:12px 0 22px"></div></div>
+   <div class="card" style="margin-top:12px" id="cupHrBox"><b>จำนวนที่ขายรายชั่วโมง</b><div class="hrs" id="cupHrs" style="margin:12px 0 22px"></div></div>
    <div class="row" style="align-items:stretch;margin-top:12px"><div class="card" style="flex:1;min-width:260px"><b>ตามขนาดแก้ว</b><div id="cupSz"></div></div><div class="card" style="flex:1;min-width:260px"><b>ตามหมวด</b><div id="cupCat"></div></div></div>
-   <div class="card"><div class="row"><b>จำนวนแก้วแต่ละเมนู</b><span class="sp"></span><button class="gh small" id="cupCsv">ดาวน์โหลด CSV</button></div><div style="overflow-x:auto;margin-top:6px"><table><thead><tr><th>#</th><th>เมนู</th><th>หมวด</th><th class="r">เล็ก</th><th class="r">กลาง</th><th class="r">ใหญ่</th><th class="r">ปกติ</th><th class="r">รวม (แก้ว)</th><th class="r">ยอดเงิน</th></tr></thead><tbody id="cupList"></tbody></table></div></div></section>
+   <div class="card"><div class="row"><b>จำนวนที่ขายแต่ละเมนู</b><span class="sp"></span><button class="gh small" id="cupCsv">ดาวน์โหลด CSV</button></div><div style="overflow-x:auto;margin-top:6px"><table><thead><tr><th>#</th><th>เมนู</th><th>หมวด</th><th class="r">เล็ก</th><th class="r">กลาง</th><th class="r">ใหญ่</th><th class="r">ปกติ</th><th class="r" id="cupUH">รวม</th><th class="r">ยอดเงิน</th></tr></thead><tbody id="cupList"></tbody></table></div></div></section>
   <section data-p="req" class="hide"><div class="card"><div class="row"><b>รออนุมัติ</b><span class="sp"></span><button class="gh small" id="notifBtn">เปิดการแจ้งเตือน</button></div><div id="reqList" style="margin-top:10px"></div></div>
    <div class="card"><b>ประวัติคำขอ (7 วัน)</b><div style="overflow-x:auto"><table><thead><tr><th>เวลา</th><th>สาขา</th><th>คำขอ</th><th>ผล</th></tr></thead><tbody id="reqHist"></tbody></table></div></div></section>
   <section data-p="void" class="hide"><div class="kpis" id="voidKpis"></div><div class="card" style="margin-top:12px"><div style="overflow-x:auto"><table><thead><tr><th>เวลา</th><th>สาขา</th><th>ประเภท</th><th>บิล</th><th>เหตุผล</th><th>ผู้อนุมัติ</th><th class="r">ยอด</th></tr></thead><tbody id="voidList"></tbody></table></div></div></section>
@@ -131,7 +131,7 @@ function fakeBackend(){/* ใช้ข้อมูลเดียวกับโ
     claim:async(uid,body)=>{const a=all();if(a['ownerClaim/main'])throw{code:'permission-denied'};a['owners/'+uid]=body;a['ownerClaim/main']={uid,at:Date.now()};put(a)}}}
 
 /* ---------- สถานะ ---------- */
-let PROD={},cupMode='day',cupOrders=null,B=null,ME=null,SET={},BRS=[],sel='*',day=today(),orders=[],audits=[],atts=[],reqs=[],unsub=[],seenReq=new Set(),firstReq=true;
+let CATU={},PROD={},cupMode='day',cupOrders=null,B=null,ME=null,SET={},BRS=[],sel='*',day=today(),orders=[],audits=[],atts=[],reqs=[],unsub=[],seenReq=new Set(),firstReq=true;
 const isBoss=()=>ME&&ME.role==='owner';
 const myBranches=()=>isBoss()||!ME||!Array.isArray(ME.branches)||ME.branches.includes('*')?BRS:BRS.filter(b=>ME.branches.includes(b.id));
 const canSee=br=>isBoss()||!ME||!Array.isArray(ME.branches)||ME.branches.includes('*')||ME.branches.includes(br||'');
@@ -172,7 +172,8 @@ async function afterLogin(u){
 /* ---------- โหลดข้อมูล ---------- */
 function watchAll(){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];
   unsub.push(B.fs.doc('config/settings').onSnapshot(s=>{SET=s.exists?s.data()||{}:{};BRS=[{id:'',name:SET.mainBranch||'สาขาหลัก'},...(SET.branches||[])];$('#shopName').textContent=SET.name||'ร้าน';drawBr();drawShop();drawSales();drawVoid();drawStaff();drawReq()},()=>{}));
-  unsub.push(B.fs.collection('products').onSnapshot(s=>{PROD={};s.docs.forEach(d=>{const p=d.data()||{};PROD[d.id]={name:p.name||'',cat:p.cat||'อื่น ๆ'}});drawCups()},()=>{}));
+  unsub.push(B.fs.collection('products').onSnapshot(s=>{PROD={};s.docs.forEach(d=>{const p=d.data()||{};PROD[d.id]={name:p.name||'',cat:p.cat||'อื่น ๆ',unit:String(p.unit||'').trim()}});drawCups();drawSales()},()=>{}));
+  unsub.push(B.fs.collection('cats').onSnapshot(s=>{CATU={};s.docs.forEach(d=>{const c=d.data()||{};if(c.name&&c.unit)CATU[c.name]=String(c.unit).trim()});drawCups();drawSales()},()=>{}));
   const since=Date.now()-7*864e5;
   unsub.push(B.fs.collection('approvals').where('at','>=',since).onSnapshot(s=>{reqs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);drawReq()},e=>toast('อ่านคำขอไม่ได้: '+errTxt(e))));
   watchDay()}
@@ -195,13 +196,13 @@ $('#brAdd').onclick=async()=>{const n=$('#brNew').value.trim();if(!n)return toas
 /* ---------- ยอดขาย ---------- */
 function drawSales(){if(!$('#kpis'))return;const L=orders.filter(o=>inSel(o.branch)),ok=L.filter(o=>!o.void),vd=L.filter(o=>o.void);
   const sum=ok.reduce((a,o)=>a+(+o.total||0),0),n=ok.length,cups=ok.reduce((a,o)=>a+cupLines(o).filter(isCup).reduce((b,i)=>b+(+i.qty||0),0),0),pcs=ok.reduce((a,o)=>a+cupLines(o).filter(i=>!isCup(i)).reduce((b,i)=>b+(+i.qty||0),0),0);
-  $('#kpis').innerHTML=[['ยอดขายสุทธิ','฿'+money(sum)],['จำนวนบิล',n],['เฉลี่ยต่อบิล','฿'+money(n?sum/n:0)],['แก้วที่ขาย (เครื่องดื่ม)',cups.toLocaleString('th-TH')+' แก้ว'+(pcs?' · ขนม/อื่น '+pcs.toLocaleString('th-TH')+' ชิ้น':'')],['ยกเลิก',`${vd.length} ใบ · ฿${money(vd.reduce((a,o)=>a+(+o.total||0),0))}`]].map(([k,v])=>`<div class="kpi"><span>${k}</span><b class="num">${v}</b></div>`).join('');
+  $('#kpis').innerHTML=[['ยอดขายสุทธิ','฿'+money(sum)],['จำนวนบิล',n],['เฉลี่ยต่อบิล','฿'+money(n?sum/n:0)],['จำนวนที่ขาย',unitTxt(unitSum(ok))],['ยกเลิก',`${vd.length} ใบ · ฿${money(vd.reduce((a,o)=>a+(+o.total||0),0))}`]].map(([k,v])=>`<div class="kpi"><span>${k}</span><b class="num">${v}</b></div>`).join('');
   const hr=Array(24).fill(0);ok.forEach(o=>{hr[new Date(o.time||0).getHours()]+=+o.total||0});const mx=Math.max(1,...hr),from=Math.min(8,...hr.map((v,i)=>v?i:24)),to=Math.max(20,...hr.map((v,i)=>v?i:0));
   $('#hrs').innerHTML=hr.slice(from,to+1).map((v,i)=>`<div style="height:${Math.round(v/mx*100)}%" title="${from+i}:00 · ฿${money(v)}"><span>${from+i}</span></div>`).join('');
   const pm={};ok.forEach(o=>{const m=(o.pay&&o.pay.method)||'other';pm[m]=(pm[m]||0)+(+o.total||0)});
   $('#pays').innerHTML=Object.keys(pm).length?Object.entries(pm).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div style="margin:8px 0"><div class="row"><span>${esc(PAYS[m]||m)}</span><span class="sp"></span><b class="num">฿${money(v)}</b></div><div class="bar" style="width:${Math.round(v/sum*100)}%"></div></div>`).join(''):'<p class="mute small">ยังไม่มียอดขาย</p>';
-  const it={};ok.forEach(o=>(o.items||[]).forEach(i=>{const k=i.name;it[k]=it[k]||{q:0,v:0};it[k].q+=+i.qty||0;it[k].v+=(+i.price||0)*(+i.qty||0)}));const top=Object.entries(it).sort((a,b)=>b[1].v-a[1].v).slice(0,10);
-  $('#tops').innerHTML=top.length?`<table><tbody>${top.map(([k,x])=>`<tr><td>${esc(k)}</td><td class="r num">${x.q}</td><td class="r num">฿${money(x.v)}</td></tr>`).join('')}</tbody></table>`:'<p class="mute small">ยังไม่มีรายการ</p>';
+  const it={};ok.forEach(o=>(o.items||[]).forEach(i=>{const k=i.name;it[k]=it[k]||{q:0,v:0,u:unitOf(i)};it[k].q+=+i.qty||0;it[k].v+=(+i.price||0)*(+i.qty||0)}));const top=Object.entries(it).sort((a,b)=>b[1].v-a[1].v).slice(0,10);
+  $('#tops').innerHTML=top.length?`<table><tbody>${top.map(([k,x])=>`<tr><td>${esc(k)}</td><td class="r num">${x.q} <span class="small mute">${esc(x.u)}</span></td><td class="r num">฿${money(x.v)}</td></tr>`).join('')}</tbody></table>`:'<p class="mute small">ยังไม่มีรายการ</p>';
   $('#bills').innerHTML=L.slice(0,30).map(o=>`<tr><td class="num">${hm(o.time||0)}</td><td>${esc(o.no||'')}${o.table?' · '+esc(o.table):''}</td><td>${esc(brName(o.branch))}</td><td>${esc(o.staff||'')}</td><td>${esc(PAYS[o.pay&&o.pay.method]||'')}</td><td class="r num">${o.void?'<span class="badge red">ยกเลิก</span> ':''}฿${money(o.total)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">ยังไม่มีบิล</td></tr>'}
 
 /* ---------- ยกเลิก / ลบบิล ---------- */
@@ -272,7 +273,11 @@ function itemCat(i){return(PROD[i.pid]||{}).cat||'อื่น ๆ'}
 function allCats(){const c=new Set(Object.values(PROD).map(p=>p.cat||'อื่น ๆ'));(SET.size&&SET.size.cats||[]).forEach(x=>c.add(x));return[...c]}
 function cupCats(){const saved=lsGet('owner.cupCats',null);if(Array.isArray(saved))return new Set(saved);
   return new Set(allCats().filter(c=>!FOOD_RE.test(c)))}
-function isCup(i){return cupCats().has(itemCat(i))}
+function unitOf(i){const p=PROD[i.pid]||{},c=itemCat(i);return p.unit||CATU[c]||(FOOD_RE.test(c)?'ชิ้น':'แก้ว')}
+function unitSel(){return lsGet('owner.unit','แก้ว')}
+function isCup(i){return unitOf(i)===unitSel()}
+function unitSum(list){const u={};list.forEach(o=>cupLines(o).forEach(i=>{const k=unitOf(i);u[k]=(u[k]||0)+(+i.qty||0)}));return u}
+const unitTxt=u=>Object.entries(u).sort((a,b)=>b[1]-a[1]).map(([k,v])=>v.toLocaleString('th-TH')+' '+k).join(' · ')||'0'
 function baseName(i){const p=PROD[i.pid];return p&&p.name?p.name:String(i.name||'').replace(/\s*\(.*\)\s*$/,'')}
 function rangeDays(){const d0=new Date(day+'T12:00:00'),out=[];if(cupMode==='7'){for(let k=6;k>=0;k--){const d=new Date(d0);d.setDate(d.getDate()-k);out.push(dstr(d))}}else{const d=new Date(d0.getFullYear(),d0.getMonth(),1,12);while(d.getMonth()===d0.getMonth()&&dstr(d)<=day){out.push(dstr(d));d.setDate(d.getDate()+1)}}return out}
 async function loadCups(){const ds=rangeDays(),tok=loadCups.t=(loadCups.t||0)+1;cupOrders=null;$('#cupNote').textContent='กำลังโหลด '+ds.length+' วัน…';drawCups();const all=[];
@@ -280,11 +285,11 @@ async function loadCups(){const ds=rangeDays(),tok=loadCups.t=(loadCups.t||0)+1;
   cupOrders=all;$('#cupNote').textContent=ds[0]+' ถึง '+ds[ds.length-1];drawCups()}
 function drawCups(){if(!$('#cupList'))return;const src=cupMode==='day'?orders:cupOrders;$('#cupHrBox').classList.toggle('hide',cupMode!=='day');if(cupMode==='day')$('#cupNote').textContent='';
   if(!src){$('#cupKpis').innerHTML='';$('#cupList').innerHTML='<tr><td colspan="9" class="mute">กำลังโหลด…</td></tr>';return}
-  const ok=src.filter(o=>!o.void&&inSel(o.branch)),M={},SZc={S:0,M:0,L:0,'':0},CAT={},hr=Array(24).fill(0),CC=cupCats();let tot=0,val=0,pcs=0,pval=0;drawCupCats();
-  ok.forEach(o=>cupLines(o).forEach(i=>{const q=+i.qty||0,v=(+i.price||0)*q,nm=baseName(i),cat=itemCat(i);if(!CC.has(cat)){pcs+=q;pval+=v;return}const sz=SZN[i.size]?i.size:'',k=i.pid||nm;
+  const ok=src.filter(o=>!o.void&&inSel(o.branch)),M={},SZc={S:0,M:0,L:0,'':0},CAT={},hr=Array(24).fill(0),US=unitSum(ok);let U=unitSel();if(!US[U]&&Object.keys(US).length){U=Object.keys(US).sort((a,b)=>US[b]-US[a])[0]}let tot=0,val=0,pcs=0,pval=0;drawCupCats(US,U);$('#cupUH').textContent='รวม ('+U+')';
+  ok.forEach(o=>cupLines(o).forEach(i=>{const q=+i.qty||0,v=(+i.price||0)*q,nm=baseName(i),cat=itemCat(i);if(unitOf(i)!==U){pcs+=q;pval+=v;return}const sz=SZN[i.size]?i.size:'',k=i.pid||nm;
     const m=M[k]=M[k]||{name:nm,cat,S:0,M:0,L:0,'':0,q:0,v:0};m[sz]+=q;m.q+=q;m.v+=v;SZc[sz]+=q;CAT[cat]=(CAT[cat]||0)+q;tot+=q;val+=v;hr[new Date(o.time||0).getHours()]+=q}));
   const rows=Object.values(M).sort((a,b)=>b.q-a.q||b.v-a.v),top=rows[0],nb=ok.length;
-  $('#cupKpis').innerHTML=[['แก้วที่ขาย (รวม)',tot.toLocaleString('th-TH')+' แก้ว'],['เฉลี่ยต่อบิล',(nb?(tot/nb).toFixed(1):'0')+' แก้ว'],['เมนูขายดีสุด',top?esc(top.name)+' · '+top.q:'—'],['ยอดเงินเครื่องดื่ม','฿'+money(val)],['ขนม / อื่น ๆ (ไม่นับแก้ว)',pcs.toLocaleString('th-TH')+' ชิ้น · ฿'+money(pval)]].map(([k,v])=>`<div class="kpi"><span>${k}</span><b class="num" style="font-size:20px">${v}</b></div>`).join('');
+  $('#cupKpis').innerHTML=[['ขายได้ ('+esc(U)+')',tot.toLocaleString('th-TH')+' '+esc(U)],['เฉลี่ยต่อบิล',(nb?(tot/nb).toFixed(1):'0')+' '+esc(U)],['เมนูขายดีสุด',top?esc(top.name)+' · '+top.q:'—'],['ยอดเงิน ('+esc(U)+')','฿'+money(val)],['หน่วยอื่น',(unitTxt(Object.fromEntries(Object.entries(US).filter(([k])=>k!==U)))||'0')+' · ฿'+money(pval)]].map(([k,v])=>`<div class="kpi"><span>${k}</span><b class="num" style="font-size:20px">${v}</b></div>`).join('');
   const mx=Math.max(1,...hr),from=Math.min(8,...hr.map((v,i)=>v?i:24)),to=Math.max(20,...hr.map((v,i)=>v?i:0));
   $('#cupHrs').innerHTML=hr.slice(from,to+1).map((v,i)=>`<div style="height:${Math.round(v/mx*100)}%" title="${from+i}:00 · ${v} แก้ว"><span>${from+i}</span></div>`).join('');
   const bar=(lab,v)=>`<div style="margin:8px 0"><div class="row"><span>${esc(lab)}</span><span class="sp"></span><b class="num">${v.toLocaleString('th-TH')} แก้ว</b></div><div class="bar" style="width:${tot?Math.round(v/tot*100):0}%"></div></div>`;
@@ -294,12 +299,12 @@ function drawCups(){if(!$('#cupList'))return;const src=cupMode==='day'?orders:cu
   $('#cupList').innerHTML=rows.map((m,i)=>`<tr><td class="num mute">${i+1}</td><td><b>${esc(m.name)}</b></td><td class="small">${esc(m.cat)}</td><td class="r num">${z(m.S)}</td><td class="r num">${z(m.M)}</td><td class="r num">${z(m.L)}</td><td class="r num">${z(m[''])}</td><td class="r num"><b>${m.q.toLocaleString('th-TH')}</b></td><td class="r num">฿${money(m.v)}</td></tr>`).join('')+(rows.length?`<tr><td></td><td><b>รวม</b></td><td></td><td class="r num">${z(SZc.S)}</td><td class="r num">${z(SZc.M)}</td><td class="r num">${z(SZc.L)}</td><td class="r num">${z(SZc[''])}</td><td class="r num"><b>${tot.toLocaleString('th-TH')}</b></td><td class="r num"><b>฿${money(val)}</b></td></tr>`:'<tr><td colspan="9" class="mute">ยังไม่มีการขาย</td></tr>');
   drawCups.rows=rows}
 $('#cupRange').onclick=e=>{const b=e.target.closest('[data-cr]');if(!b)return;cupMode=b.dataset.cr;$$('#cupRange [data-cr]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(cupMode==='day')drawCups();else loadCups()};
-$('#cupCsv').onclick=()=>{const R=drawCups.rows||[],q=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv=String.fromCharCode(65279)+[['เมนู','หมวด','เล็ก','กลาง','ใหญ่','ปกติ','รวมแก้ว','ยอดเงิน'].map(q).join(','),...R.map(m=>[m.name,m.cat,m.S,m.M,m.L,m[''],m.q,m.v.toFixed(2)].map(q).join(','))].join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='จำนวนแก้ว-'+(cupMode==='day'?day:cupMode==='7'?'7วัน-'+day:day.slice(0,7))+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#cupCsv').onclick=()=>{const R=drawCups.rows||[],q=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv=String.fromCharCode(65279)+[['เมนู','หมวด','เล็ก','กลาง','ใหญ่','ปกติ','รวม','ยอดเงิน'].map(q).join(','),...R.map(m=>[m.name,m.cat,m.S,m.M,m.L,m[''],m.q,m.v.toFixed(2)].map(q).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='จำนวนที่ขาย-'+(cupMode==='day'?day:cupMode==='7'?'7วัน-'+day:day.slice(0,7))+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 
-function drawCupCats(){const el=$('#cupCats');if(!el)return;const cc=cupCats(),cats=allCats().sort((a,b)=>a.localeCompare(b,'th'));
-  el.innerHTML=cats.map(c=>`<button class="chip" data-cc="${esc(c)}" aria-pressed="${cc.has(c)}">${cc.has(c)?'☕ ':''}${esc(c)}</button>`).join('')||'<span class="small mute">ยังไม่มีหมวด</span>'}
-$('#cupCats').onclick=e=>{const b=e.target.closest('[data-cc]');if(!b)return;const cc=cupCats(),c=b.dataset.cc;if(cc.has(c))cc.delete(c);else cc.add(c);lsSet('owner.cupCats',[...cc]);drawCups();drawSales()};
+function drawCupCats(US,U){const el=$('#cupCats');if(!el)return;const ks=Object.keys(US||{}).sort((a,b)=>US[b]-US[a]);
+  el.innerHTML=ks.map(k=>`<button class="chip" data-un="${esc(k)}" aria-pressed="${k===U}">${esc(k)} · ${US[k].toLocaleString('th-TH')}</button>`).join('')||'<span class="small mute">ยังไม่มีการขาย</span>'}
+$('#cupCats').onclick=e=>{const b=e.target.closest('[data-un]');if(!b)return;lsSet('owner.unit',b.dataset.un);drawCups()};
 
 /* ---------- แท็บ ---------- */
 function tab(t){$$('#tabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('section[data-p]').forEach(s=>s.classList.toggle('hide',s.dataset.p!==t));if(t==='admins')drawAdmins()}

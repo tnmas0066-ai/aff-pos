@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-15j">
+<meta name="build" content="2026-12-15k">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1475,7 +1475,7 @@ async function holdCart(silent){
 }
 $('#btnHold').onclick=async()=>{await holdCart();cart=blank();renderCart()};
 $('#btnOpenList').onclick=()=>{const list=[...S.open].sort((a,b)=>(a.updated||0)-(b.updated||0));
-  openDlg(`<h3>บิลที่พักไว้</h3>${list.length?list.map(o=>{const t=calc({...blank(),...o});return`<div class="row" style="gap:6px;margin-bottom:6px;align-items:stretch"><button class="gh" style="flex:1;display:flex;justify-content:space-between;align-items:center;min-height:56px" data-id="${esc(o.id)}"><span style="text-align:left">คิว ${esc(o.no||'-')} · ${esc(TYPES[o.type]||'')} ${o.table?'· '+esc(o.table):''}<br><span class="mute small">${(o.items||[]).length} รายการ · ${hm(o.updated||0)}</span></span><b class="num">฿${money(t.total)}</b></button><button class="gh" data-ocancel="${esc(o.id)}" style="color:var(--red);min-width:72px" aria-label="ยกเลิกบิลนี้">ยกเลิก</button></div>`}).join(''):'<p class="mute">ไม่มีบิลที่พักไว้</p>'}<div class="foot">${list.length>1?'<button class="gh" id="olMerge" style="margin-right:auto">🔗 รวมบิล</button>':''}<button class="gh" id="olX">ปิด</button></div>`);
+  openDlg(`<h3>บิลที่พักไว้</h3>${list.length?list.map(o=>{const t=calc({...blank(),...o});return`<div class="row" style="gap:6px;margin-bottom:6px;align-items:stretch"><button class="gh" style="flex:1;display:flex;justify-content:space-between;align-items:center;min-height:56px" data-id="${esc(o.id)}"><span style="text-align:left">คิว ${esc(o.no||'-')} · ${esc(TYPES[o.type]||'')} ${o.table?'· '+esc(o.table):''}${heldMem(o)}<br><span class="mute small">${(o.items||[]).length} รายการ · ${hm(o.updated||0)}</span></span><b class="num">฿${money(t.total)}</b></button><button class="gh" data-ocancel="${esc(o.id)}" style="color:var(--red);min-width:72px" aria-label="ยกเลิกบิลนี้">ยกเลิก</button></div>`}).join(''):'<p class="mute">ไม่มีบิลที่พักไว้</p>'}<div class="foot">${list.length>1?'<button class="gh" id="olMerge" style="margin-right:auto">🔗 รวมบิล</button>':''}<button class="gh" id="olX">ปิด</button></div>`);
   $('#olX').onclick=closeDlg;if($('#olMerge'))$('#olMerge').onclick=()=>{dlg.onclick=null;mergeHeldDlg()};dlg.onclick=async e=>{const c=e.target.closest('[data-ocancel]');if(c){dlg.onclick=null;const o=S.open.find(x=>x.id===c.dataset.ocancel);if(o&&await cancelOpen(o))setTimeout(()=>{if((S.open||[]).length&&!$('#ov').classList.contains('on'))$('#btnOpenList').click()},400);return}
     const b=e.target.closest('[data-id]');if(!b)return;dlg.onclick=null;
     if(cart.items.length&&cart.openId!==b.dataset.id){if(!(await ask('บิลบนหน้าจอยังไม่ได้พัก ต้องการพักไว้ก่อนไหม?','พักบิลนี้'))){}else await holdCart(true)}
@@ -1484,8 +1484,9 @@ $('#btnOpenList').onclick=()=>{const list=[...S.open].sort((a,b)=>(a.updated||0)
 
 
 /* ---------- รวมบิลที่พักไว้: เลือกบิลหลัก แล้วติ๊กบิลที่จะรวมเข้า ---------- */
+function heldMem(o){const m=o&&o.member;if(!m||!(m.name||m.phone))return'';return` · <span class="heldMem" style="color:var(--acc);font-weight:700">👤 ${esc(m.name||m.phone)}</span>`}
 function mergeHeldDlg(){const list=[...S.open].sort((a,b)=>(a.updated||0)-(b.updated||0));let dst=null;const sel=new Set();
-  const lab=o=>`คิว ${esc(o.no||'-')} · ${esc(TYPES[o.type]||'')}${o.table?' · '+esc(o.table):''}`;
+  const lab=o=>`คิว ${esc(o.no||'-')} · ${esc(TYPES[o.type]||'')}${o.table?' · '+esc(o.table):''}${heldMem(o)}`;
   const draw=()=>{const t=o=>calc({...blank(),...srcOf(o)}).total;
     dlg.innerHTML=`<h3>รวมบิล</h3><p class="small mute">${dst?`บิลหลัก: <b>${lab(dst)}</b> · ติ๊กบิลที่จะรวมเข้ามา (รายการทั้งหมดจะย้ายไปบิลหลัก)`:'① เลือก<b>บิลหลัก</b> (บิลที่จะเก็บไว้)'}</p>
     ${list.map(o=>{const isD=dst&&dst.id===o.id;return`<button class="gh mgRow" data-mg="${esc(o.id)}" ${isD?'disabled':''} style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:56px;margin-bottom:6px;${isD?'border:2px solid var(--acc);opacity:1;cursor:default':''}"><span style="text-align:left">${dst&&!isD?`<span style="font-size:20px">${sel.has(o.id)?'☑':'☐'}</span> `:''}${isD?'⭐ ':''}${lab(o)}<br><span class="mute small">${(srcOf(o).items||[]).length} รายการ</span></span><b class="num">฿${money(t(o))}</b></button>`}).join('')}

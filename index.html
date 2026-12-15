@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-15l">
+<meta name="build" content="2026-12-15n">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -246,6 +246,26 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
 
 .cmSw i{display:block;width:22px;height:22px;border-radius:50%;background:var(--sw);border:2px dashed var(--line)}.cmSw[style*='#'] i{border-style:solid;border-color:#0002}.cmPal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 10px 50px}.cmPal button[data-pc]:not(.gh){width:34px;height:34px;min-height:0;border-radius:50%;border:2px solid #0002;padding:0}.cmPal button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.cmPal input[type=color]{width:40px;height:36px;padding:2px;border-radius:8px}
 .offHdr{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;font-weight:600;margin:6px 0 -2px}.offHdr::before,.offHdr::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* ขยายรายการในบิลเต็มจอ (ปุ่ม ⤢ ขยาย) — จอเล็กเห็นรายการได้ครบ */
+#btnTBig{white-space:nowrap;padding:0 12px}#btnTBig[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.sell.tBig .ticket{position:fixed;top:60px;left:0;right:0;bottom:0;height:auto;z-index:31;border:0;border-radius:0;transform:none;box-shadow:none}
+.sell.tBig #typeSeg,.sell.tBig .tCash{display:none}
+.sell.tBig .lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:28px;align-content:start;padding:4px max(2vw,14px)}
+.sell.tBig .line .nm{font-size:17px}.sell.tBig .tFoot{padding-left:max(2vw,14px);padding-right:max(2vw,14px)}
+@media(max-width:900px){.sell.tBig .ticket{top:0}.sell.tBig~.drawerBtn,.sell.tBig .drawerBtn{display:none}}
+
+/* ยืนยันก่อนใส่บิล */
+.tcHead{display:flex;gap:14px;align-items:center;margin-bottom:12px}.tcHead img,.tcHead i{width:72px;height:72px;border-radius:14px;object-fit:cover;flex:none;background:var(--c);display:block}
+.tcQty{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 14px}.tcQty button{width:64px;min-height:56px;font-size:26px}.tcQty b{font-size:30px;min-width:48px;text-align:center}
+/* แป้นตัวเลขของโปรแกรม */
+.numPad{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(420px,100vw);background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0004;z-index:75;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+.numPad[hidden]{display:none}.npTop{display:flex;align-items:center;gap:8px;margin-bottom:6px}.npV{flex:1;font-size:24px;font-weight:700;text-align:right;padding:0 8px;min-height:34px;overflow:hidden;white-space:nowrap}
+.npHide{min-height:34px;padding:0 12px;background:transparent;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.npKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.npKeys button{min-height:54px;font-size:24px;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);touch-action:manipulation}
+.npKeys .npOk{grid-column:span 2;background:var(--acc);color:var(--accInk);border-color:var(--acc);font-size:20px}.npKeys [data-np=clr]{font-size:18px}
+body.npOn .ov{align-items:flex-start;padding-bottom:320px;overflow-y:auto}
+@media(min-width:760px){.numPad{left:auto;right:12px;bottom:12px;transform:none;width:340px;border-radius:18px;border:1px solid var(--line)}.npKeys button{min-height:50px}body.npOn .ov{align-items:center;padding-bottom:0;padding-right:364px}}
 </style>
 <main class="view on" id="v-sell">
  <div class="sell">
@@ -258,10 +278,10 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
   </section>
   <aside class="ticket" id="ticket" aria-label="รายการสั่ง">
    <div class="tHead">
-    <div class="row"><h3 id="tTitle">บิลใหม่</h3><span class="sp"></span><button class="gh" id="btnDrawer" hidden title="เปิดลิ้นชักเก็บเงิน" aria-label="เปิดลิ้นชักเก็บเงิน">💰</button><button class="gh" id="btnOpenList">บิลที่พักไว้ <span id="openCount" class="num">0</span></button><button class="gh drawerClose" id="btnClose" aria-label="ปิด" style="display:none">✕</button></div>
+    <div class="row"><h3 id="tTitle">บิลใหม่</h3><span class="sp"></span><button class="gh" id="btnTBig" type="button" aria-pressed="false" title="ขยายรายการให้เต็มจอ">⤢ ขยาย</button><button class="gh" id="btnDrawer" hidden title="เปิดลิ้นชักเก็บเงิน" aria-label="เปิดลิ้นชักเก็บเงิน">💰</button><button class="gh" id="btnOpenList">บิลที่พักไว้ <span id="openCount" class="num">0</span></button><button class="gh drawerClose" id="btnClose" aria-label="ปิด" style="display:none">✕</button></div>
     <div class="seg" id="typeSeg"><button data-t="dine" aria-pressed="true">ทานที่ร้าน</button><button data-t="take" aria-pressed="false">กลับบ้าน</button><button data-t="deliv" aria-pressed="false">เดลิเวอรี่</button></div>
     <div class="row"><input id="table" placeholder="โต๊ะ / ชื่อลูกค้า" style="flex:1"><button class="gh" id="btnPickTable">เลือกโต๊ะ</button><button class="gh" id="btnMember">+ สมาชิก</button></div>
-    <div class="row small"><label for="cashier" style="margin:0">พนักงาน</label><select id="cashier" style="flex:1;min-height:38px;padding:4px 10px"></select></div>
+    <div class="row small tCash"><label for="cashier" style="margin:0">พนักงาน</label><select id="cashier" style="flex:1;min-height:38px;padding:4px 10px"></select></div>
     <div id="memBox"></div>
    </div>
    <div class="lines" id="lines"></div>
@@ -660,6 +680,12 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
   <div id="ownBox" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><p class="small" id="ownSt" style="margin:0 0 8px"></p>
    <a id="ownLink" target="_blank" rel="noopener" style="background:var(--acc);color:var(--accInk);font-weight:700;display:inline-block;padding:12px 20px;border-radius:12px;text-decoration:none">เปิดหน้าเจ้าของร้าน</a> <button type="button" class="gh" id="ownCopy">คัดลอกลิงก์</button>
    <p class="small mute" style="margin:8px 0 0">ลิงก์นี้มีค่าตั้งค่าระบบออนไลน์ของร้าน (ไม่มีรหัสผ่าน) ส่งให้เฉพาะเจ้าของ / ผู้จัดการ · เข้าครั้งแรกให้ล็อกอินด้วยบัญชีเจ้าของ แล้วกด "ตั้งบัญชีนี้เป็นเจ้าของร้าน"</p></div><img id="ownQR" alt="QR หน้าเจ้าของร้าน" width="132" height="132" hidden style="image-rendering:pixelated;background:#fff;border-radius:8px"></div>
+ </div>
+ <div class="card" style="margin-top:12px" data-sec="screen">
+  <h3>หน้าจอเครื่องนี้</h3><p class="mute small" style="margin-top:0">ตั้งแยกแต่ละเครื่อง (เครื่องอื่นไม่เปลี่ยนตาม)</p>
+  <label class="chk" style="align-items:flex-start"><input type="checkbox" id="uiTapCf"> <span><b>แตะเมนูแล้วแสดงรายละเอียดก่อน</b> ต้องกด "ใส่บิล" ถึงจะเข้าบิล — กันกดโดนเมนูโดยไม่ตั้งใจ (เลือกจำนวนได้ในหน้าต่างเดียว)</span></label>
+  <label for="uiKb">แป้นพิมพ์</label><select id="uiKb"><option value="device">แป้นพิมพ์ของเครื่อง (เด้งขึ้นเองเมื่อมีช่องให้พิมพ์)</option><option value="pos">แป้นตัวเลขของโปรแกรม — แป้นเครื่องไม่เด้งเอง</option></select>
+  <p class="mute small" style="margin:4px 0 0">แป้นตัวเลขของโปรแกรม: ใช้กับช่องตัวเลข เช่น รับเงิน รหัสผู้มีสิทธิ์ PIN · ช่องข้อความ (ค้นหา ชื่อโต๊ะ โน้ต) แป้นของเครื่องจะขึ้นเฉพาะตอนแตะช่องนั้นเอง</p>
  </div>
  <div class="card" style="margin-top:12px" data-sec="device">
   <h3>ข้อมูลและอุปกรณ์</h3>
@@ -1066,7 +1092,7 @@ $('#btnEditMenu').onclick=()=>{mEdit=!mEdit;$('#btnEditMenu').setAttribute('aria
 $('#grid').addEventListener('pointerdown',e=>{const b=e.target.closest('.tile:not(.addT)');lpFired=false;clearTimeout(lpT);if(!b||mEdit)return;lpT=setTimeout(()=>{if(ov.classList.contains('on'))return;lpFired=true;const p=S.products.find(x=>x.id===b.dataset.id);if(p)prodForm(p)},600)});
 ['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>$('#grid').addEventListener(ev,e=>{if(ev!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>6)clearTimeout(lpT)}));
 $('#grid').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
-$('#grid').addEventListener('click',e=>{clearTimeout(lpT);const b=e.target.closest('.tile');if(!b)return;if(lpFired){lpFired=false;return}if(b.id==='addTile'){prodForm(null,{cat:cat==='ทั้งหมด'?'':cat,name:q,thenAdd:!mEdit});return}const p=S.products.find(x=>x.id===b.dataset.id);if(p&&mEdit){prodForm(p);return}if(p){if(S.optMode==='popup'&&optFor(p).length)optPick(p);else addItem(p)}});
+$('#grid').addEventListener('click',e=>{clearTimeout(lpT);const b=e.target.closest('.tile');if(!b)return;if(lpFired){lpFired=false;return}if(b.id==='addTile'){prodForm(null,{cat:cat==='ทั้งหมด'?'':cat,name:q,thenAdd:!mEdit});return}const p=S.products.find(x=>x.id===b.dataset.id);if(p&&mEdit){prodForm(p);return}if(p){if(S.optMode==='popup'&&optFor(p).length)optPick(p);else if(TUI.tapCf)tapConfirm(p);else addItem(p)}});
 /* ---- ลากสลับตำแหน่งเมนู (โหมดแก้ไข) ---- */
 let dg=null,dgClick=false;
 function dgEnd(){if(!dg)return;clearTimeout(dg.t);cancelAnimationFrame(dg.raf);dg.ghost&&dg.ghost.remove();$$('#grid .tile').forEach(x=>x.classList.remove('dragSrc','armed','dropL','dropR'));dg=null}
@@ -1610,7 +1636,7 @@ async function finishSale(method,recv){
     if(cart.qt)qtClose(cart.qt,'paid');
   }catch(e){fail(e);$('#pOk')&&($('#pOk').disabled=false);return}
   if(unsent.length)kdsPush(o,unsent,true);
-  cart=blank();renderCart();closeDrawer();renderBills();closeDlg();showDone(o);
+  cart=blank();renderCart();closeDrawer();renderBills();closeDlg();showDone(o);try{tBigSet(false)}catch(e){}
   /* ลิ้นชักเปิดหลังพิมพ์ใบเสร็จเสร็จ — ถ้าสั่งเปิดระหว่างพิมพ์ คำสั่งเริ่มงานพิมพ์ (ESC @) จะล้างคำสั่งเปิดลิ้นชักทิ้ง (รอไม่เกิน 12 วินาที) */
   setTimeout(async()=>{const prints=(async()=>{try{if(PR.kOn&&PR.kAuto&&unsent.length)await printSlip(kHTML(o,unsent),'kitchen-'+o.no,'k');if(PR.stOn&&(PR.stAuto==='pay'||PR.stAuto==='kitchen'&&unsent.length))await printStickers(o,PR.stAuto==='pay'?o.items:unsent);if(PR.rcOn&&PR.rcAuto)await printSlip(receiptHTML(o),'receipt-'+o.no,'rc')}catch(e){console.error(e)}})();
     await Promise.race([prints,new Promise(r=>setTimeout(r,12000))]);try{drawerAfterPay(o)}catch(e){}},300);
@@ -2505,6 +2531,7 @@ makeHub('settings',[
   {key:'pin',title:'รหัส PIN หลังร้าน',icon:'lock',sub:()=>S.settings.pin?'ตั้งแล้ว':'ยังไม่ตั้ง — ใครก็เข้าหลังร้านได้'},
   {key:'backup',title:'สำรอง / กู้คืนข้อมูล',icon:'backup',sub:()=>'บันทึกลงคอมหรือ USB'},
   {key:'online',title:'วง LAN / ออนไลน์ / QR สั่งอาหาร',icon:'route',sub:()=>lanOn?'วง LAN ร้าน · ทุกเครื่องซิงก์กัน':fbOn?'ออนไลน์ · ทุกเครื่องซิงก์กัน':'ยังไม่เชื่อม — ใช้ได้เฉพาะเครื่องนี้'},
+  {key:'screen',title:'หน้าจอเครื่องนี้ (แตะเมนู / แป้นพิมพ์)',icon:'device',sub:()=>{try{return`${TUI.tapCf?'ต้องกดใส่บิล':'แตะแล้วใส่บิลทันที'} · ${kbPos()?'แป้นตัวเลขของโปรแกรม':'แป้นพิมพ์ของเครื่อง'}`}catch(e){return'กันแตะเมนูพลาด · เลือกแป้นพิมพ์'}}},
   {key:'device',title:'ข้อมูลเครื่อง / เวอร์ชัน',icon:'info',sub:()=>`โปรแกรม ${progVer()}${appVer()?` · แอป ${appVer()}`:''} · ดาวน์โหลดแอป Android`},
 ]);
 
@@ -3280,6 +3307,63 @@ function drawerUI(){const m=dwMode();if($('#dwMode')){$('#dwMode').value=m;$('#d
 $('#dwTest').onclick=async()=>{$('#dwSt').textContent='กำลังสั่งเปิด…';const r=await kickDrawer();$('#dwSt').textContent=dwMsg(r)+(kickDrawer.last?' ('+kickDrawer.last+')':'')+(r==='ok'?' — ถ้าลิ้นชักยังไม่เด้ง ลองเปลี่ยน "แบบสัญญาณ" หรือ "ช่องสัญญาณ" แล้วกดทดสอบอีกครั้ง':'');$('#dwSt').style.color=r==='ok'?'#2f8f4e':'var(--red)'};
 $('#btnDrawer').onclick=drawerManual;
 drawerUI();setTimeout(drawerUI,1500);
+/* ---------- ขยายรายการในบิลเต็มจอ ----------
+   ปุ่ม "⤢ ขยาย" หัวบิล: รายการเต็มจอ เรียงหลายคอลัมน์ (จอเล็กเห็นครบ) · กด "⤡ ย่อ" กลับไปเลือกเมนู */
+function tBigSet(on){const s=$('.sell'),b=$('#btnTBig');if(!s||!b)return;s.classList.toggle('tBig',!!on);b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'⤡ ย่อ':'⤢ ขยาย';b.title=on?'ย่อกลับไปหน้าเลือกเมนู':'ขยายรายการให้เต็มจอ';
+  if(on&&$('#ticket'))$('#ticket').classList.add('open')}
+$('#btnTBig').onclick=()=>tBigSet(!$('.sell').classList.contains('tBig'));
+/* ---------- หน้าจอเครื่องนี้ (ตั้งแยกแต่ละเครื่อง เก็บใน localStorage 'pos.ui') ----------
+   TUI.tapCf: แตะเมนูแล้วแสดงรายละเอียดก่อน ต้องกด "ใส่บิล" (กันกดโดนเมนูโดยไม่ตั้งใจ)
+   TUI.kb: device = แป้นพิมพ์ของเครื่อง · pos = แป้นตัวเลขของโปรแกรม (แป้นเครื่องไม่เด้งเอง ขึ้นเฉพาะตอนแตะช่องข้อความ) */
+const TUI=(()=>{try{return JSON.parse(localStorage.getItem('pos.ui')||'{}')||{}}catch(e){return{}}})();
+function tuiSave(){try{localStorage.setItem('pos.ui',JSON.stringify(TUI))}catch(e){}}
+function kbPos(){return TUI.kb==='pos'}
+
+/* ---- ยืนยันก่อนใส่บิล ---- */
+function tapConfirm(p){let n=1;
+  openDlg(`<div class="tcHead" style="--c:${pColor(p)}">${okImg(p.img)?`<img src="${p.img}" alt="">`:'<i></i>'}<div><h3 style="margin:0">${esc(p.name)}</h3><div class="mute">฿${money(p.price)}${p.cat?' · '+esc(p.cat):''}</div></div></div>
+   <div class="tcQty"><button type="button" class="gh" id="tcM" aria-label="ลดจำนวน">−</button><b id="tcQ" class="num">1</b><button type="button" class="gh" id="tcP" aria-label="เพิ่มจำนวน">+</button></div>
+   <div class="foot" style="align-items:center"><b id="tcT" class="num" style="margin-right:auto;font-size:20px"></b><button class="gh" id="tcX">ยกเลิก</button><button class="pri" id="tcOk" style="min-height:56px;min-width:150px">ใส่บิล</button></div>`);
+  const draw=()=>{$('#tcQ').textContent=n;$('#tcT').textContent='฿'+money(r2(p.price*n))};draw();
+  $('#tcM').onclick=()=>{if(n>1){n--;draw()}};$('#tcP').onclick=()=>{n++;draw()};$('#tcX').onclick=closeDlg;
+  $('#tcOk').onclick=()=>{closeDlg();for(let i=0;i<n;i++)addItem(p)}}
+
+/* ---- แป้นพิมพ์ของโปรแกรม ---- */
+function kbEditable(el){return!!el&&(el.tagName==='TEXTAREA'||el.tagName==='INPUT'&&!/^(checkbox|radio|range|color|file|button|submit|reset|hidden|date|time|datetime-local|month|week)$/.test(el.type))&&!el.readOnly&&!el.disabled}
+function kbIm(el){return el.hasAttribute('data-im0')?el.getAttribute('data-im0'):(el.getAttribute('inputmode')||'')}
+function kbNum(el){return el.type==='number'||el.type==='tel'||/^(numeric|decimal|tel)$/.test(kbIm(el))}
+function kbMark(root){if(!kbPos()||!root||root.nodeType!==1)return;const list=[...(root.matches('input,textarea')?[root]:[]),...root.querySelectorAll('input,textarea')];
+  list.forEach(el=>{if(!kbEditable(el)||el.hasAttribute('data-im0'))return;el.setAttribute('data-im0',el.getAttribute('inputmode')||'');if(el!==document.activeElement||kbNum(el))el.setAttribute('inputmode','none')})}
+function kbUnmark(){$$('[data-im0]').forEach(el=>{const v=el.getAttribute('data-im0');el.removeAttribute('data-im0');if(v)el.setAttribute('inputmode',v);else el.removeAttribute('inputmode')});npHide()}
+new MutationObserver(ms=>{if(!kbPos())return;ms.forEach(m=>m.addedNodes.forEach(kbMark))}).observe(document.body,{childList:true,subtree:true});
+/* แตะช่องข้อความเอง → ให้แป้นของเครื่องขึ้น · ออกจากช่อง → กลับไปไม่เด้งเอง */
+document.addEventListener('pointerdown',e=>{if(!kbPos())return;const el=e.target.closest&&e.target.closest('input,textarea');if(!kbEditable(el)||kbNum(el))return;
+  kbMark(el);const v=el.getAttribute('data-im0');if(v)el.setAttribute('inputmode',v);else el.removeAttribute('inputmode')},true);
+document.addEventListener('focusout',e=>{const el=e.target;if(kbPos()&&el&&el.hasAttribute&&el.hasAttribute('data-im0'))el.setAttribute('inputmode','none');
+  if(NP.el===el)setTimeout(()=>{if(document.activeElement!==el)npHide()},120)},true);
+document.addEventListener('focusin',e=>{const el=e.target;if(!kbPos()||!kbEditable(el)||!kbNum(el))return;kbMark(el);el.setAttribute('inputmode','none');npShow(el)},true);
+
+const NP={el:null,buf:''};
+function npDec(el){return kbIm(el)==='decimal'||el.type==='number'&&/\./.test(el.step||'')}
+function npShow(el){let pad=$('#numPad');if(!pad){pad=document.createElement('div');pad.id='numPad';pad.className='numPad';pad.setAttribute('role','group');pad.setAttribute('aria-label','แป้นตัวเลข');document.body.appendChild(pad);
+    pad.addEventListener('pointerdown',e=>e.preventDefault());pad.addEventListener('mousedown',e=>e.preventDefault());pad.addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(b)npKey(b.dataset.np)})}
+  NP.el=el;NP.buf=String(el.value||'');const pw=el.type==='password',dec=npDec(el);
+  pad.innerHTML=`<div class="npTop"><span class="npV num" id="npV"></span><button type="button" data-np="hide" class="npHide" aria-label="ซ่อนแป้นตัวเลข">ซ่อน ▾</button></div><div class="npKeys">${['1','2','3','4','5','6','7','8','9'].map(k=>`<button type="button" data-np="${k}">${k}</button>`).join('')}<button type="button" data-np="${dec?'.':'00'}"${pw?' disabled':''}>${dec?'.':pw?'':'00'}</button><button type="button" data-np="0">0</button><button type="button" data-np="del" aria-label="ลบ">⌫</button><button type="button" data-np="clr">ล้าง</button><button type="button" data-np="ok" class="npOk">ตกลง</button></div>`;
+  pad.dataset.pw=pw?'1':'';npDraw();pad.hidden=false;document.body.classList.add('npOn')}
+function npDraw(){const v=$('#npV');if(v)v.textContent=NP.el&&NP.el.type==='password'?'•'.repeat(NP.buf.length):NP.buf||' '}
+function npHide(){const pad=$('#numPad');if(pad)pad.hidden=true;document.body.classList.remove('npOn');NP.el=null}
+function npKey(k){const el=NP.el;if(!el)return npHide();
+  if(k==='hide'){el.blur();return npHide()}
+  if(k==='ok'){el.dispatchEvent(new Event('change',{bubbles:true}));el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));el.blur();return npHide()}
+  if(!/\.$/.test(NP.buf)&&String(el.value)!==NP.buf)NP.buf=String(el.value);/* ปุ่มลัด เช่น 100/500 เปลี่ยนค่าไปแล้ว */
+  let b=NP.buf;if(k==='del')b=b.slice(0,-1);else if(k==='clr')b='';else{if(k==='.'&&b.includes('.'))return;const mx=el.maxLength>0?el.maxLength:99;if((b+k).length>mx)return;b=(b===''&&k==='.'?'0':b)+k}
+  NP.buf=b;if(!/\.$/.test(b))el.value=b;el.dispatchEvent(new Event('input',{bubbles:true}));npDraw()}
+
+/* ---- การตั้งค่า ---- */
+function tuiUI(){if($('#uiTapCf'))$('#uiTapCf').checked=!!TUI.tapCf;if($('#uiKb'))$('#uiKb').value=kbPos()?'pos':'device'}
+if($('#uiTapCf'))$('#uiTapCf').onchange=()=>{TUI.tapCf=$('#uiTapCf').checked;tuiSave();toast(TUI.tapCf?'แตะเมนูแล้วต้องกด "ใส่บิล" ก่อน':'แตะเมนูแล้วใส่บิลทันที')};
+if($('#uiKb'))$('#uiKb').onchange=()=>{TUI.kb=$('#uiKb').value;tuiSave();if(kbPos())kbMark(document.body);else kbUnmark();toast(kbPos()?'ใช้แป้นตัวเลขของโปรแกรม':'ใช้แป้นพิมพ์ของเครื่อง')};
+tuiUI();if(kbPos())kbMark(document.body);
 }
 
 </script>

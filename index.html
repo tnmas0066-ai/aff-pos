@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-15o">
+<meta name="build" content="2026-12-15p">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -272,19 +272,25 @@ body.npOn .ov{align-items:flex-start;padding-bottom:320px;overflow-y:auto}
 .sell.tBig .line .nm{font-size:18px;font-weight:700;line-height:1.3}.sell.tBig .line>.num{font-size:18px;font-weight:700}
 .sell.tBig .line .qty .q{font-size:22px;font-weight:800;min-width:40px}.sell.tBig .line .qty button{min-height:42px;width:46px}
 .sell.tBig .line .qty [data-a=dec],.sell.tBig .line .qty [data-a=inc]{background:var(--soft);border:1px solid var(--line);border-radius:10px;font-weight:700}
+
+#btnTBig{display:inline-flex;align-items:center;gap:6px}.tbI{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* ช่องค้นหา + ปุ่มล้าง */
+.qWrap{position:relative;flex:1;display:flex;min-width:0}.qWrap #q{flex:1;min-width:0;padding-right:52px}
+.qClr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:18px;font-weight:700;line-height:1}
+.qClr[hidden]{display:none}#q::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
 </style>
 <main class="view on" id="v-sell">
  <div class="sell">
   <section class="menuSide">
    <div class="cats" id="cats"></div>
-   <div class="search row" style="flex-wrap:nowrap"><input id="q" type="search" placeholder="ค้นหาเมนู…" aria-label="ค้นหาเมนู" style="flex:1"><button class="gh" id="btnEditMenu" aria-pressed="false" style="white-space:nowrap">แก้ไขเมนู</button></div>
+   <div class="search row" style="flex-wrap:nowrap"><span class="qWrap"><input id="q" type="search" placeholder="ค้นหาเมนู…" aria-label="ค้นหาเมนู" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="qClr" id="qClr" hidden aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา">✕</button></span><button class="gh" id="btnEditMenu" aria-pressed="false" style="white-space:nowrap">แก้ไขเมนู</button></div>
    <div id="tmpBar" class="tmpBar" role="group" aria-label="กรองร้อน/เย็น" hidden><button type="button" data-tm="all">ทั้งหมด</button><button type="button" data-tm="hot">☕ ร้อน</button><button type="button" data-tm="cold">🧊 เย็น</button></div>
    <div id="editBar" class="mute small" style="padding:0 max(2vw,10px) 6px" hidden>โหมดแก้ไข: <b>ลากปุ่มเมนูเพื่อสลับตำแหน่ง</b> (มือถือ/แท็บเล็ต: กดค้างครู่หนึ่งแล้วลาก) · แตะเมนูเพื่อแก้ชื่อ ราคา รูป หมวด หรือลบ · <button type="button" class="gh" id="ordReset" style="min-height:30px;padding:0 10px;font-size:12px">เรียงตามหมวด/ชื่อ</button> · กด "เสร็จ" เมื่อแก้เสร็จ</div>
    <div class="grid" id="grid"><div class="empty">กำลังโหลดเมนู…</div></div>
   </section>
   <aside class="ticket" id="ticket" aria-label="รายการสั่ง">
    <div class="tHead">
-    <div class="row"><h3 id="tTitle">บิลใหม่</h3><span class="sp"></span><button class="gh" id="btnTBig" type="button" aria-pressed="false" title="ขยายรายการให้เต็มจอ">⤢ ขยาย</button><button class="gh" id="btnDrawer" hidden title="เปิดลิ้นชักเก็บเงิน" aria-label="เปิดลิ้นชักเก็บเงิน">💰</button><button class="gh" id="btnOpenList">บิลที่พักไว้ <span id="openCount" class="num">0</span></button><button class="gh drawerClose" id="btnClose" aria-label="ปิด" style="display:none">✕</button></div>
+    <div class="row"><h3 id="tTitle">บิลใหม่</h3><span class="sp"></span><button class="gh" id="btnTBig" type="button" aria-pressed="false" title="ขยายรายการให้เต็มจอ"><svg class="tbI" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>ขยาย</span></button><button class="gh" id="btnDrawer" hidden title="เปิดลิ้นชักเก็บเงิน" aria-label="เปิดลิ้นชักเก็บเงิน">💰</button><button class="gh" id="btnOpenList">บิลที่พักไว้ <span id="openCount" class="num">0</span></button><button class="gh drawerClose" id="btnClose" aria-label="ปิด" style="display:none">✕</button></div>
     <div class="seg" id="typeSeg"><button data-t="dine" aria-pressed="true">ทานที่ร้าน</button><button data-t="take" aria-pressed="false">กลับบ้าน</button><button data-t="deliv" aria-pressed="false">เดลิเวอรี่</button></div>
     <div class="row"><input id="table" placeholder="โต๊ะ / ชื่อลูกค้า" style="flex:1"><button class="gh" id="btnPickTable">เลือกโต๊ะ</button><button class="gh" id="btnMember">+ สมาชิก</button></div>
     <div class="row small tCash"><label for="cashier" style="margin:0">พนักงาน</label><select id="cashier" style="flex:1;min-height:38px;padding:4px 10px"></select></div>
@@ -1079,7 +1085,10 @@ function catManage(){
       for(const p of S.products.filter(p=>(p.cat||'อื่น ๆ')===r.orig)){const b={...p,cat:'อื่น ๆ'};delete b.id;await queue(()=>db.doc('products/'+p.id).set(b))}}
     toast('บันทึกหมวดเมนูแล้ว')};
 }
-$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();renderGrid()});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();$('#qClr').hidden=!e.target.value;renderGrid()});
+/* ล้างคำค้นหา (ปุ่ม ✕ ในช่องค้นหา / หลังใส่เมนูจากผลค้นหา) — ปิดแป้นพิมพ์ด้วย ไม่ให้ค้างจนมองไม่เห็นเมนูอื่น */
+function qClear(){const el=$('#q');if(!el.value&&!q)return;el.value='';q='';$('#qClr').hidden=true;el.blur();renderGrid()}
+$('#qClr').onclick=qClear;
 /* ---------- ร้อน / เย็น ---------- */
 let tmp=lsGet('pos.tmp','all');const HOT_RE=/ร้อน|\bhot\b/i,COLD_RE=/เย็น|ปั่น|iced|\bcold\b|frapp/i;
 function tempOf(p,hotCats){if(p.temp==='hot'||p.temp==='cold')return p.temp;if(p.temp==='none')return'';const n=String(p.name||'');if(HOT_RE.test(n))return'hot';if(COLD_RE.test(n))return'cold';return hotCats&&hotCats.has(p.cat||'อื่น ๆ')?'cold':''}
@@ -1098,7 +1107,7 @@ $('#btnEditMenu').onclick=()=>{mEdit=!mEdit;$('#btnEditMenu').setAttribute('aria
 $('#grid').addEventListener('pointerdown',e=>{const b=e.target.closest('.tile:not(.addT)');lpFired=false;clearTimeout(lpT);if(!b||mEdit)return;lpT=setTimeout(()=>{if(ov.classList.contains('on'))return;lpFired=true;const p=S.products.find(x=>x.id===b.dataset.id);if(p)prodForm(p)},600)});
 ['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>$('#grid').addEventListener(ev,e=>{if(ev!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>6)clearTimeout(lpT)}));
 $('#grid').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
-$('#grid').addEventListener('click',e=>{clearTimeout(lpT);const b=e.target.closest('.tile');if(!b)return;if(lpFired){lpFired=false;return}if(b.id==='addTile'){prodForm(null,{cat:cat==='ทั้งหมด'?'':cat,name:q,thenAdd:!mEdit});return}const p=S.products.find(x=>x.id===b.dataset.id);if(p&&mEdit){prodForm(p);return}if(p){if(S.optMode==='popup'&&optFor(p).length)optPick(p);else if(TUI.tapCf)tapConfirm(p);else addItem(p)}});
+$('#grid').addEventListener('click',e=>{clearTimeout(lpT);const b=e.target.closest('.tile');if(!b)return;if(lpFired){lpFired=false;return}if(b.id==='addTile'){prodForm(null,{cat:cat==='ทั้งหมด'?'':cat,name:q,thenAdd:!mEdit});return}const p=S.products.find(x=>x.id===b.dataset.id);if(p&&mEdit){prodForm(p);return}if(p){if(S.optMode==='popup'&&optFor(p).length)optPick(p);else if(TUI.tapCf)tapConfirm(p);else addItem(p);if(q)qClear()}});
 /* ---- ลากสลับตำแหน่งเมนู (โหมดแก้ไข) ---- */
 let dg=null,dgClick=false;
 function dgEnd(){if(!dg)return;clearTimeout(dg.t);cancelAnimationFrame(dg.raf);dg.ghost&&dg.ghost.remove();$$('#grid .tile').forEach(x=>x.classList.remove('dragSrc','armed','dropL','dropR'));dg=null}
@@ -1655,7 +1664,7 @@ function showDone(o){
    <button class="pri new" id="dnNew">เริ่มการขายใหม่</button>
    <div class="sec"><button id="dnP">พิมพ์ใบเสร็จ</button><button id="dnK">ใบสั่งครัว</button><button id="dnS">สติ๊กเกอร์</button><button id="dnV">ดูใบเสร็จ</button><button id="dnX" style="color:#ffb4a6">ยกเลิกใบเสร็จ</button></div>`;
   el.classList.add('on');
-  const close=()=>{el.classList.remove('on');el.innerHTML='';document.removeEventListener('keydown',kd);show('sell');setTimeout(()=>$('#q').focus({preventScroll:true}),50)};
+  const close=()=>{el.classList.remove('on');el.innerHTML='';document.removeEventListener('keydown',kd);show('sell');if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#q').focus({preventScroll:true}),50)};/* จอสัมผัส: ไม่โฟกัสช่องค้นหา แป้นพิมพ์จะได้ไม่เด้ง */
   const kd=e=>{if(e.key==='Enter'&&!ov.classList.contains('on')){e.preventDefault();close()}};
   setTimeout(()=>document.addEventListener('keydown',kd),400);
   $('#dnNew').onclick=close;$('#dnP').onclick=()=>printSlip(receiptHTML(o),'receipt-'+o.no,'rc');
@@ -3315,7 +3324,7 @@ $('#btnDrawer').onclick=drawerManual;
 drawerUI();setTimeout(drawerUI,1500);
 /* ---------- ขยายรายการในบิลเต็มจอ ----------
    ปุ่ม "⤢ ขยาย" หัวบิล: รายการเต็มจอ เรียงหลายคอลัมน์ (จอเล็กเห็นครบ) · กด "⤡ ย่อ" กลับไปเลือกเมนู */
-function tBigSet(on){const s=$('.sell'),b=$('#btnTBig');if(!s||!b)return;s.classList.toggle('tBig',!!on);b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'⤡ ย่อ':'⤢ ขยาย';b.title=on?'ย่อกลับไปหน้าเลือกเมนู':'ขยายรายการให้เต็มจอ';
+function tBigSet(on){const s=$('.sell'),b=$('#btnTBig');if(!s||!b)return;s.classList.toggle('tBig',!!on);b.setAttribute('aria-pressed',on?'true':'false');b.querySelector('span').textContent=on?'ย่อ':'ขยาย';b.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');b.title=on?'ย่อกลับไปหน้าเลือกเมนู':'ขยายรายการให้เต็มจอ';
   if(on&&$('#ticket'))$('#ticket').classList.add('open')}
 $('#btnTBig').onclick=()=>tBigSet(!$('.sell').classList.contains('tBig'));
 /* ---------- หน้าจอเครื่องนี้ (ตั้งแยกแต่ละเครื่อง เก็บใน localStorage 'pos.ui') ----------

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-15k">
+<meta name="build" content="2026-12-15l">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1610,8 +1610,10 @@ async function finishSale(method,recv){
     if(cart.qt)qtClose(cart.qt,'paid');
   }catch(e){fail(e);$('#pOk')&&($('#pOk').disabled=false);return}
   if(unsent.length)kdsPush(o,unsent,true);
-  cart=blank();renderCart();closeDrawer();renderBills();closeDlg();showDone(o);try{drawerAfterPay(o)}catch(e){}
-  setTimeout(async()=>{if(PR.kOn&&PR.kAuto&&unsent.length)await printSlip(kHTML(o,unsent),'kitchen-'+o.no,'k');if(PR.stOn&&(PR.stAuto==='pay'||PR.stAuto==='kitchen'&&unsent.length))await printStickers(o,PR.stAuto==='pay'?o.items:unsent);if(PR.rcOn&&PR.rcAuto)await printSlip(receiptHTML(o),'receipt-'+o.no,'rc')},300);
+  cart=blank();renderCart();closeDrawer();renderBills();closeDlg();showDone(o);
+  /* ลิ้นชักเปิดหลังพิมพ์ใบเสร็จเสร็จ — ถ้าสั่งเปิดระหว่างพิมพ์ คำสั่งเริ่มงานพิมพ์ (ESC @) จะล้างคำสั่งเปิดลิ้นชักทิ้ง (รอไม่เกิน 12 วินาที) */
+  setTimeout(async()=>{const prints=(async()=>{try{if(PR.kOn&&PR.kAuto&&unsent.length)await printSlip(kHTML(o,unsent),'kitchen-'+o.no,'k');if(PR.stOn&&(PR.stAuto==='pay'||PR.stAuto==='kitchen'&&unsent.length))await printStickers(o,PR.stAuto==='pay'?o.items:unsent);if(PR.rcOn&&PR.rcAuto)await printSlip(receiptHTML(o),'receipt-'+o.no,'rc')}catch(e){console.error(e)}})();
+    await Promise.race([prints,new Promise(r=>setTimeout(r,12000))]);try{drawerAfterPay(o)}catch(e){}},300);
 }
 function showDone(o){
   const el=$('#done'),cash=o.pay.method==='cash';

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-15i">
+<meta name="build" content="2026-12-15j">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -426,6 +426,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
    <p class="small mute" style="margin-top:0">ลิ้นชักต่อสายเข้ากับเครื่องพิมพ์ใบเสร็จ (ช่อง RJ11 / DK) หรือเครื่อง Sunmi ที่มีช่องลิ้นชัก · โปรแกรมสั่งเปิดผ่านเครื่องพิมพ์ใบเสร็จ</p>
    <label for="dwMode">เปิดลิ้นชักอัตโนมัติ</label><select id="dwMode"><option value="cash">เมื่อรับเงินสด</option><option value="all">ทุกครั้งที่ชำระเงิน</option><option value="off">ไม่เปิดเอง (ปิดฟังก์ชันลิ้นชัก)</option></select>
    <div class="two" style="margin-top:0"><div><label for="dwPin">ช่องสัญญาณ</label><select id="dwPin"><option value="0">ช่อง 2 (ใช้ได้กับลิ้นชักส่วนใหญ่)</option><option value="1">ช่อง 5</option><option value="b">ทั้งสองช่อง</option></select></div>
+    <div><label for="dwSig">แบบสัญญาณ</label><select id="dwSig"><option value="std">มาตรฐาน (ลิ้นชักส่วนใหญ่)</option><option value="long">สัญญาณยาวขึ้น (ลิ้นชักที่เด้งยาก)</option><option value="dle">แบบ DLE (เครื่องพิมพ์บางรุ่น)</option><option value="all">ส่งทุกแบบ</option></select></div></div><div class="two" style="margin-top:0">
     <div><label for="dwCode">ปุ่ม "เปิดลิ้นชัก" ในหน้าขาย</label><select id="dwCode"><option value="code">ต้องใส่รหัสผู้มีสิทธิ์</option><option value="free">กดเปิดได้เลย</option><option value="hide">ไม่แสดงปุ่ม</option></select></div></div>
    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="gh" id="dwTest">ทดสอบเปิดลิ้นชัก</button><span class="small" id="dwSt"></span></div>
   </div>
@@ -568,6 +569,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:44px;bac
    <label for="rTitle">หัวเรื่องใบเสร็จ</label><input id="rTitle" placeholder="เช่น ใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ">
    <label for="rHead">ข้อความใต้ชื่อร้าน</label><textarea id="rHead" rows="2" placeholder="เช่น สาขานิมมาน · เปิด 07:00–18:00 · LINE @affshop"></textarea>
    <label for="sFoot">ข้อความท้ายใบเสร็จ</label><textarea id="sFoot" rows="2"></textarea>
+   <label for="rQty">รูปแบบรายการสินค้า</label><select id="rQty"><option value="after">อเมริกาโน่ x2 (จำนวนหลังชื่อ)</option><option value="price">อเมริกาโน่ x2 @60 (จำนวน + ราคาต่อชิ้น)</option><option value="before">2 อเมริกาโน่ (จำนวนหน้าชื่อ)</option></select>
    <label>แสดงบนใบเสร็จ</label><div class="rcShow"><label class="chk"><input type="checkbox" data-show="addr"> ที่อยู่ / เบอร์โทร</label><label class="chk"><input type="checkbox" data-show="tax"> เลขผู้เสียภาษี</label><label class="chk"><input type="checkbox" data-show="table"> โต๊ะ / ประเภทออเดอร์</label><label class="chk"><input type="checkbox" data-show="staff"> ชื่อพนักงาน</label><label class="chk"><input type="checkbox" data-show="notes"> โน้ตของรายการ</label><label class="chk"><input type="checkbox" data-show="member"> ข้อมูลสมาชิกและแต้ม</label><label class="chk"><input type="checkbox" data-show="pp"> เลขพร้อมเพย์</label><label class="chk"><input type="checkbox" data-show="logo"> โลโก้ร้าน</label></div>
    <div class="qrBox"><label class="chk" style="font-weight:600"><input type="checkbox" id="qOn"> พิมพ์ QR ท้ายบิล (เช่น ใช้กับตู้ถ่ายรูป)</label>
     <div id="qFields"><label for="qMode">ใช้ QR สำหรับ</label><select id="qMode"><option value="booth">ตั๋วตู้ถ่ายรูปของร้าน (สแกนได้เฉพาะตู้ของร้าน ใช้ได้ครั้งเดียว)</option><option value="link">ลิงก์หรือข้อความที่กำหนดเอง</option></select>
@@ -1633,12 +1635,13 @@ function showReceipt(o){
   $('#rcS').onclick=()=>printStickers(o,o.items,true);
   $('#rcK').onclick=()=>printSlip(kHTML(o,o.items),'kitchen-'+o.no,'k');
 }
+function rcItem(i,st){const m=st.rcQty||'after',n=esc(i.name);return m==='before'?`${i.qty} ${n}`:`${n} <b style="white-space:nowrap">x${i.qty}</b>${m==='price'?` <span style="white-space:nowrap">@${money(i.price)}</span>`:''}`}
 function receiptHTML(o,st=S.settings){const d=new Date(o.time),sh={...DEF.rcShow,...(st.rcShow||{})};
   if(st.logoRc&&!(st.rcShow&&'logo' in st.rcShow))sh.logo=true;
   const lg=okImg(st.rcLogo)?st.rcLogo:okImg(st.logo)?st.logo:'',ls=st.rcLogoSize||'25',lw=ls==='full'?'width:100%':`width:${+ls||25}mm`;
   return`${TRAIN?'<div class="c" style="font-weight:700">*** ทดลอง — ไม่ใช่ใบเสร็จจริง ***</div>':''}${sh.logo&&lg?`<div style="text-align:${st.rcLogoAlign==='l'?'left':'center'};margin-bottom:2mm"><img src="${lg}" alt="" style="${lw};max-width:100%;height:auto;filter:grayscale(1)"></div>`:''}<h4>${esc(st.name)}</h4>${multiBr()?`<div class="c">${esc(brName(BR))}</div>`:''}${st.rcHead?`<div class="c">${esc(st.rcHead).replace(/\n/g,'<br>')}</div>`:''}${sh.addr&&st.addr?`<div class="c">${esc(st.addr).replace(/\n/g,'<br>')}</div>`:''}${sh.tax&&st.tax?`<div class="c">เลขผู้เสียภาษี ${esc(st.tax)}</div>`:''}${st.rcTitle?`<div class="c" style="font-weight:600;margin-top:4px">${esc(st.rcTitle)}</div>`:''}<hr>
   <div>คิว ${esc(o.no)}${sh.table?` · ${esc(TYPES[o.type]||'')}${o.table?' · โต๊ะ '+esc(o.table):''}`:''}</div>${sh.staff&&o.staff?`<div>พนักงาน: ${esc(o.staff)}</div>`:''}<div>${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()+543} ${hm(o.time)}</div>${o.void?`<div class="c k">*** ยกเลิกแล้ว ***</div>${o.voidReason?`<div class="c">เหตุผล: ${esc(o.voidReason)}${o.voidBy?' · อนุมัติ: '+esc(o.voidBy):''}</div>`:''}`:''}<hr>
-  <table>${o.items.map(i=>`<tr><td>${i.qty} ${esc(i.name)}${sh.notes&&i.note?`<br><small>» ${esc(i.note)}</small>`:''}</td><td style="text-align:right;vertical-align:top">${money(i.price*i.qty)}</td></tr>`).join('')}</table><hr>
+  <table>${o.items.map(i=>`<tr><td>${rcItem(i,st)}${sh.notes&&i.note?`<br><small>» ${esc(i.note)}</small>`:''}</td><td style="text-align:right;vertical-align:top">${money(i.price*i.qty)}</td></tr>`).join('')}</table><hr>
   <table><tr><td>รวม</td><td style="text-align:right">${money(o.sub)}</td></tr>${o.disc?`<tr><td>ส่วนลด</td><td style="text-align:right">-${money(o.disc)}</td></tr>`:''}${o.redeem?`<tr><td>ใช้แต้ม (${o.redeemPts})</td><td style="text-align:right">-${money(o.redeem)}</td></tr>`:''}${o.svc?`<tr><td>ค่าบริการ</td><td style="text-align:right">${money(o.svc)}</td></tr>`:''}${o.vat?`<tr><td>VAT 7%${o.vatMode==='incl'?' (รวมแล้ว)':''}</td><td style="text-align:right">${money(o.vat)}</td></tr>`:''}
   <tr><td class="k">สุทธิ</td><td class="k" style="text-align:right">${money(o.total)}</td></tr><tr><td>${esc(PAYS[o.pay.method]||'')}</td><td style="text-align:right">${money(o.pay.received)}</td></tr>${o.pay.method==='cash'?`<tr><td>ทอน</td><td style="text-align:right">${money(o.pay.change)}</td></tr>`:''}</table>
   ${sh.member&&o.member?`<hr><div>สมาชิก: ${esc(o.member.name)}</div><div>แต้มที่ได้ ${o.earned}${o.redeemPts?` · ใช้ ${o.redeemPts}`:''}</div>`:''}
@@ -1660,7 +1663,7 @@ function rcQR(o,st){const q=st.rcQR||{};if(!q.on||o.void)return'';if(q.min&&(+o.
   const img=qrSVG(qrFill(q.text,o),+q.size||30);if(!img)return'';
   return`<hr><div class="c">${q.cap?`<div style="font-weight:600;margin-bottom:1mm">${esc(q.cap).replace(/\n/g,'<br>')}</div>`:''}${img}${q.showCode!==false&&/\{code\}/.test(q.text)?`<div style="margin-top:1mm;letter-spacing:1px">รหัส ${esc(codeOf(o))}</div>`:''}</div>`}
 const SAMPLE={no:12,type:'dine',table:'5',staff:'มิ้น',time:Date.now(),items:[{name:'ลาเต้เย็น',price:60,qty:2,note:'หวานน้อย'},{name:'ครัวซองต์เนยสด',price:45,qty:1}],sub:165,disc:10,redeem:0,redeemPts:0,svc:0,vat:0,total:155,pay:{method:'cash',received:200,change:45},member:{name:'สมใจ'},earned:6};
-function rcDraft(){return{...S.settings,name:$('#sName').value||S.settings.name,addr:$('#sAddr').value,tax:$('#sTax').value,promptpay:$('#sPromptPay').value,foot:$('#sFoot').value,rcTitle:$('#rTitle').value,rcHead:$('#rHead').value,rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),logo:tDraft?tDraft.logo:S.settings.logo,rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm()}}
+function rcDraft(){return{...S.settings,name:$('#sName').value||S.settings.name,addr:$('#sAddr').value,tax:$('#sTax').value,promptpay:$('#sPromptPay').value,foot:$('#sFoot').value,rcTitle:$('#rTitle').value,rcHead:$('#rHead').value,rcQty:$('#rQty').value,rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),logo:tDraft?tDraft.logo:S.settings.logo,rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm()}}
 let rlDraft='';
 addEventListener('qrready',()=>{try{drawRcPrev()}catch(e){}});
 function qrForm(){return{mode:$('#qMode').value,secret:$('#qSecret').value,on:$('#qOn').checked,cap:$('#qCap').value.trim(),text:$('#qText').value.trim(),min:Math.max(0,+$('#qMin').value||0),size:+$('#qSize').value||30,showCode:$('#qCode').checked}}
@@ -2347,13 +2350,13 @@ $('#tLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 $('#tLogoDel').onclick=()=>{tDraft.logo='';$('#tLogoPrev').hidden=true;$('#tLogoDel').hidden=true;applyTheme(themeForm())};
 async function toSquare(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const N=200,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,N,N);const sc=Math.max(N/im.naturalWidth,N/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;g.drawImage(im,(N-w)/2,(N-h)/2,w,h);return c.toDataURL('image/jpeg',.8)}finally{URL.revokeObjectURL(url)}}
 function applySettings(){const s=S.settings;applyTheme(s);if(!$('#setForm').contains(document.activeElement))fillTheme(s);$('#shopName').textContent=s.name;try{renderBrUI()}catch(e){}document.title=/\bpos\b/i.test(s.name)?s.name:s.name+' POS';
-  if(!$('#setForm').contains(document.activeElement)){$('#sName').value=s.name;$('#sAddr').value=s.addr;$('#sTax').value=s.tax;$('#sVatMode').value=s.vatMode;$('#sSvc').value=s.svc;$('#sPer').value=s.pointPer;$('#sVal').value=s.pointVal;$('#sPromptPay').value=s.promptpay;$('#sFoot').value=s.foot;$('#sStaff').value=s.staff;if(!stfDirty){stfLoad();drawStf()}$('#sPin').value=s.pin||'';drawSz(s.size);nqDraft=noteQ().slice();drawNq();brDraft=JSON.parse(JSON.stringify(s.branches||[]));$('#brMain').value=s.mainBranch||'';drawBr();$('#rTitle').value=s.rcTitle||'';rlDraft=s.rcLogo||'';$('#rlSize').value=s.rcLogoSize||'25';$('#rlAlign').value=s.rcLogoAlign||'c';drawRl();fillQR(s.rcQR||{});$('#rHead').value=s.rcHead||'';const sh={...DEF.rcShow,...(s.rcShow||{})};if(s.logoRc&&!(s.rcShow&&'logo' in s.rcShow))sh.logo=true;$$('[data-show]').forEach(c=>c.checked=!!sh[c.dataset.show]);vdDraft=JSON.parse(JSON.stringify(s.voiders||[]));drawVd();drawRcPrev()}
+  if(!$('#setForm').contains(document.activeElement)){$('#sName').value=s.name;$('#sAddr').value=s.addr;$('#sTax').value=s.tax;$('#sVatMode').value=s.vatMode;$('#sSvc').value=s.svc;$('#sPer').value=s.pointPer;$('#sVal').value=s.pointVal;$('#sPromptPay').value=s.promptpay;$('#sFoot').value=s.foot;$('#sStaff').value=s.staff;if(!stfDirty){stfLoad();drawStf()}$('#sPin').value=s.pin||'';drawSz(s.size);nqDraft=noteQ().slice();drawNq();brDraft=JSON.parse(JSON.stringify(s.branches||[]));$('#brMain').value=s.mainBranch||'';drawBr();$('#rTitle').value=s.rcTitle||'';rlDraft=s.rcLogo||'';$('#rlSize').value=s.rcLogoSize||'25';$('#rlAlign').value=s.rcLogoAlign||'c';drawRl();fillQR(s.rcQR||{});$('#rHead').value=s.rcHead||'';$('#rQty').value=s.rcQty||'after';const sh={...DEF.rcShow,...(s.rcShow||{})};if(s.logoRc&&!(s.rcShow&&'logo' in s.rcShow))sh.logo=true;$$('[data-show]').forEach(c=>c.checked=!!sh[c.dataset.show]);vdDraft=JSON.parse(JSON.stringify(s.voiders||[]));drawVd();drawRcPrev()}
   if(wantAdmin){wantAdmin=false;setApp('admin')}else applyMode();
   const sl=staffList(),cur=lsGet('pos.cashier','');$('#cashier').innerHTML=sl.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
   $('#rStaff').innerHTML='<option value="">พนักงานทั้งหมด</option>'+sl.map(n=>`<option>${esc(n)}</option>`).join('');
   renderCart();renderMembers()}
 $('#setForm').addEventListener('submit',async e=>{e.preventDefault();if(!S.loaded.s)return toast('รอโหลดการตั้งค่าก่อน');
-  const body={name:$('#sName').value.trim()||DEF.name,addr:$('#sAddr').value.trim(),tax:$('#sTax').value.trim(),vatMode:$('#sVatMode').value,svc:Math.max(0,+$('#sSvc').value||0),pointPer:Math.max(1,+$('#sPer').value||DEF.pointPer),pointVal:Math.max(0,+$('#sVal').value||0),promptpay:$('#sPromptPay').value.trim(),foot:$('#sFoot').value.trim(),staff:$('#sStaff').value.trim()||DEF.staff,...themeForm(),rcTitle:$('#rTitle').value.trim(),rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm(),rcHead:$('#rHead').value.trim(),rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),voiders:vdDraft.map(v=>({name:v.name.trim(),code:String(v.code||'').trim()})).filter(v=>v.name||v.code),pin:$('#sPin').value.replace(/\D/g,'').slice(0,6),size:{on:$('#szOn').checked,d:{S:+$('#szS').value||0,M:+$('#szM').value||0,L:+$('#szL').value||0},cats:$$('#szCats [data-szc]:checked').map(x=>x.value),byCat:szByCatForm()},noteQ:nqDraft.slice(),...stfBody(),branches:brDraft.map(b=>({id:b.id,name:String(b.name||'').trim()})).filter(b=>b.name),mainBranch:$('#brMain').value.trim()};
+  const body={name:$('#sName').value.trim()||DEF.name,addr:$('#sAddr').value.trim(),tax:$('#sTax').value.trim(),vatMode:$('#sVatMode').value,svc:Math.max(0,+$('#sSvc').value||0),pointPer:Math.max(1,+$('#sPer').value||DEF.pointPer),pointVal:Math.max(0,+$('#sVal').value||0),promptpay:$('#sPromptPay').value.trim(),foot:$('#sFoot').value.trim(),staff:$('#sStaff').value.trim()||DEF.staff,...themeForm(),rcTitle:$('#rTitle').value.trim(),rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm(),rcHead:$('#rHead').value.trim(),rcQty:$('#rQty').value,rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),voiders:vdDraft.map(v=>({name:v.name.trim(),code:String(v.code||'').trim()})).filter(v=>v.name||v.code),pin:$('#sPin').value.replace(/\D/g,'').slice(0,6),size:{on:$('#szOn').checked,d:{S:+$('#szS').value||0,M:+$('#szM').value||0,L:+$('#szL').value||0},cats:$$('#szCats [data-szc]:checked').map(x=>x.value),byCat:szByCatForm()},noteQ:nqDraft.slice(),...stfBody(),branches:brDraft.map(b=>({id:b.id,name:String(b.name||'').trim()})).filter(b=>b.name),mainBranch:$('#brMain').value.trim()};
   if(body.pin&&body.pin.length<4){$('#setMsg').textContent='PIN ต้องมี 4–6 หลัก';return}
   {const bad=stfCheck(body);if(bad){$('#setMsg').textContent=bad;return}}
   if(body.voiders.some(v=>v.code.length<4||!v.name)){$('#setMsg').textContent='ผู้มีสิทธิ์ยกเลิกต้องมีชื่อ และรหัส 4–8 หลัก';return}
@@ -3249,23 +3252,29 @@ window.__menuDesign=()=>MD;
    สั่งเปิดผ่านเครื่องพิมพ์ใบเสร็จ: ESC p m t1 t2 (มาตรฐาน ESC/POS) · ในแอป Sunmi ใช้คำสั่งเปิดลิ้นชักของเครื่องถ้ามี
    PR.dwMode: cash | all | off · PR.dwPin: 0 (ช่อง 2) | 1 (ช่อง 5) | b · PR.dwCode: code | free | hide */
 function dwMode(){return PR.dwMode||'cash'}
-function dwBytes(){const p=PR.dwPin||'0',k=m=>[0x1b,0x70,m,0x19,0xfa];return p==='b'?[...k(0),...k(1)]:k(p==='1'?1:0)}
+/* PR.dwSig: std = ESC p สั้น (ลิ้นชักส่วนใหญ่) · long = ESC p ยาวขึ้น · dle = DLE DC4 (เครื่องพิมพ์บางรุ่น) · all = ส่งทุกแบบ */
+function dwBytes(){const p=PR.dwPin||'0',s=PR.dwSig||'std',pins=p==='b'?[0,1]:[p==='1'?1:0],out=[];
+  pins.forEach(m=>{if(s==='std'||s==='all')out.push(0x1b,0x70,m,0x19,0xfa);if(s==='long'||s==='all')out.push(0x1b,0x70,m,0x64,0xfa);if(s==='dle'||s==='all')out.push(0x10,0x14,0x01,m,0x08)});return out}
 function dwTarget(){const key=(PR.route||{}).rc;if(!key)return null;const meta=(PR.devs||[]).find(d=>d.key===key),h=DIR[key];if(!meta||meta.lang==='tspl')return null;return{meta,h}}
 async function kickDrawer(){
-  if(hasSunmi&&SB.openDrawer){try{const r=String(SB.openDrawer());if(/^ok/.test(r))return'ok';if(!/unsupported/.test(r))return r}catch(e){}}
-  const t=dwTarget();if(!t)return'noprinter';if(!t.h||!(t.h.usb||t.h.bt))return'offline';
-  try{await prLock(async()=>{const b=Uint8Array.from(dwBytes());if(t.h.usb)await sendUSB(t.h.usb,b);else await sendBT(t.h.bt,b)});return'ok'}catch(e){console.error(e);return'err:'+(e&&e.message||e)}}
+  let sun='';
+  if(hasSunmi&&SB.openDrawer){try{sun=String(SB.openDrawer())}catch(e){sun='err:'+(e&&e.message||e)}
+    kickDrawer.last='Sunmi openDrawer → '+sun;if(/^ok/.test(sun)&&(PR.dwSig||'std')==='std')return'ok'}
+  const t=dwTarget();if(!t)return/^ok/.test(sun)?'ok':sun&&!/unsupported/.test(sun)?sun:'noprinter';if(!t.h||!(t.h.usb||t.h.bt))return/^ok/.test(sun)?'ok':'offline';
+  try{const b=Uint8Array.from(dwBytes());await prLock(async()=>{if(t.h.usb)await sendUSB(t.h.usb,b);else await sendBT(t.h.bt,b)});
+    kickDrawer.last=(sun?kickDrawer.last+' · ':'')+'ส่งคำสั่ง '+[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ')+' ไปที่ '+t.meta.name;return'ok'}
+  catch(e){console.error(e);return/^ok/.test(sun)?'ok':'err:'+(e&&e.message||e)}}
 function dwMsg(r){return r==='ok'?'สั่งเปิดลิ้นชักแล้ว':r==='noprinter'?'ยังไม่ได้ตั้งเครื่องพิมพ์ใบเสร็จแบบต่อตรง (USB/บลูทูธ/เครื่อง Sunmi) — ลิ้นชักเปิดผ่านเครื่องพิมพ์ใบเสร็จ':r==='offline'?'เครื่องพิมพ์ใบเสร็จยังไม่ได้เชื่อมต่อ':'เปิดลิ้นชักไม่ได้: '+r}
 function drawerAfterPay(o){const m=dwMode();if(m==='off')return;if(m==='cash'&&!(o.pay&&o.pay.method==='cash'))return;
   kickDrawer().then(r=>{if(r!=='ok'&&!drawerAfterPay.warned){drawerAfterPay.warned=1;toast('ลิ้นชัก: '+dwMsg(r))}})}
 async function drawerManual(){if(dwMode()==='off')return;let by=curStaffName()||'';
   if((PR.dwCode||'code')==='code'){by=await authAsk('เปิดลิ้นชักเก็บเงิน (ไม่มีการขาย)','เปิดลิ้นชัก','void');if(!by)return}
   const r=await kickDrawer();toast(dwMsg(r));if(r==='ok')try{audit('drawer',by,[],'เปิดลิ้นชักโดยไม่มีการขาย')}catch(e){}}
-function drawerUI(){const m=dwMode();if($('#dwMode')){$('#dwMode').value=m;$('#dwPin').value=PR.dwPin||'0';$('#dwCode').value=PR.dwCode||'code';
-    const t=dwTarget();$('#dwSt').textContent=hasSunmi&&SB.openDrawer?'ใช้ลิ้นชักของเครื่อง Sunmi':t?'ผ่าน: '+t.meta.name:'ยังไม่มีเครื่องพิมพ์ใบเสร็จแบบต่อตรง';$('#dwSt').style.color=t||(hasSunmi&&SB.openDrawer)?'':'var(--red)'}
+function drawerUI(){const m=dwMode();if($('#dwMode')){$('#dwMode').value=m;$('#dwPin').value=PR.dwPin||'0';$('#dwSig').value=PR.dwSig||'std';$('#dwCode').value=PR.dwCode||'code';
+    const t=dwTarget();$('#dwSt').textContent=hasSunmi&&SB.openDrawer?'ใช้ลิ้นชักของเครื่อง Sunmi (แอป '+(SB.version?SB.version():'')+')':t?'ผ่าน: '+t.meta.name+(hasSunmi&&!SB.openDrawer?' · แอปเวอร์ชันเก่า ควรอัปเดตเป็น 1.0.6 ขึ้นไป':''):'ยังไม่มีเครื่องพิมพ์ใบเสร็จแบบต่อตรง';$('#dwSt').style.color=t||(hasSunmi&&SB.openDrawer)?'':'var(--red)'}
   const b=$('#btnDrawer');if(b)b.hidden=m==='off'||(PR.dwCode||'code')==='hide'}
-['dwMode','dwPin','dwCode'].forEach(id=>{const el=$('#'+id);if(el)el.onchange=()=>{PR[id]=el.value;savePR();drawerUI()}});
-$('#dwTest').onclick=async()=>{$('#dwSt').textContent='กำลังสั่งเปิด…';const r=await kickDrawer();$('#dwSt').textContent=dwMsg(r);$('#dwSt').style.color=r==='ok'?'#2f8f4e':'var(--red)'};
+['dwMode','dwPin','dwSig','dwCode'].forEach(id=>{const el=$('#'+id);if(el)el.onchange=()=>{PR[id]=el.value;savePR();drawerUI()}});
+$('#dwTest').onclick=async()=>{$('#dwSt').textContent='กำลังสั่งเปิด…';const r=await kickDrawer();$('#dwSt').textContent=dwMsg(r)+(kickDrawer.last?' ('+kickDrawer.last+')':'')+(r==='ok'?' — ถ้าลิ้นชักยังไม่เด้ง ลองเปลี่ยน "แบบสัญญาณ" หรือ "ช่องสัญญาณ" แล้วกดทดสอบอีกครั้ง':'');$('#dwSt').style.color=r==='ok'?'#2f8f4e':'var(--red)'};
 $('#btnDrawer').onclick=drawerManual;
 drawerUI();setTimeout(drawerUI,1500);
 }

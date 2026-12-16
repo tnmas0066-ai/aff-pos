@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-15q">
+<meta name="build" content="2026-12-16a">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1645,6 +1645,7 @@ async function finishSale(method,recv){
     items:cart.items.map(i=>{const p=S.products.find(x=>x.id===i.pid);return{pid:i.pid,name:i.name,price:i.price,cost:p&&+p.cost||0,qty:i.qty,note:i.note||'',...(i.adj?{adj:i.adj}:{})}}),
     sub:t.sub,disc:t.disc,redeem:t.redeem,redeemPts:t.pts,svc:t.svc,vat:t.vat,vatMode:S.settings.vatMode,total:t.total,
     pay:{method,received:r2(recv),change:r2(recv-t.total)},member:cart.member?{id:cart.member.id,name:cart.member.name,phone:cart.member.phone}:null,earned:t.earned,void:false};
+  if(o.member){const m=S.members.find(x=>x.id===o.member.id);o.member.pts=Math.max(0,(m?m.points||0:0)-(o.redeemPts||0)+(o.earned||0))}/* แต้มสะสมหลังบิลนี้ (พิมพ์บนใบเสร็จ) */
   try{const q=S.settings.rcQR||{};if(q.on&&q.mode==='booth'&&q.secret&&!(q.min&&o.total<q.min))o.tk=await boothTicket(q.secret,o.qc,o.time)}catch(e){console.error(e)}
   try{
     if(!S.myBatch){let s=null;try{s=await withTimeout(db.doc(`days/${o.day}/batches/${device}`).get(),8000)}catch(e){}S.myBatch=s&&s.exists?{...s.data()}:S.batches[device]?{...S.batches[device]}:{orders:[]}}
@@ -1664,7 +1665,7 @@ function showDone(o){
   const el=$('#done'),cash=o.pay.method==='cash';
   el.innerHTML=`<div class="ok">✓</div><div class="lbl">ชำระเงินเรียบร้อย · คิว ${esc(o.no)}${o.table?' · โต๊ะ '+esc(o.table):''}</div>
    ${cash?`<div class="lbl">เงินทอน</div><div class="chg">฿${money(o.pay.change)}</div>`:`<div class="chg" style="font-size:clamp(40px,8vw,72px)">${esc(PAYS[o.pay.method]||'')}</div>`}
-   <div class="facts"><div>ยอดสุทธิ<b>฿${money(o.total)}</b></div>${cash?`<div>รับเงิน<b>฿${money(o.pay.received)}</b></div>`:''}${o.member?`<div>แต้มที่ได้<b>+${o.earned}</b></div>`:''}</div>
+   <div class="facts"><div>ยอดสุทธิ<b>฿${money(o.total)}</b></div>${cash?`<div>รับเงิน<b>฿${money(o.pay.received)}</b></div>`:''}${o.member?`<div>แต้มที่ได้<b>+${o.earned}</b></div><div>แต้มสะสมทั้งหมด<b>${rcPts(o)}</b></div>`:''}</div>
    <button class="pri new" id="dnNew">เริ่มการขายใหม่</button>
    <div class="sec"><button id="dnP">พิมพ์ใบเสร็จ</button><button id="dnK">ใบสั่งครัว</button><button id="dnS">สติ๊กเกอร์</button><button id="dnV">ดูใบเสร็จ</button><button id="dnX" style="color:#ffb4a6">ยกเลิกใบเสร็จ</button></div>`;
   el.classList.add('on');
@@ -1683,6 +1684,8 @@ function showReceipt(o){
   $('#rcS').onclick=()=>printStickers(o,o.items,true);
   $('#rcK').onclick=()=>printSlip(kHTML(o,o.items),'kitchen-'+o.no,'k');
 }
+/* แต้มสะสมทั้งหมดของสมาชิก: ค่าที่บันทึกไว้ตอนขาย · บิลเก่าที่ไม่มี → แต้มปัจจุบันของสมาชิก */
+function rcPts(o){if(!o.member)return null;if(o.member.pts!=null)return o.member.pts;const m=(S.members||[]).find(x=>x.id===o.member.id);return m?m.points||0:null}
 function rcItem(i,st){const m=st.rcQty||'after',n=esc(i.name);return m==='before'?`${i.qty} ${n}`:`${n} <b style="white-space:nowrap">x${i.qty}</b>${m==='price'?` <span style="white-space:nowrap">@${money(i.price)}</span>`:''}`}
 function receiptHTML(o,st=S.settings){const d=new Date(o.time),sh={...DEF.rcShow,...(st.rcShow||{})};
   if(st.logoRc&&!(st.rcShow&&'logo' in st.rcShow))sh.logo=true;
@@ -1692,7 +1695,7 @@ function receiptHTML(o,st=S.settings){const d=new Date(o.time),sh={...DEF.rcShow
   <table>${o.items.map(i=>`<tr><td>${rcItem(i,st)}${sh.notes&&i.note?`<br><small>» ${esc(i.note)}</small>`:''}</td><td style="text-align:right;vertical-align:top">${money(i.price*i.qty)}</td></tr>`).join('')}</table><hr>
   <table><tr><td>รวม</td><td style="text-align:right">${money(o.sub)}</td></tr>${o.disc?`<tr><td>ส่วนลด</td><td style="text-align:right">-${money(o.disc)}</td></tr>`:''}${o.redeem?`<tr><td>ใช้แต้ม (${o.redeemPts})</td><td style="text-align:right">-${money(o.redeem)}</td></tr>`:''}${o.svc?`<tr><td>ค่าบริการ</td><td style="text-align:right">${money(o.svc)}</td></tr>`:''}${o.vat?`<tr><td>VAT 7%${o.vatMode==='incl'?' (รวมแล้ว)':''}</td><td style="text-align:right">${money(o.vat)}</td></tr>`:''}
   <tr><td class="k">สุทธิ</td><td class="k" style="text-align:right">${money(o.total)}</td></tr><tr><td>${esc(PAYS[o.pay.method]||'')}</td><td style="text-align:right">${money(o.pay.received)}</td></tr>${o.pay.method==='cash'?`<tr><td>ทอน</td><td style="text-align:right">${money(o.pay.change)}</td></tr>`:''}</table>
-  ${sh.member&&o.member?`<hr><div>สมาชิก: ${esc(o.member.name)}</div><div>แต้มที่ได้ ${o.earned}${o.redeemPts?` · ใช้ ${o.redeemPts}`:''}</div>`:''}
+  ${sh.member&&o.member?`<hr><div>สมาชิก: ${esc(o.member.name)}</div><div>แต้มที่ได้ ${o.earned}${o.redeemPts?` · ใช้ ${o.redeemPts}`:''}</div>${rcPts(o)!=null?`<div><b>แต้มสะสมทั้งหมด ${rcPts(o)}</b></div>`:''}`:''}
   ${sh.pp&&st.promptpay?`<div class="c">พร้อมเพย์ ${esc(st.promptpay)}</div>`:''}${st.foot?`<hr><div class="c">${esc(st.foot).replace(/\n/g,'<br>')}</div>`:''}${rcQR(o,st)}`}
 const QRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function qrCode(){const a=new Uint32Array(8);crypto.getRandomValues(a);return Array.from(a,x=>QRA[x%QRA.length]).join('')}
@@ -1710,7 +1713,7 @@ function rcQR(o,st){const q=st.rcQR||{};if(!q.on||o.void)return'';if(q.min&&(+o.
   if(!q.text)return'';
   const img=qrSVG(qrFill(q.text,o),+q.size||30);if(!img)return'';
   return`<hr><div class="c">${q.cap?`<div style="font-weight:600;margin-bottom:1mm">${esc(q.cap).replace(/\n/g,'<br>')}</div>`:''}${img}${q.showCode!==false&&/\{code\}/.test(q.text)?`<div style="margin-top:1mm;letter-spacing:1px">รหัส ${esc(codeOf(o))}</div>`:''}</div>`}
-const SAMPLE={no:12,type:'dine',table:'5',staff:'มิ้น',time:Date.now(),items:[{name:'ลาเต้เย็น',price:60,qty:2,note:'หวานน้อย'},{name:'ครัวซองต์เนยสด',price:45,qty:1}],sub:165,disc:10,redeem:0,redeemPts:0,svc:0,vat:0,total:155,pay:{method:'cash',received:200,change:45},member:{name:'สมใจ'},earned:6};
+const SAMPLE={no:12,type:'dine',table:'5',staff:'มิ้น',time:Date.now(),items:[{name:'ลาเต้เย็น',price:60,qty:2,note:'หวานน้อย'},{name:'ครัวซองต์เนยสด',price:45,qty:1}],sub:165,disc:10,redeem:0,redeemPts:0,svc:0,vat:0,total:155,pay:{method:'cash',received:200,change:45},member:{name:'สมใจ',pts:128},earned:6};
 function rcDraft(){return{...S.settings,name:$('#sName').value||S.settings.name,addr:$('#sAddr').value,tax:$('#sTax').value,promptpay:$('#sPromptPay').value,foot:$('#sFoot').value,rcTitle:$('#rTitle').value,rcHead:$('#rHead').value,rcQty:$('#rQty').value,rcShow:Object.fromEntries($$('[data-show]').map(c=>[c.dataset.show,c.checked])),logo:tDraft?tDraft.logo:S.settings.logo,rcLogo:rlDraft,rcLogoSize:$('#rlSize').value,rcLogoAlign:$('#rlAlign').value,rcQR:qrForm()}}
 let rlDraft='';
 addEventListener('qrready',()=>{try{drawRcPrev()}catch(e){}});

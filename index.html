@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-16a">
+<meta name="build" content="2026-12-16c">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -463,8 +463,11 @@ body.npOn .ov{align-items:flex-start;padding-bottom:320px;overflow-y:auto}
    <label for="dwMode">เปิดลิ้นชักอัตโนมัติ</label><select id="dwMode"><option value="cash">เมื่อรับเงินสด</option><option value="all">ทุกครั้งที่ชำระเงิน</option><option value="off">ไม่เปิดเอง (ปิดฟังก์ชันลิ้นชัก)</option></select>
    <div class="two" style="margin-top:0"><div><label for="dwPin">ช่องสัญญาณ</label><select id="dwPin"><option value="0">ช่อง 2 (ใช้ได้กับลิ้นชักส่วนใหญ่)</option><option value="1">ช่อง 5</option><option value="b">ทั้งสองช่อง</option></select></div>
     <div><label for="dwSig">แบบสัญญาณ</label><select id="dwSig"><option value="std">มาตรฐาน (ลิ้นชักส่วนใหญ่)</option><option value="long">สัญญาณยาวขึ้น (ลิ้นชักที่เด้งยาก)</option><option value="dle">แบบ DLE (เครื่องพิมพ์บางรุ่น)</option><option value="all">ส่งทุกแบบ</option></select></div></div><div class="two" style="margin-top:0">
+    <div><label for="dwRep">สั่งเปิดกี่ครั้ง</label><select id="dwRep"><option value="1">1 ครั้ง</option><option value="2">2 ครั้งติดกัน (ลิ้นชักที่ครั้งแรกแค่ดัง "กึก")</option><option value="3">3 ครั้งติดกัน</option></select></div>
+    <div><label for="dwWhen">จังหวะเปิดเมื่อชำระเงิน</label><select id="dwWhen"><option value="before">เปิดลิ้นชักก่อน แล้วค่อยพิมพ์ใบเสร็จ</option><option value="after">พิมพ์ใบเสร็จเสร็จแล้วค่อยเปิด</option></select></div>
     <div><label for="dwCode">ปุ่ม "เปิดลิ้นชัก" ในหน้าขาย</label><select id="dwCode"><option value="code">ต้องใส่รหัสผู้มีสิทธิ์</option><option value="free">กดเปิดได้เลย</option><option value="hide">ไม่แสดงปุ่ม</option></select></div></div>
    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="gh" id="dwTest">ทดสอบเปิดลิ้นชัก</button><span class="small" id="dwSt"></span></div>
+   <p class="small mute" id="dwLast" style="margin:6px 0 0"></p>
   </div>
   <div class="card" data-sec="rc"><h3>ใบเสร็จ</h3>
    <label class="chk"><input type="checkbox" id="rcOn"> เปิดใช้การพิมพ์ใบเสร็จ</label>
@@ -1657,9 +1660,11 @@ async function finishSale(method,recv){
   }catch(e){fail(e);$('#pOk')&&($('#pOk').disabled=false);return}
   if(unsent.length)kdsPush(o,unsent,true);
   cart=blank();renderCart();closeDrawer();renderBills();closeDlg();showDone(o);try{tBigSet(false)}catch(e){}
-  /* ลิ้นชักเปิดหลังพิมพ์ใบเสร็จเสร็จ — ถ้าสั่งเปิดระหว่างพิมพ์ คำสั่งเริ่มงานพิมพ์ (ESC @) จะล้างคำสั่งเปิดลิ้นชักทิ้ง (รอไม่เกิน 12 วินาที) */
-  setTimeout(async()=>{const prints=(async()=>{try{if(PR.kOn&&PR.kAuto&&unsent.length)await printSlip(kHTML(o,unsent),'kitchen-'+o.no,'k');if(PR.stOn&&(PR.stAuto==='pay'||PR.stAuto==='kitchen'&&unsent.length))await printStickers(o,PR.stAuto==='pay'?o.items:unsent);if(PR.rcOn&&PR.rcAuto)await printSlip(receiptHTML(o),'receipt-'+o.no,'rc')}catch(e){console.error(e)}})();
-    await Promise.race([prints,new Promise(r=>setTimeout(r,12000))]);try{drawerAfterPay(o)}catch(e){}},300);
+  /* ลิ้นชัก: ค่าเริ่มต้นเปิดก่อนแล้วรอ 0.9 วิ ค่อยพิมพ์ (ถ้าสั่งเปิดระหว่างพิมพ์ คำสั่งเริ่มงานพิมพ์ ESC @ จะล้างคำสั่งเปิดทิ้ง) · ตั้งเป็น "พิมพ์เสร็จแล้วค่อยเปิด" ได้ (รอพิมพ์ไม่เกิน 12 วิ + 1.5 วิ) */
+  setTimeout(async()=>{const dw=(()=>{try{return drawerWanted(o)}catch(e){return false}})(),wb=dw&&dwWhen()==='before';
+    if(wb){try{await drawerAfterPay(o)}catch(e){}await new Promise(r=>setTimeout(r,900))}/* ให้ลิ้นชักเด้งเสร็จก่อนเริ่มพิมพ์ */
+    const prints=(async()=>{try{if(PR.kOn&&PR.kAuto&&unsent.length)await printSlip(kHTML(o,unsent),'kitchen-'+o.no,'k');if(PR.stOn&&(PR.stAuto==='pay'||PR.stAuto==='kitchen'&&unsent.length))await printStickers(o,PR.stAuto==='pay'?o.items:unsent);if(PR.rcOn&&PR.rcAuto)await printSlip(receiptHTML(o),'receipt-'+o.no,'rc')}catch(e){console.error(e)}})();
+    if(dw&&!wb){await Promise.race([prints,new Promise(r=>setTimeout(r,12000))]);await new Promise(r=>setTimeout(r,1500));try{drawerAfterPay(o)}catch(e){}}},300);
 }
 function showDone(o){
   const el=$('#done'),cash=o.pay.method==='cash';
@@ -3308,7 +3313,11 @@ function dwMode(){return PR.dwMode||'cash'}
 function dwBytes(){const p=PR.dwPin||'0',s=PR.dwSig||'std',pins=p==='b'?[0,1]:[p==='1'?1:0],out=[];
   pins.forEach(m=>{if(s==='std'||s==='all')out.push(0x1b,0x70,m,0x19,0xfa);if(s==='long'||s==='all')out.push(0x1b,0x70,m,0x64,0xfa);if(s==='dle'||s==='all')out.push(0x10,0x14,0x01,m,0x08)});return out}
 function dwTarget(){const key=(PR.route||{}).rc;if(!key)return null;const meta=(PR.devs||[]).find(d=>d.key===key),h=DIR[key];if(!meta||meta.lang==='tspl')return null;return{meta,h}}
-async function kickDrawer(){
+/* PR.dwRep: สั่งเปิดกี่ครั้งต่อการเปิดหนึ่งครั้ง (ค่าเริ่มต้น 2 ห่างกัน 0.4 วิ) — ลิ้นชักบางรุ่นครั้งแรกแค่ "กึก" ครั้งที่สองถึงเด้ง · เด้งแล้วสั่งซ้ำไม่มีผล */
+function dwRep(){const n=+PR.dwRep;return n>=1&&n<=3?n:2}
+async function kickDrawer(){let r='',how=[];for(let i=0;i<dwRep();i++){if(i)await new Promise(z=>setTimeout(z,400));r=await kickOnce();how.push(kickDrawer.last||'');if(r!=='ok')break}
+  kickDrawer.last=how[0]+(how.length>1?' ×'+how.length:'');return r}
+async function kickOnce(){kickDrawer.last='';
   let sun='';
   if(hasSunmi&&SB.openDrawer){try{sun=String(SB.openDrawer())}catch(e){sun='err:'+(e&&e.message||e)}
     kickDrawer.last='Sunmi openDrawer → '+sun;if(/^ok/.test(sun)&&(PR.dwSig||'std')==='std')return'ok'}
@@ -3317,15 +3326,20 @@ async function kickDrawer(){
     kickDrawer.last=(sun?kickDrawer.last+' · ':'')+'ส่งคำสั่ง '+[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ')+' ไปที่ '+t.meta.name;return'ok'}
   catch(e){console.error(e);return/^ok/.test(sun)?'ok':'err:'+(e&&e.message||e)}}
 function dwMsg(r){return r==='ok'?'สั่งเปิดลิ้นชักแล้ว':r==='noprinter'?'ยังไม่ได้ตั้งเครื่องพิมพ์ใบเสร็จแบบต่อตรง (USB/บลูทูธ/เครื่อง Sunmi) — ลิ้นชักเปิดผ่านเครื่องพิมพ์ใบเสร็จ':r==='offline'?'เครื่องพิมพ์ใบเสร็จยังไม่ได้เชื่อมต่อ':'เปิดลิ้นชักไม่ได้: '+r}
-function drawerAfterPay(o){const m=dwMode();if(m==='off')return;if(m==='cash'&&!(o.pay&&o.pay.method==='cash'))return;
-  kickDrawer().then(r=>{if(r!=='ok'&&!drawerAfterPay.warned){drawerAfterPay.warned=1;toast('ลิ้นชัก: '+dwMsg(r))}})}
+function drawerWanted(o){const m=dwMode();return m!=='off'&&!(m==='cash'&&!(o.pay&&o.pay.method==='cash'))}
+/* PR.dwWhen: before = เปิดลิ้นชักก่อน แล้วค่อยพิมพ์ใบเสร็จ (ค่าเริ่มต้น — งานพิมพ์ไม่ทับคำสั่งเปิด) · after = พิมพ์เสร็จแล้วรออีกนิดค่อยเปิด */
+function dwWhen(){return PR.dwWhen||'before'}
+async function drawerAfterPay(o){if(!drawerWanted(o))return;const r=await kickDrawer();
+  try{localStorage.setItem('pos.dwLast',JSON.stringify({t:Date.now(),no:o.no,r,how:kickDrawer.last||'',when:dwWhen()}))}catch(e){}
+  if(r!=='ok'&&!drawerAfterPay.warned){drawerAfterPay.warned=1;toast('ลิ้นชัก: '+dwMsg(r))}drawerUI();return r}
 async function drawerManual(){if(dwMode()==='off')return;let by=curStaffName()||'';
   if((PR.dwCode||'code')==='code'){by=await authAsk('เปิดลิ้นชักเก็บเงิน (ไม่มีการขาย)','เปิดลิ้นชัก','void');if(!by)return}
   const r=await kickDrawer();toast(dwMsg(r));if(r==='ok')try{audit('drawer',by,[],'เปิดลิ้นชักโดยไม่มีการขาย')}catch(e){}}
 function drawerUI(){const m=dwMode();if($('#dwMode')){$('#dwMode').value=m;$('#dwPin').value=PR.dwPin||'0';$('#dwSig').value=PR.dwSig||'std';$('#dwCode').value=PR.dwCode||'code';
-    const t=dwTarget();$('#dwSt').textContent=hasSunmi&&SB.openDrawer?'ใช้ลิ้นชักของเครื่อง Sunmi (แอป '+(SB.version?SB.version():'')+')':t?'ผ่าน: '+t.meta.name+(hasSunmi&&!SB.openDrawer?' · แอปเวอร์ชันเก่า ควรอัปเดตเป็น 1.0.6 ขึ้นไป':''):'ยังไม่มีเครื่องพิมพ์ใบเสร็จแบบต่อตรง';$('#dwSt').style.color=t||(hasSunmi&&SB.openDrawer)?'':'var(--red)'}
+    const t=dwTarget();$('#dwSt').textContent=hasSunmi&&SB.openDrawer?'ใช้ลิ้นชักของเครื่อง Sunmi (แอป '+(SB.version?SB.version():'')+')':t?'ผ่าน: '+t.meta.name+(hasSunmi&&!SB.openDrawer?' · แอปเวอร์ชันเก่า ควรอัปเดตเป็น 1.0.6 ขึ้นไป':''):'ยังไม่มีเครื่องพิมพ์ใบเสร็จแบบต่อตรง';$('#dwSt').style.color=t||(hasSunmi&&SB.openDrawer)?'':'var(--red)';$('#dwWhen').value=dwWhen();$('#dwRep').value=String(dwRep());
+    let L=null;try{L=JSON.parse(localStorage.getItem('pos.dwLast')||'null')}catch(e){}$('#dwLast').textContent=L?`เปิดอัตโนมัติครั้งล่าสุด: บิลคิว ${L.no} ${new Date(L.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} → ${dwMsg(L.r)}${L.how?' ('+L.how+')':''}`:'ยังไม่เคยเปิดอัตโนมัติในเครื่องนี้'}
   const b=$('#btnDrawer');if(b)b.hidden=m==='off'||(PR.dwCode||'code')==='hide'}
-['dwMode','dwPin','dwSig','dwCode'].forEach(id=>{const el=$('#'+id);if(el)el.onchange=()=>{PR[id]=el.value;savePR();drawerUI()}});
+['dwMode','dwPin','dwSig','dwCode','dwWhen','dwRep'].forEach(id=>{const el=$('#'+id);if(el)el.onchange=()=>{PR[id]=el.value;savePR();drawerUI()}});
 $('#dwTest').onclick=async()=>{$('#dwSt').textContent='กำลังสั่งเปิด…';const r=await kickDrawer();$('#dwSt').textContent=dwMsg(r)+(kickDrawer.last?' ('+kickDrawer.last+')':'')+(r==='ok'?' — ถ้าลิ้นชักยังไม่เด้ง ลองเปลี่ยน "แบบสัญญาณ" หรือ "ช่องสัญญาณ" แล้วกดทดสอบอีกครั้ง':'');$('#dwSt').style.color=r==='ok'?'#2f8f4e':'var(--red)'};
 $('#btnDrawer').onclick=drawerManual;
 drawerUI();setTimeout(drawerUI,1500);

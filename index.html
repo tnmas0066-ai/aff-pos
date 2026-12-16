@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-16c">
+<meta name="build" content="2026-12-16d">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1993,14 +1993,26 @@ if(standalone)$('#prFrameNote').remove();else $('#prFrameNote').hidden=false;
 
 const catOf=i=>{const p=i.pid&&S.products.find(x=>x.id===i.pid);return p?p.cat||'อื่น ๆ':i.cat||''};
 function stickerItems(items){const sel=PR.stCats||[];return items.filter(i=>!sel.length||!i.pid&&!i.cat||sel.includes(catOf(i)))}
+/* ชื่อเมนูบนสติ๊กเกอร์: ย่อขนาดตัวอักษรให้ชื่อเต็มพอดีกรอบ (ไม่เกิน maxL บรรทัด) แทนการตัดทิ้ง */
+function stFitName(name,wPx,maxL,big,small){const c=stFitName.c||(stFitName.c=document.createElement('canvas').getContext('2d'));
+  const toks=String(name).split(/(\s+)/).filter(x=>x!=='');
+  const lines=fs=>{c.font=`700 ${fs}px Prompt,"IBM Plex Sans Thai",sans-serif`;let n=1,cur=0;
+    for(const tk of toks){const sp=/^\s+$/.test(tk),tw=c.measureText(tk).width;if(sp){cur+=tw;continue}
+      if(cur>0&&cur+tw>wPx){n++;cur=0}
+      if(tw>wPx){let acc=0;for(const ch of tk){const cw=c.measureText(ch).width;if(acc+cw>wPx){n++;acc=0}acc+=cw}cur=acc}else cur+=tw}
+    return n};
+  for(let fs=big;fs>=small;fs-=0.5)if(lines(fs)<=maxL)return{fs,n:lines(fs)};return{fs:small,n:maxL}}
 async function printStickers(o,items,force){
   if(!PR.stOn&&!force){toast('ปิดการพิมพ์สติ๊กเกอร์ไว้ (ดูที่เมนูเครื่องพิมพ์)');return}
   const list=stickerItems(items).flatMap(i=>Array.from({length:i.qty},()=>i));if(!list.length){if(force)toast('ไม่มีเมนูในหมวดที่เลือกพิมพ์สติ๊กเกอร์');return}
   const [w,h]=stickerMM(),small=w<40,fs=(PR.stFont==='l'?12:10)*(w>=50?1.1:small?0.82:1),pad=small?'0.8mm 1.2mm':'1.5mm 2mm',ncl=small?1:2;
-  const css=`@page{size:${w}mm ${h}mm;margin:0}.stk{width:${w}mm;height:${h}mm;box-sizing:border-box;padding:${pad};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;font:${fs}px/1.15 "IBM Plex Sans Thai",sans-serif;color:#000;background:#fff;break-after:page;page-break-after:always;${DARKCSS(Math.round((+PR.stDark||8)/3))}${PR.stFlip?';transform:rotate(180deg)':''}}.stk:last-child{break-after:auto;page-break-after:auto}.stk .t,.stk .b{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.stk .no{font-weight:700;font-size:${fs*1.15}px}.stk .n{font:700 ${fs*1.45}px/1.1 Prompt,sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.stk .nt{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:${ncl};-webkit-box-orient:vertical}.stk .b{font-size:${fs*.85}px;border-top:1px solid #000;padding-top:.6mm}`;
-  const body=list.map((i,k)=>`<div class="stk"><div class="t"><span class="no">คิว ${esc(o.no||'-')}</span><span>${k+1}/${list.length}</span></div><div><div class="n">${esc(i.name)}</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}</div><div class="b"><span>${PR.stShop&&!small?esc(S.settings.name)+' · ':''}${esc(o.table||TYPES[o.type]||'')}</span><span>${hm(o.time||Date.now())}</span></div></div>`).join('');
+  const css=`@page{size:${w}mm ${h}mm;margin:0}.stk{width:${w}mm;height:${h}mm;box-sizing:border-box;padding:${pad};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;font:${fs}px/1.15 "IBM Plex Sans Thai",sans-serif;color:#000;background:#fff;break-after:page;page-break-after:always;${DARKCSS(Math.round((+PR.stDark||8)/3))}${PR.stFlip?';transform:rotate(180deg)':''}}.stk:last-child{break-after:auto;page-break-after:auto}.stk .t,.stk .b{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.stk .no{font-weight:700;font-size:${fs*1.15}px}.stk .n{font:700 ${fs*1.45}px/1.1 Prompt,sans-serif;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.stk .nt{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:${ncl};-webkit-box-orient:vertical}.stk .b{font-size:${fs*.85}px;border-top:1px solid #000;padding-top:.6mm}`;
+  const wPx=(w-(small?2.4:4))*96/25.4,maxL=h>=25?3:small?2:3,fit={};
+  const body=list.map((i,k)=>{const f=fit[i.name]||(fit[i.name]=stFitName(i.name,wPx,maxL-(i.note?1:0)||1,fs*1.45,fs*0.95));return`<div class="stk"><div class="t"><span class="no">คิว ${esc(o.no||'-')}</span><span>${k+1}/${list.length}</span></div><div><div class="n" style="font-size:${f.fs.toFixed(1)}px;-webkit-line-clamp:${maxL}">${esc(i.name)}</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}</div><div class="b"><span>${PR.stShop&&!small?esc(S.settings.name)+' · ':''}${esc(o.table||TYPES[o.type]||'')}</span><span>${hm(o.time||Date.now())}</span></div></div>`}).join('');
+  window.__stLast={css,body};/* ให้เทสต์ตรวจหน้าตาสติ๊กเกอร์ได้ */
   await printPages('sticker-'+(o.no||''),css,body,'st');
 }
+window.__printStickers=printStickers;
 function slipParts(html,kind,copies){
   const paper=PR[kind+'Paper'],fs=FS[PR[kind+'Font']]||13,n=copies||(kind==='rc'?Math.max(1,Math.min(3,+PR.rcCopies||1)):1);
   const body=Array.from({length:n},()=>`<div class="slipBox">${html}</div>`).join('<div style="break-after:page"></div>');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-16d">
+<meta name="build" content="2026-12-17a">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -282,6 +282,8 @@ body.npOn .ov{align-items:flex-start;padding-bottom:320px;overflow-y:auto}
 /* หน่วยนับของร้าน */
 .unChips{display:flex;flex-wrap:wrap;gap:6px}.unChip{display:inline-flex;align-items:center;gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 2px 2px 12px;font-weight:600}
 .unChip button{width:30px;height:30px;min-height:0;padding:0;border:0;background:transparent;border-radius:50%;color:var(--mute);font-size:14px}
+
+.mcPrev{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);max-height:240px;overflow:auto}.mcPrev ul{margin:6px 0 0;padding-left:18px}.mcPrev li{margin:2px 0}
 </style>
 <main class="view on" id="v-sell">
  <div class="sell">
@@ -397,7 +399,7 @@ body.npOn .ov{align-items:flex-start;padding-bottom:320px;overflow-y:auto}
 </div></main>
 
 <main class="view" id="v-members"><div class="wrap">
- <div class="row"><h2>สมาชิก</h2><span class="sp"></span><button class="pri" id="btnAddMem">+ เพิ่มสมาชิก</button></div>
+ <div class="row"><h2>สมาชิก</h2><span class="sp"></span><button class="gh" id="btnMemClean">ลบสมาชิกที่ไม่ได้ใช้งาน</button><button class="pri" id="btnAddMem">+ เพิ่มสมาชิก</button></div>
  <p class="mute small" id="ptRule"></p>
  <input type="search" id="mq" placeholder="ค้นหาชื่อหรือเบอร์โทร" style="margin-bottom:10px">
  <div class="card scroll"><table class="stack"><thead><tr><th>ชื่อ</th><th>เบอร์โทร</th><th class="r">แต้ม</th><th class="r">มาแล้ว</th><th class="r">ยอดซื้อรวม</th><th></th></tr></thead><tbody id="memBody"></tbody></table></div>
@@ -2339,15 +2341,19 @@ $('#btnCsvDl').onclick=async()=>{if(!lastRep.length)return toast('ยังไ�
 $('#btnCsv').onclick=async()=>{const csv=repCSV();try{await navigator.clipboard.writeText(csv);toast('คัดลอก CSV แล้ว วางใน Google Sheets หรือ Excel ได้เลย')}catch(e){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้')}};
 
 /* ---------- members ---------- */
+/* ระยะเวลา: เป็นสมาชิกมานานเท่าไร · มาล่าสุดเมื่อไร */
+function durTH(ms){const d=Math.floor(ms/864e5);if(d<1)return'ไม่ถึง 1 วัน';if(d<30)return d+' วัน';const mo=Math.floor(d/30.44);if(mo<12)return mo+' เดือน';const y=Math.floor(mo/12),r=mo%12;return y+' ปี'+(r?' '+r+' เดือน':'')}
+function agoTH(t){if(!t)return'';const a=new Date(t),n=new Date();a.setHours(0,0,0,0);n.setHours(0,0,0,0);const d=Math.round((n-a)/864e5);return d<=0?'วันนี้':d===1?'เมื่อวาน':d<30?d+' วันก่อน':durTH(Date.now()-t)+'ก่อน'}
+function memSince(m){const p=[];if(m.created)p.push('สมาชิกมา '+durTH(Date.now()-m.created));if(m.last)p.push('มาล่าสุด '+agoTH(m.last));return p.join(' · ')}
 function renderMembers(){const s=($('#mq').value||'').trim().toLowerCase();const st=S.settings;
   $('#ptRule').textContent=`ซื้อครบ ${st.pointPer} บาท ได้ 1 แต้ม · 1 แต้มลดได้ ${money(st.pointVal)} บาท (แก้ได้ที่ตั้งค่า)`;
   const l=S.members.filter(m=>!s||String(m.name).toLowerCase().includes(s)||String(m.phone).includes(s)).sort((a,b)=>(b.last||0)-(a.last||0));
-  $('#memBody').innerHTML=l.length?l.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td class="num">${esc(m.phone)}</td><td class="r num">${m.points||0}</td><td class="r num">${m.visits||0}</td><td class="r num">${staffMode()?'–':money(m.spent||0)}</td><td class="r"><button class="gh" data-id="${esc(m.id)}">แก้ไข</button></td></tr>`).join(''):`<tr><td colspan="6" class="empty">${S.loaded.m?'ยังไม่มีสมาชิก':'กำลังโหลด…'}</td></tr>`}
+  $('#memBody').innerHTML=l.length?l.map(m=>`<tr><td><b>${esc(m.name)}</b>${memSince(m)?`<div class="small mute memSince">${memSince(m)}</div>`:''}</td><td class="num">${esc(m.phone)}</td><td class="r num">${m.points||0}</td><td class="r num">${m.visits||0}</td><td class="r num">${staffMode()?'–':money(m.spent||0)}</td><td class="r"><button class="gh" data-id="${esc(m.id)}">แก้ไข</button></td></tr>`).join(''):`<tr><td colspan="6" class="empty">${S.loaded.m?'ยังไม่มีสมาชิก':'กำลังโหลด…'}</td></tr>`}
 $('#mq').addEventListener('input',renderMembers);
 $('#btnAddMem').onclick=()=>memberForm(null);
 $('#memBody').addEventListener('click',e=>{const b=e.target.closest('button');if(b)memberForm(S.members.find(m=>m.id===b.dataset.id))});
 function memberForm(m,cb,pre=''){const isPh=/^\d+$/.test(pre);
-  openDlg(`<h3>${m?'แก้ไขสมาชิก':'สมัครสมาชิก'}</h3><label for="fN">ชื่อ</label><input id="fN" value="${esc(m?m.name:isPh?'':pre)}"><label for="fP">เบอร์โทร</label><input id="fP" inputmode="tel" value="${esc(m?m.phone:isPh?pre:'')}" ${m?'disabled':''}>${m?`<label for="fPt">แต้มคงเหลือ</label><input id="fPt" type="number" min="0" value="${m.points||0}" ${staffMode()?'disabled':''}>`:''}<p class="small" id="fErr" style="color:var(--red)"></p><div class="foot">${m&&!staffMode()?'<button class="dan" id="fDel" style="margin-right:auto">ลบ</button>':''}<button class="gh" id="fX">ยกเลิก</button><button class="pri" id="fOk">บันทึก</button></div>`);
+  openDlg(`<h3>${m?'แก้ไขสมาชิก':'สมัครสมาชิก'}</h3><label for="fN">ชื่อ</label><input id="fN" value="${esc(m?m.name:isPh?'':pre)}"><label for="fP">เบอร์โทร</label><input id="fP" inputmode="tel" value="${esc(m?m.phone:isPh?pre:'')}" ${m?'disabled':''}>${m&&memSince(m)?`<p class="small mute" style="margin:6px 0 0">${memSince(m)}${m.created?' (สมัคร '+new Date(m.created).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+')':''}</p>`:''}${m?`<label for="fPt">แต้มคงเหลือ</label><input id="fPt" type="number" min="0" value="${m.points||0}" ${staffMode()?'disabled':''}>`:''}<p class="small" id="fErr" style="color:var(--red)"></p><div class="foot">${m&&!staffMode()?'<button class="dan" id="fDel" style="margin-right:auto">ลบ</button>':''}<button class="gh" id="fX">ยกเลิก</button><button class="pri" id="fOk">บันทึก</button></div>`);
   $('#fX').onclick=closeDlg;
   if(m&&$('#fDel'))$('#fDel').onclick=async()=>{if(await ask(`ลบสมาชิก ${m.name}? แต้มจะหายถาวร`,'ลบ',true))queue(()=>db.doc('members/'+m.id).delete())};
   $('#fOk').onclick=async()=>{const name=$('#fN').value.trim(),phone=$('#fP').value.replace(/\D/g,'');
@@ -3426,6 +3432,41 @@ function unitMgrDraw(){const c=$('#unChips');if(!c)return;c.innerHTML=unitList()
 function unitMgrBind(){unitMgrDraw();const add=()=>{const v=$('#unNew').value.trim().slice(0,12);if(!v)return;$('#unNew').value='';if(unitList().includes(v)){toast('มีหน่วย "'+v+'" อยู่แล้ว');return}unitsSave([...unitList(),v]);toast('เพิ่มหน่วย "'+v+'" แล้ว')};
   $('#unAdd').onclick=add;$('#unNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
   $('#unChips').onclick=e=>{const b=e.target.closest('[data-undel]');if(!b)return;const u=b.dataset.undel;unitsSave(unitList().filter(x=>x!==u));toast('เอาหน่วย "'+u+'" ออกจากตัวเลือกแล้ว (เมนูที่ใช้อยู่ไม่เปลี่ยน)')}}
+/* ---------- ลบสมาชิกที่ไม่ได้มาใช้งาน ----------
+   S.settings.memClean = {days, keepPts, auto, lastRun}
+   ไม่ได้มาเกิน days วัน (นับจากมาล่าสุด ถ้าไม่มีใช้วันสมัคร · ไม่มีทั้งคู่ = ไม่ลบ) · keepPts = ไม่ลบคนที่ยังมีแต้ม
+   ลบตอนนี้และเปิดลบอัตโนมัติ ต้องใส่รหัสผู้มีสิทธิ์ · บันทึกลงประวัติ (หน้าเจ้าของร้านเห็น) · อัตโนมัติทำวันละครั้ง */
+function setPatch(patch){S.settings={...S.settings,...patch};return queue(async()=>{const r=db.doc('config/settings'),g=await r.get();return g.exists?r.update(patch):r.set({...S.settings})})}
+function memIdle(days,keepPts){const cut=Date.now()-days*864e5;return S.members.filter(m=>{const t=m.last||m.created||0;return t&&t<cut&&!(keepPts&&(m.points||0)>0)}).sort((a,b)=>(a.last||a.created)-(b.last||b.created))}
+async function memCleanRun(days,keepPts,by,auto){const l=memIdle(days,keepPts);for(const m of l)await queue(()=>db.doc('members/'+m.id).delete());
+  if(l.length)try{audit('memClean',by,[],`ลบสมาชิก ${l.length} คน (ไม่ได้มาเกิน ${days} วัน${keepPts?' · เว้นคนที่มีแต้ม':''})${auto?' · อัตโนมัติ':''}: `+l.slice(0,30).map(m=>m.name||m.phone).join(', '))}catch(e){}
+  return l.length}
+function memCleanDlg(){const mc=S.settings.memClean||{};
+  openDlg(`<h3>ลบสมาชิกที่ไม่ได้มาใช้งาน</h3><p class="small mute" style="margin-top:0">ลบสมาชิกที่ไม่ได้มาซื้อนานเกินที่กำหนด · แต้มของคนที่ถูกลบจะหายถาวร</p>
+   <label for="mcD">ไม่ได้มาซื้อเกิน</label><div class="row" style="gap:6px;flex-wrap:wrap">${[30,60,90,180,365].map(d=>`<button type="button" class="gh mcQ" data-d="${d}">${durTH(d*864e5)}</button>`).join('')}</div>
+   <div class="row" style="gap:8px;align-items:center;margin-top:8px;flex-wrap:nowrap"><input id="mcD" type="number" inputmode="numeric" min="7" max="3650" value="${+mc.days||180}" style="width:120px"><span>วัน</span></div>
+   <label class="chk"><input type="checkbox" id="mcKeep" ${mc.keepPts?'checked':''}> ไม่ลบคนที่ยังมีแต้มเหลือ</label>
+   <label class="chk"><input type="checkbox" id="mcAuto" ${mc.auto?'checked':''}> ลบอัตโนมัติวันละครั้งตามเงื่อนไขนี้</label>
+   <div id="mcPrev" class="mcPrev"></div><p class="small" id="mcErr" style="color:var(--red)"></p>
+   <div class="foot"><button class="gh" id="mcX" style="margin-right:auto">ปิด</button><button class="gh" id="mcSave">บันทึกเงื่อนไข</button><button class="dan" id="mcGo">ลบตอนนี้</button></div>`);
+  const days=()=>Math.max(7,Math.min(3650,Math.round(+$('#mcD').value||0)));
+  const draw=()=>{const l=memIdle(days(),$('#mcKeep').checked);$('#mcGo').disabled=!l.length;$('#mcGo').textContent=l.length?`ลบตอนนี้ ${l.length} คน`:'ลบตอนนี้';
+    $('#mcPrev').innerHTML=l.length?`<b>เข้าเงื่อนไข ${l.length} คน</b> <span class="small mute">(จากทั้งหมด ${S.members.length} คน)</span><ul>${l.slice(0,15).map(m=>`<li>${esc(m.name||'-')} <span class="mute small">${esc(m.phone||'')} · ${m.points||0} แต้ม · ${m.last?'มาล่าสุด '+agoTH(m.last):'สมัคร '+agoTH(m.created)}</span></li>`).join('')}${l.length>15?`<li class="mute small">และอีก ${l.length-15} คน</li>`:''}</ul>`:'<span class="mute">ไม่มีสมาชิกที่เข้าเงื่อนไข</span>'};
+  draw();$('#mcD').oninput=draw;$('#mcKeep').onchange=draw;
+  $$('.mcQ').forEach(b=>b.onclick=()=>{$('#mcD').value=b.dataset.d;draw()});
+  $('#mcX').onclick=closeDlg;
+  $('#mcSave').onclick=async()=>{const next={days:days(),keepPts:$('#mcKeep').checked,auto:$('#mcAuto').checked,lastRun:mc.lastRun||''};
+    if(next.auto&&!mc.auto){const by=await authAsk('เปิดลบสมาชิกอัตโนมัติ','เปิดใช้','void');if(!by)return;try{audit('memClean',by,[],`เปิดลบสมาชิกอัตโนมัติ: ไม่ได้มาเกิน ${next.days} วัน${next.keepPts?' · เว้นคนที่มีแต้ม':''}`)}catch(e){}}
+    else closeDlg();
+    await setPatch({memClean:next});toast(next.auto?`บันทึกแล้ว · ลบอัตโนมัติสมาชิกที่ไม่ได้มาเกิน ${next.days} วัน`:'บันทึกเงื่อนไขแล้ว')};
+  $('#mcGo').onclick=async()=>{const d=days(),k=$('#mcKeep').checked,n=memIdle(d,k).length;if(!n)return;
+    const by=await authAsk(`ลบสมาชิกที่ไม่ได้มาเกิน ${d} วัน ${n} คน (แต้มหายถาวร)`,'ลบ','void');if(!by)return;
+    const c=await memCleanRun(d,k,by,false);toast(`ลบสมาชิกแล้ว ${c} คน`)}}
+$('#btnMemClean').onclick=memCleanDlg;
+/* อัตโนมัติ: วันละครั้ง หลังโหลดสมาชิกแล้ว */
+async function memCleanAuto(){const mc=S.settings&&S.settings.memClean;if(!mc||!mc.auto||!S.loaded.m)return;const today=dayOf(new Date());if(mc.lastRun===today)return;
+  await setPatch({memClean:{...mc,lastRun:today}});const n=await memCleanRun(+mc.days||180,!!mc.keepPts,'อัตโนมัติ',true);if(n)toast(`ลบสมาชิกที่ไม่ได้มาเกิน ${mc.days} วันแล้ว ${n} คน`)}
+setTimeout(()=>{memCleanAuto().catch(()=>{});setInterval(()=>memCleanAuto().catch(()=>{}),3*3600e3)},20000);
 }
 
 </script>

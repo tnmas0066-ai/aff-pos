@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-17c">
+<meta name="build" content="2026-12-18a">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -522,6 +522,20 @@ body.npOn .ov{align-items:flex-start;padding-bottom:320px;overflow-y:auto}
     <div><label for="stQ">คุณภาพ / ความเร็ว</label><select id="stQ" data-pr="stQ"><option value="draft">เร็ว</option><option value="normal">ปกติ</option><option value="fine">คมชัดสูง (ช้า)</option></select></div>
     <div><label for="stDark">ความเข้ม <b id="stDarkV"></b></label><input id="stDark" data-pr="stDark" type="range" min="1" max="15" step="1"></div>
    </div>
+   <fieldset class="stTxt" id="stTxt" style="border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;margin:10px 0">
+    <legend style="font-weight:700;padding:0 6px">ตัวหนังสือชื่อเมนู</legend>
+    <div class="two" style="margin-top:0">
+     <div><label for="stNameSz">ขนาดชื่อเมนู</label><select id="stNameSz" data-pr="stNameSz"><option value="auto">อัตโนมัติ (ย่อให้พอดีกรอบ)</option><option value="xs">เล็กมาก</option><option value="s">เล็ก</option><option value="m">กลาง</option><option value="l">ใหญ่</option><option value="xl">ใหญ่มาก</option></select></div>
+     <div><label for="stLines">จำนวนบรรทัดชื่อเมนูสูงสุด</label><select id="stLines" data-pr="stLines"><option value="0">อัตโนมัติ (เต็มพื้นที่)</option><option value="1">1 บรรทัด</option><option value="2">2 บรรทัด</option><option value="3">3 บรรทัด</option><option value="4">4 บรรทัด</option><option value="5">5 บรรทัด</option></select></div>
+     <div><label for="stLh">ระยะห่างบรรทัด</label><select id="stLh" data-pr="stLh"><option value="1">ชิด</option><option value="1.1">ปกติ</option><option value="1.25">ห่าง</option><option value="1.4">ห่างมาก</option></select></div>
+     <div><label for="stWords">คำที่ให้ขึ้นบรรทัดใหม่ (คั่นด้วย ,)</label><input id="stWords" data-pr="stWords" placeholder="เมล็ด, เกรด, คั่ว" autocomplete="off"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="stOptLine" data-pr="stOptLine"> ตัวเลือกที่ลูกค้าเลือก (เช่น คั่วเข้ม, เมล็ดไทย) ขึ้นบรรทัดใหม่</label>
+    <label class="chk"><input type="checkbox" id="stDefOpt" data-pr="stDefOpt"> แสดงตัวเลือกค่าเริ่มต้นด้วย (เช่น คั่วกลาง ที่ไม่ได้กดเปลี่ยน)</label>
+    <label for="stPvName">ทดลองชื่อเมนู</label><input id="stPvName" value="อเมริกาโน่(ร้อน) / Americano(Hot) (คั่วเข้ม)" autocomplete="off">
+    <div class="small mute" style="margin:6px 0 4px">ตัวอย่างสติ๊กเกอร์ (ขนาดจริงตามที่ตั้งไว้ ขยาย 2 เท่า)</div>
+    <div id="stPv" style="background:#9aa;padding:10px;border-radius:10px;overflow:auto"></div>
+   </fieldset>
    <label class="chk"><input type="checkbox" id="stFlip" data-pr="stFlip"> หมุนกลับหัว 180°</label>
    <label class="chk"><input type="checkbox" id="stShop"> แสดงชื่อร้านบนสติ๊กเกอร์</label>
    <label>พิมพ์เฉพาะหมวด (ไม่เลือก = ทุกเมนู)</label><div id="stCats" class="row"></div>
@@ -1148,7 +1162,7 @@ $('#ordReset').onclick=async()=>{if(!(await ask('เรียงเมนูก�
 const blank=()=>({openId:null,no:null,type:'dine',table:'',items:[],member:null,disc:{type:'amt',val:0},redeemPts:0});
 let cart=lsGet(CARTK,null)||blank();
 const saveCart=()=>lsSet(CARTK,cart);
-function addItem(p,sel){sel=sel||[];const sig=sel.map(o=>o.g+':'+o.n).join('|'),add=sel.reduce((a,o)=>a+(+o.p||0),0),nm=sel.length?p.name+' ('+sel.map(o=>o.n+(o.p?(o.p>0?' +':' ')+opN(o.p):'')).join(', ')+')':p.name;
+function addItem(p,sel){sel=sel||[];const sig=sel.map(o=>o.g+':'+o.n).join('|'),add=sel.reduce((a,o)=>a+(+o.p||0),0),nm=sel.some(o=>!o.d)?p.name+' ('+sel.filter(o=>!o.d).map(o=>o.n+(o.p?(o.p>0?' +':' ')+opN(o.p):'')).join(', ')+')':p.name;
   const ex=cart.items.find(i=>i.pid===p.id&&(i.osig||'')===sig&&!i.note&&!i.adj&&!i.size&&(i.sent||0)===0);if(ex)ex.qty++;else cart.items.push({k:uid(),pid:p.id,name:nm,price:r2(+p.price+add),qty:1,note:'',sent:0,...(sel.length?{osig:sig,opts:sel}:{})});renderCart()}
 /* ---------- ตัวเลือกเสริม (เมล็ด / เกรด / ท็อปปิ้ง) ---------- */
 const opN=v=>(+v%1?money(v):String(+v));
@@ -1190,7 +1204,7 @@ async function szEdit(k,line,p){const by=await authAsk(`แก้ราคาข
     S.settings={...S.settings,size:nz};try{await queue(()=>db.doc('config/settings').update({size:nz}))}catch(e){fail(e)}
     cart.items.forEach(i=>{if(i.size===k&&!i.sent){const pp=S.products.find(x=>x.id===i.pid);if(pp&&(pp.cat||'อื่น ๆ')===cat)optApply(i,pp,i.opts||[])}});renderCart();try{drawSz(nz)}catch(e){}
     toast(`${cat} ขนาด${SZ[k]} = ${sgn(v)} บาท (อนุมัติโดย ${by})`);szPick(line,p)}}
-function optApply(line,p,sel){delete line.adj;const add=sel.reduce((a,o)=>a+(+o.p||0),0);line.name=sel.length?p.name+' ('+sel.map(o=>o.n+(o.p?(o.p>0?' +':' ')+opN(o.p):'')).join(', ')+')':p.name;line.price=r2(+p.price+add);if(sel.length){line.opts=sel;line.osig=sel.map(o=>o.g+':'+o.n).join('|')}else{delete line.opts;delete line.osig}
+function optApply(line,p,sel){delete line.adj;const add=sel.reduce((a,o)=>a+(+o.p||0),0);const vis=sel.filter(o=>!o.d);line.name=vis.length?p.name+' ('+vis.map(o=>o.n+(o.p?(o.p>0?' +':' ')+opN(o.p):'')).join(', ')+')':p.name;line.price=r2(+p.price+add);if(sel.length){line.opts=sel;line.osig=sel.map(o=>o.g+':'+o.n).join('|')}else{delete line.opts;delete line.osig}
   if(line.size&&SZ[line.size]){line.name+=' ['+SZ[line.size]+']';line.price=r2(line.price+szD(p)[line.size])}}
 function optPick(p,line){const gs=optFor(p),sel={};gs.forEach(g=>{const had=line&&line.opts?line.opts.filter(o=>o.g===g.name).map(o=>g.choices.findIndex(c=>c.n===o.n)).filter(x=>x>=0):[];sel[g.id]=had.length?had:g.multi?[]:(g.req?[0]:[])});
   const tot=()=>r2(+p.price+gs.reduce((a,g)=>a+sel[g.id].reduce((b,ix)=>b+(+g.choices[ix].p||0),0),0));
@@ -1198,7 +1212,7 @@ function optPick(p,line){const gs=optFor(p),sel={};gs.forEach(g=>{const had=line
   openDlg(`<h3>${esc(p.name)}</h3><div class="small mute">ราคาเริ่มต้น ฿${money(p.price)}</div><div id="opBody"></div><div class="foot" style="align-items:center"><span class="opTot" id="opTot" style="margin-right:auto"></span><button class="gh" id="opX">ยกเลิก</button><button class="pri" id="opOk" style="min-height:52px;min-width:140px">${line?'ตกลง':'ใส่บิล'}</button></div>`);
   draw();$('#opBody').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=gs.find(x=>x.id===b.dataset.g),ix=+b.dataset.ix,a=sel[g.id];
     if(g.multi){const i=a.indexOf(ix);i>=0?a.splice(i,1):a.push(ix)}else sel[g.id]=a[0]===ix&&!g.req?[]:[ix];draw()};
-  $('#opX').onclick=closeDlg;$('#opOk').onclick=()=>{const out=[];gs.forEach(g=>sel[g.id].slice().sort((a,b)=>a-b).forEach(ix=>{const c=g.choices[ix];if(g.req&&!g.multi&&ix===0&&!(+c.p))return;out.push({g:g.name,n:c.n,p:+c.p||0})}));closeDlg();if(line){if(line.sent&&line.osig!==out.map(o=>o.g+':'+o.n).join('|'))toast('รายการนี้ส่งครัวไปแล้ว — กดส่งครัวอีกครั้งถ้าต้องแจ้งครัว');optApply(line,p,out);renderCart()}else{addItem(p,out);toast('ใส่บิล: '+p.name)}}}
+  $('#opX').onclick=closeDlg;$('#opOk').onclick=()=>{const out=[];gs.forEach(g=>sel[g.id].slice().sort((a,b)=>a-b).forEach(ix=>{const c=g.choices[ix];if(g.req&&!g.multi&&ix===0&&!(+c.p)){out.push({g:g.name,n:c.n,p:0,d:1});return}out.push({g:g.name,n:c.n,p:+c.p||0})}));closeDlg();if(line){if(line.sent&&line.osig!==out.map(o=>o.g+':'+o.n).join('|'))toast('รายการนี้ส่งครัวไปแล้ว — กดส่งครัวอีกครั้งถ้าต้องแจ้งครัว');optApply(line,p,out);renderCart()}else{addItem(p,out);toast('ใส่บิล: '+p.name)}}}
 function optParse(t){return String(t||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*([+\-−]\s*\d+(?:\.\d+)?)\s*(?:บาท|฿)?\s*$/);return m?{n:m[1].replace(/[:：,]\s*$/,'').trim(),p:+m[2].replace(/[−\s]/g,c=>c==='−'?'-':'')}:{n:l,p:0}}).filter(c=>c.n).slice(0,30)}
 const optText=g=>(g.choices||[]).map(c=>c.n+(+c.p?' '+(c.p>0?'+':'')+c.p:'')).join('\n');
 function optEditor(){let gs=JSON.parse(JSON.stringify(S.optG||[]));const cl=catList();
@@ -1778,11 +1792,11 @@ async function doVoid(o,by,why){
     Object.assign(o,mark);renderBills();return true}catch(err){fail(err);return false}}
 
 /* ---------- printer settings (per device) ---------- */
-const PRDEF={name:'',method:'auto',rcOn:true,rcAuto:false,rcPaper:'80',rcCopies:1,rcFont:'n',kOn:true,kAuto:false,kPaper:'80',kFont:'l',rcW:80,rcPW:72,rcType:'thermal',rcQ:'normal',rcDark:3,rcFeed:4,rcCut:true,kW:80,kPW:72,kType:'thermal',kQ:'normal',kDark:4,kFeed:4,kCut:true,stW:30,stH:20,stGap:2,stMedia:'gap',stMethod:'direct',stQ:'normal',stDark:8,stFlip:false,devs:[],route:{},hint:{},stOn:true,stAuto:'off',stSize:'30x20',stFont:'n',stShop:true,stCats:[]};
+const PRDEF={name:'',method:'auto',rcOn:true,rcAuto:false,rcPaper:'80',rcCopies:1,rcFont:'n',kOn:true,kAuto:false,kPaper:'80',kFont:'l',rcW:80,rcPW:72,rcType:'thermal',rcQ:'normal',rcDark:3,rcFeed:4,rcCut:true,kW:80,kPW:72,kType:'thermal',kQ:'normal',kDark:4,kFeed:4,kCut:true,stW:30,stH:20,stGap:2,stMedia:'gap',stMethod:'direct',stQ:'normal',stDark:8,stFlip:false,devs:[],route:{},hint:{},stOn:true,stAuto:'off',stSize:'30x20',stFont:'n',stShop:true,stCats:[],stNameSz:'auto',stLines:0,stLh:1.1,stOptLine:true,stDefOpt:true,stWords:'เมล็ด, เกรด, คั่ว'};
 let PR={...PRDEF,...lsGet('pos.printer',{})},prLoaded=false;if(PR.method==='print'&&!PR.methodSet)PR.method='auto';
 const migSt=p=>{if(!p.stSizeSet&&p.stSize==='40x30')p.stSize='30x20';return p};PR=migSt(PR);
 function fillPr(){if($('#prForm').contains(document.activeElement))return;$$('[data-pr]').forEach(el=>{const v=PR[el.dataset.pr];if(el.type==='checkbox')el.checked=!!v;else el.value=String((v!=null?v:''))});$('#prName').value=PR.name;$$('[name=prMethod]').forEach(r=>r.checked=r.value===PR.method);
-  for(const k of['rcOn','rcAuto','kOn','kAuto','stOn','stShop'])$('#'+k).checked=!!PR[k];for(const k of['rcPaper','rcCopies','rcFont','kPaper','kFont','stAuto','stSize','stFont'])$('#'+k).value=String(PR[k]);renderStCats();custVis();try{drawerUI()}catch(e){}}
+  for(const k of['rcOn','rcAuto','kOn','kAuto','stOn','stShop'])$('#'+k).checked=!!PR[k];for(const k of['rcPaper','rcCopies','rcFont','kPaper','kFont','stAuto','stSize','stFont'])$('#'+k).value=String(PR[k]);renderStCats();custVis();try{drawerUI()}catch(e){}try{stPreview()}catch(e){}}
 function renderStCats(){const cs=[...new Set(S.products.map(p=>p.cat||'อื่น ๆ'))].sort((a,b)=>a.localeCompare(b,'th'));const sel=PR.stCats||[];$('#stCats').innerHTML=cs.length?cs.map(c=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" name="stCat" value="${esc(c)}" ${sel.includes(c)?'checked':''}> ${esc(c)}</label>`).join(''):'<span class="mute small">ยังไม่มีหมวดเมนู</span>'}
 fillPr();
 function watchPrinter(){db.doc('devices/'+device).onSnapshot(s=>{if(s.exists){PR=migSt({...PRDEF,...s.data()});if(hasSunmi&&sunmiFixRoutes()){DIR.sunmi={usb:SUNDEV};savePR()}lsSet('pos.printer',PR);fillPr();renderDevs()}prLoaded=!s.metadata.fromCache||prLoaded},()=>{})}
@@ -1791,6 +1805,12 @@ $('#prForm').addEventListener('change',()=>{
   PR={...PR,name:$('#prName').value.trim(),method:($$('[name=prMethod]').find(r=>r.checked)||{}).value||'auto',methodSet:true,rcOn:$('#rcOn').checked,rcAuto:$('#rcAuto').checked,rcPaper:$('#rcPaper').value,rcCopies:+$('#rcCopies').value||1,rcFont:$('#rcFont').value,kOn:$('#kOn').checked,kAuto:$('#kAuto').checked,kPaper:$('#kPaper').value,kFont:$('#kFont').value,stOn:$('#stOn').checked,stAuto:$('#stAuto').value,stSize:$('#stSize').value,stSizeSet:PR.stSizeSet||$('#stSize').value!==PR.stSize,stFont:$('#stFont').value,stShop:$('#stShop').checked,stCats:$$('[name=stCat]').filter(x=>x.checked).map(x=>x.value),...Object.fromEntries($$('[data-pr]').map(el=>[el.dataset.pr,el.type==='checkbox'?el.checked:(el.type==='number'||el.type==='range')?+el.value:el.value]))};custVis();
   lsSet('pos.printer',PR);clearTimeout(prT);prT=setTimeout(()=>{if(db)queue(()=>db.doc('devices/'+device).set({...PR,updated:Date.now()})).then(()=>$('#prMsg').textContent='บันทึกแล้ว '+hm(Date.now()))},400)});
 $('#prForm').addEventListener('submit',e=>e.preventDefault());
+/* ตัวอย่างสติ๊กเกอร์ในหน้าตั้งค่า */
+function stPreview(){const el=$('#stPv');if(!el||typeof stBuild!=='function')return;const nm=($('#stPvName')&&$('#stPvName').value.trim())||'ลาเต้เย็น';
+  const {css,body}=stBuild({no:12,type:'take',table:'',time:Date.now()},[{name:nm,qty:1,opts:[{g:'คั่ว',n:'คั่วกลาง',p:0,d:1}]}]);
+  const r=el.shadowRoot||el.attachShadow({mode:'open'});r.innerHTML=`<style>${css.replace(/@page\{[^}]*\}/,'')}.pvw{display:inline-block;zoom:2;background:#fff;border-radius:3px}.stk{break-after:auto!important}</style><div class="pvw">${body}</div>`}
+$('#prForm').addEventListener('change',()=>{try{stPreview()}catch(e){}});
+$('#prForm').addEventListener('input',e=>{if(e.target&&(e.target.id==='stPvName'||e.target.id==='stWords')){if(e.target.id==='stWords')$('#prForm').dispatchEvent(new Event('change'));else try{stPreview()}catch(x){}}});
 $('#prForm').addEventListener('input',e=>{if(e.target.type==='range'){darkLbl();$('#prForm').dispatchEvent(new Event('change'))}});
 function darkLbl(){for(const k of['rc','k'])$('#'+k+'DarkV').textContent=['','อ่อนมาก','อ่อน','ปกติ','เข้ม','เข้มมาก'][+$('#'+k+'Dark').value]||'';$('#stDarkV').textContent=$('#stDark').value+' / 15'}
 function custVis(){for(const k of['rc','k'])$$(`[data-cust="${k}"]`).forEach(e=>e.hidden=$('#'+k+'Paper').value!=='custom');$$('[data-cust="st"]').forEach(e=>e.hidden=$('#stSize').value!=='custom');darkLbl()}
@@ -1998,28 +2018,49 @@ if(standalone)$('#prFrameNote').remove();else $('#prFrameNote').hidden=false;
 const catOf=i=>{const p=i.pid&&S.products.find(x=>x.id===i.pid);return p?p.cat||'อื่น ๆ':i.cat||''};
 function stickerItems(items){const sel=PR.stCats||[];return items.filter(i=>!sel.length||!i.pid&&!i.cat||sel.includes(catOf(i)))}
 /* ชื่อเมนูบนสติ๊กเกอร์: ย่อขนาดตัวอักษรให้ชื่อเต็มพอดีกรอบ (ไม่เกิน maxL บรรทัด) แทนการตัดทิ้ง */
-/* แยกส่วน เมล็ด/เกรด/คั่ว (หรือวงเล็บที่มีคำเหล่านี้) ขึ้นบรรทัดใหม่ */
-function stSplit(name){name=String(name||'').trim();const m=/เมล็ด|เกรด|คั่ว/.exec(name);if(!m||m.index===0)return[name];
+/* ---------- สติ๊กเกอร์: ตั้งค่าตัวหนังสือ (ต่อเครื่อง) ---------- */
+const ST_WORDS='เมล็ด, เกรด, คั่ว';
+function stCfg(){return{sz:PR.stNameSz||'auto',lines:Math.max(0,Math.min(6,+PR.stLines||0)),lh:Math.max(.9,Math.min(1.6,+PR.stLh||1.1)),optLine:PR.stOptLine!==false,defOpt:PR.stDefOpt!==false,words:PR.stWords!=null?String(PR.stWords):ST_WORDS}}
+/* แยกส่วนที่มีคำในรายการ (เช่น เมล็ด/เกรด/คั่ว) หรือวงเล็บที่มีคำเหล่านี้ ขึ้นบรรทัดใหม่ */
+function stSplit(name,words){name=String(name||'').trim();const ws=String(words!=null?words:ST_WORDS).split(/[,，\n]+/).map(x=>x.trim()).filter(Boolean);if(!ws.length)return[name];
+  const m=new RegExp(ws.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')).exec(name);if(!m||m.index===0)return[name];
   let at=m.index;const op=Math.max(name.lastIndexOf('(',at),name.lastIndexOf('（',at),name.lastIndexOf('[',at));
   if(op>=0&&!/[)）\]]/.test(name.slice(op,at)))at=op;
   const a=name.slice(0,at).replace(/[\s\-–·:/]+$/,'').trim(),b=name.slice(at).trim();return a&&b?[a,b]:[name]}
+/* แบ่งชื่อเมนูบนสติ๊กเกอร์เป็นบรรทัด: ชื่อ / ตัวเลือก / ตัวเลือกค่าเริ่มต้น */
+function stParts(i,c){c=c||stCfg();const nm=String(i.name||'').trim(),vis=(i.opts||[]).filter(o=>!o.d);let parts=null;
+  if(c.optLine&&vis.length){const k=nm.lastIndexOf(' ('+vis[0].n);if(k>0)parts=[nm.slice(0,k).trim(),nm.slice(k).trim()]}
+  if(!parts)parts=[nm];parts=[...stSplit(parts[0],c.words),...parts.slice(1)];
+  const defs=c.defOpt?(i.opts||[]).filter(o=>o.d).map(o=>o.n):[];if(defs.length){const t='('+defs.join(', ')+')';if(c.optLine)parts.push(t);else parts[parts.length-1]+=' '+t}
+  return parts.filter(Boolean)}
 function stNameHTML(name){return stSplit(name).map(esc).join('<br>')}
-function stFitName(name,wPx,maxL,big,small){const c=stFitName.c||(stFitName.c=document.createElement('canvas').getContext('2d'));
-  const parts=stSplit(name);if(parts.length>maxL)maxL=parts.length;
-  const lines=fs=>parts.reduce((a,p)=>a+lines1(p,fs),0);
-  const lines1=(nm,fs)=>{const toks=String(nm).split(/(\s+)/).filter(x=>x!=='');c.font=`700 ${fs}px Prompt,"IBM Plex Sans Thai",sans-serif`;let n=1,cur=0;
+/* นับจำนวนบรรทัดจริงเมื่อตัดคำตามความกว้าง แล้วย่อตัวอักษรให้พอดีทั้งจำนวนบรรทัดและความสูง */
+function stFitName(name,wPx,maxL,big,small,hPx,lh){const c=stFitName.c||(stFitName.c=document.createElement('canvas').getContext('2d'));
+  const parts=Array.isArray(name)?name:stSplit(name);lh=lh||1.1;
+  const lines1=(nm,fs)=>{const toks=String(nm).split(/(\s+)/).filter(x=>x!=='');let n=1,cur=0;
     for(const tk of toks){const sp=/^\s+$/.test(tk),tw=c.measureText(tk).width;if(sp){cur+=tw;continue}
       if(cur>0&&cur+tw>wPx){n++;cur=0}
       if(tw>wPx){let acc=0;for(const ch of tk){const cw=c.measureText(ch).width;if(acc+cw>wPx){n++;acc=0}acc+=cw}cur=acc}else cur+=tw}
     return n};
-  for(let fs=big;fs>=small;fs-=0.5)if(lines(fs)<=maxL)return{fs,n:lines(fs),maxL};return{fs:small,n:maxL,maxL}}
+  const lines=fs=>{c.font=`700 ${fs}px Prompt,"IBM Plex Sans Thai",sans-serif`;return parts.reduce((a,p)=>a+lines1(p,fs),0)};
+  const ok=(n,fs)=>n<=maxL&&(!hPx||n*fs*lh<=hPx+.5);
+  for(let fs=big;fs>=small;fs-=0.5){const n=lines(fs);if(ok(n,fs))return{fs,n,maxL}}
+  const n=lines(small);return{fs:small,n,maxL:Math.max(maxL,n)}}
+function stBuild(o,list){const [w,h]=stickerMM(),small=w<40,fs=(PR.stFont==='l'?12:10)*(w>=50?1.1:small?0.82:1),padV=small?.8:1.5,padH=small?1.2:2,pad=`${padV}mm ${padH}mm`,ncl=small?1:2,c=stCfg(),lh=c.lh;
+  const css=`@page{size:${w}mm ${h}mm;margin:0}.stk{width:${w}mm;height:${h}mm;box-sizing:border-box;padding:${pad};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;font:${fs}px/1.15 "IBM Plex Sans Thai",sans-serif;color:#000;background:#fff;break-after:page;page-break-after:always;${DARKCSS(Math.round((+PR.stDark||8)/3))}${PR.stFlip?';transform:rotate(180deg)':''}}.stk:last-child{break-after:auto;page-break-after:auto}.stk .t,.stk .b{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.stk .no{font-weight:700;font-size:${fs*1.15}px}.stk .n{font-weight:700;font-family:Prompt,"IBM Plex Sans Thai",sans-serif;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}.stk .n>div{display:block}.stk .nt{font-weight:600;overflow:hidden;max-height:${(fs*1.15*ncl).toFixed(1)}px}.stk .b{font-size:${fs*.85}px;border-top:1px solid #000;padding-top:.6mm}`;
+  const wPx=(w-padH*2)*96/25.4,autoL=h>=25?3:small?2:3,fit={};
+  const big=fs*1.45*({xs:.7,s:.85,m:1,l:1.15,xl:1.3}[c.sz]||1),fixed=c.sz!=='auto';
+  const body=list.map((i,k)=>{const parts=stParts(i,c),key=parts.join('\n')+'|'+(i.note?1:0);
+    if(!fit[key]){const hPx=(h-padV*2)*96/25.4-fs*1.15*1.2-fs*.85*1.2-6-(i.note?fs*1.15*ncl:0),maxL=Math.max(c.lines||autoL-(i.note?1:0),fixed?1:parts.length,1);
+      fit[key]=fixed?{fs:big,maxL:Math.max(maxL,parts.length)}:stFitName(parts,wPx,maxL,big,Math.min(fs*0.95,big),c.lines?0:hPx,lh);
+      if(!fixed&&fit[key].n>maxL)fit[key]=stFitName(parts,wPx,maxL,fs*0.95,fs*0.6,0,lh)}
+    const f=fit[key],mh=(f.maxL*f.fs*lh+1).toFixed(1);
+    return`<div class="stk"><div class="t"><span class="no">คิว ${esc(o.no||'-')}</span><span>${k+1}/${list.length}</span></div><div><div class="n" style="font-size:${f.fs.toFixed(1)}px;line-height:${lh};max-height:${mh}px">${parts.map(p=>`<div>${esc(p)}</div>`).join('')}</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}</div><div class="b"><span>${PR.stShop&&!small?esc(S.settings.name)+' · ':''}${esc(o.table||TYPES[o.type]||'')}</span><span>${hm(o.time||Date.now())}</span></div></div>`}).join('');
+  return{css,body}}
 async function printStickers(o,items,force){
   if(!PR.stOn&&!force){toast('ปิดการพิมพ์สติ๊กเกอร์ไว้ (ดูที่เมนูเครื่องพิมพ์)');return}
   const list=stickerItems(items).flatMap(i=>Array.from({length:i.qty},()=>i));if(!list.length){if(force)toast('ไม่มีเมนูในหมวดที่เลือกพิมพ์สติ๊กเกอร์');return}
-  const [w,h]=stickerMM(),small=w<40,fs=(PR.stFont==='l'?12:10)*(w>=50?1.1:small?0.82:1),pad=small?'0.8mm 1.2mm':'1.5mm 2mm',ncl=small?1:2;
-  const css=`@page{size:${w}mm ${h}mm;margin:0}.stk{width:${w}mm;height:${h}mm;box-sizing:border-box;padding:${pad};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;font:${fs}px/1.15 "IBM Plex Sans Thai",sans-serif;color:#000;background:#fff;break-after:page;page-break-after:always;${DARKCSS(Math.round((+PR.stDark||8)/3))}${PR.stFlip?';transform:rotate(180deg)':''}}.stk:last-child{break-after:auto;page-break-after:auto}.stk .t,.stk .b{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.stk .no{font-weight:700;font-size:${fs*1.15}px}.stk .n{font:700 ${fs*1.45}px/1.1 Prompt,sans-serif;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.stk .nt{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:${ncl};-webkit-box-orient:vertical}.stk .b{font-size:${fs*.85}px;border-top:1px solid #000;padding-top:.6mm}`;
-  const wPx=(w-(small?2.4:4))*96/25.4,maxL=h>=25?3:small?2:3,fit={};
-  const body=list.map((i,k)=>{const f=fit[i.name]||(fit[i.name]=stFitName(i.name,wPx,maxL-(i.note?1:0)||1,fs*1.45,fs*0.95));return`<div class="stk"><div class="t"><span class="no">คิว ${esc(o.no||'-')}</span><span>${k+1}/${list.length}</span></div><div><div class="n" style="font-size:${f.fs.toFixed(1)}px;-webkit-line-clamp:${Math.max(maxL,f.maxL||0)}">${stNameHTML(i.name)}</div>${i.note?`<div class="nt">${esc(i.note)}</div>`:''}</div><div class="b"><span>${PR.stShop&&!small?esc(S.settings.name)+' · ':''}${esc(o.table||TYPES[o.type]||'')}</span><span>${hm(o.time||Date.now())}</span></div></div>`}).join('');
+  const {css,body}=stBuild(o,list);
   window.__stLast={css,body};/* ให้เทสต์ตรวจหน้าตาสติ๊กเกอร์ได้ */
   await printPages('sticker-'+(o.no||''),css,body,'st');
 }
@@ -2035,6 +2076,7 @@ async function printSlip(html,name,kind='rc',force){
   await printPages(name,css,body,kind);
 }
 
+setTimeout(()=>{try{stPreview()}catch(e){}},1500);
 /* ---------- drawer (phone/tablet portrait) ---------- */
 const mq=matchMedia('(max-width:900px)');
 let drawerT=0;function openDrawer(){if(mq.matches){drawerT=Date.now();$('#ticket').classList.add('open');$('#btnClose').style.display=''}}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-17b">
+<meta name="build" content="2026-12-17c">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -805,8 +805,8 @@ body.npOn .ov{align-items:flex-start;padding-bottom:320px;overflow-y:auto}
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-/* ชื่อสมาชิกที่แสดง: เติม "คุณ" ข้างหน้าเสมอ (ไม่ซ้ำถ้ามีแล้ว) */
-const mName=v=>{v=String(v==null?'':v).trim();return!v||/^คุณ/.test(v)?v:'คุณ'+v};
+/* ชื่อสมาชิกที่แสดง: เติม "คุณ " (มีช่องว่าง) ข้างหน้าเสมอ (ไม่ซ้ำถ้ามีแล้ว) */
+const mName=v=>{v=String(v==null?'':v).trim();if(!v)return v;const r=v.replace(/^คุณ\s*(?=[ก-ฮเ-ไA-Za-z0-9])/,'');return'คุณ '+r};
 const esc=v=>String((v!=null?v:'')).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(+n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const r2=n=>Math.round((+n||0)*100)/100;

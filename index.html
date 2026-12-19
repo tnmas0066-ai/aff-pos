@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-19a">
+<meta name="build" content="2026-12-20a">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2425,15 +2425,17 @@ function renderMembers(){const s=($('#mq').value||'').trim().toLowerCase();const
 $('#mq').addEventListener('input',renderMembers);
 $('#btnAddMem').onclick=()=>memberForm(null);
 $('#memBody').addEventListener('click',e=>{const b=e.target.closest('button');if(b)memberForm(S.members.find(m=>m.id===b.dataset.id))});
-function memberForm(m,cb,pre=''){const isPh=/^\d+$/.test(pre);
+/* แก้ไข/ลบสมาชิกต้องใส่รหัสผู้มีสิทธิ์ (หรือ PIN หลังร้าน) ทุกครั้ง · สมัครใหม่ไม่ต้องใส่ */
+async function memberForm(m,cb,pre=''){if(m){const by=await authAsk(`แก้ไขข้อมูลสมาชิก ${mName(m.name)}`,'ถัดไป','void');if(!by)return;return memberFormOpen(m,cb,pre,by)}return memberFormOpen(m,cb,pre,'')}
+function memberFormOpen(m,cb,pre,by){const isPh=/^\d+$/.test(pre);
   openDlg(`<h3>${m?'แก้ไขสมาชิก':'สมัครสมาชิก'}</h3><label for="fN">ชื่อ</label><input id="fN" value="${esc(m?m.name:isPh?'':pre)}"><label for="fP">เบอร์โทร</label><input id="fP" inputmode="tel" value="${esc(m?m.phone:isPh?pre:'')}" ${m?'disabled':''}><label for="fNote">หมายเหตุ <span class="small mute">(ไม่พิมพ์บนใบเสร็จ)</span></label><textarea id="fNote" rows="2" maxlength="200" placeholder="เช่น ชอบกินอเมริกาโน่คั่วกลาง หวานน้อย">${esc(m&&m.note||'')}</textarea>${m&&memSince(m)?`<p class="small mute" style="margin:6px 0 0">${memSince(m)}${m.created?' (สมัคร '+new Date(m.created).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+')':''}</p>`:''}${m?`<label for="fPt">แต้มคงเหลือ</label><input id="fPt" type="number" min="0" value="${m.points||0}" ${staffMode()?'disabled':''}>`:''}<p class="small" id="fErr" style="color:var(--red)"></p><div class="foot">${m&&!staffMode()?'<button class="dan" id="fDel" style="margin-right:auto">ลบ</button>':''}<button class="gh" id="fX">ยกเลิก</button><button class="pri" id="fOk">บันทึก</button></div>`);
   $('#fX').onclick=closeDlg;
-  if(m&&$('#fDel'))$('#fDel').onclick=async()=>{if(await ask(`ลบสมาชิก ${mName(m.name)}? แต้มจะหายถาวร`,'ลบ',true))queue(()=>db.doc('members/'+m.id).delete())};
+  if(m&&$('#fDel'))$('#fDel').onclick=async()=>{if(await ask(`ลบสมาชิก ${mName(m.name)}? แต้มจะหายถาวร`,'ลบ',true)){queue(()=>db.doc('members/'+m.id).delete());try{audit('memEdit',by||'เจ้าของร้าน',[],`ลบสมาชิก ${mName(m.name)} (${m.phone||m.id}) แต้ม ${m.points||0}`)}catch(e){}}};
   $('#fOk').onclick=async()=>{const name=$('#fN').value.trim(),phone=$('#fP').value.replace(/\D/g,'');const note=($('#fNote')&&$('#fNote').value||'').trim().slice(0,200);
     if(!name)return $('#fErr').textContent='กรุณาใส่ชื่อ';
     if(!m){if(phone.length<9)return $('#fErr').textContent='เบอร์โทรไม่ถูกต้อง';if(S.members.some(x=>x.id===phone))return $('#fErr').textContent='เบอร์นี้เป็นสมาชิกแล้ว'}
     const id=m?m.id:phone,body=m?{...m,name,points:Math.max(0,Math.floor(+$('#fPt').value||0))}:{name,phone,points:0,visits:0,spent:0,created:Date.now(),last:Date.now()};delete body.id;if(note)body.note=note;else delete body.note;
-    closeDlg();await queue(()=>db.doc('members/'+id).set(body));toast('บันทึกสมาชิกแล้ว');cb&&cb({id,...body})}}
+    closeDlg();await queue(()=>db.doc('members/'+id).set(body));if(m){const ch=[];if(m.name!==name)ch.push(`ชื่อ ${m.name} → ${name}`);if((m.points||0)!==body.points)ch.push(`แต้ม ${m.points||0} → ${body.points}`);if((m.note||'')!==(body.note||''))ch.push('หมายเหตุ');try{audit('memEdit',by||'เจ้าของร้าน',[],`แก้ไขสมาชิก ${mName(name)} (${m.phone||m.id})${ch.length?': '+ch.join(', '):''}`)}catch(e){}}toast('บันทึกสมาชิกแล้ว');cb&&cb({id,...body})}}
 
 /* ---------- products ---------- */
 const okImg=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);

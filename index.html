@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-20a">
+<meta name="build" content="2026-12-20b">
 <title>POS</title>
 <meta name="claude:search" content="A two-part restaurant and café app, a sales screen for staff and a PIN-protected admin back office, with a printer menu for receipt and kitchen printers: tap menu items into a cart, take payment in cash, transfer or QR, print receipts and kitchen order tickets. It also keeps open bills, a member points programme, daily sales reports, menu editing and shop settings, in a Thai-language interface with a dark espresso header and saffron accents. Similar to a cashier till or restaurant POS system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2417,7 +2417,7 @@ $('#btnCsv').onclick=async()=>{const csv=repCSV();try{await navigator.clipboard.
 /* ระยะเวลา: เป็นสมาชิกมานานเท่าไร · มาล่าสุดเมื่อไร */
 function durTH(ms){const d=Math.floor(ms/864e5);if(d<1)return'ไม่ถึง 1 วัน';if(d<30)return d+' วัน';const mo=Math.floor(d/30.44);if(mo<12)return mo+' เดือน';const y=Math.floor(mo/12),r=mo%12;return y+' ปี'+(r?' '+r+' เดือน':'')}
 function agoTH(t){if(!t)return'';const a=new Date(t),n=new Date();a.setHours(0,0,0,0);n.setHours(0,0,0,0);const d=Math.round((n-a)/864e5);return d<=0?'วันนี้':d===1?'เมื่อวาน':d<30?d+' วันก่อน':durTH(Date.now()-t)+'ก่อน'}
-function memSince(m){const p=[];if(m.created)p.push('สมาชิกมา '+durTH(Date.now()-m.created));if(m.last)p.push('มาล่าสุด '+agoTH(m.last));return p.join(' · ')}
+function memSince(m){const p=[];if(m.created){const ms=Date.now()-m.created;p.push(ms<864e5?'เพิ่งสมัครวันนี้':'เป็นสมาชิกมาแล้ว '+durTH(ms))}if(m.last)p.push('มาล่าสุด '+agoTH(m.last));return p.join(' · ')}
 function renderMembers(){const s=($('#mq').value||'').trim().toLowerCase();const st=S.settings;
   $('#ptRule').textContent=`ซื้อครบ ${st.pointPer} บาท ได้ 1 แต้ม · 1 แต้มลดได้ ${money(st.pointVal)} บาท (แก้ได้ที่ตั้งค่า)`;
   const l=S.members.filter(m=>!s||String(m.name).toLowerCase().includes(s)||String(m.phone).includes(s)||String(m.note||'').toLowerCase().includes(s)).sort((a,b)=>(b.last||0)-(a.last||0));
